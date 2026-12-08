@@ -2,864 +2,1010 @@
 <html lang="zh-HK">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SwipeWish HK — 香港人幫香港人 · 右滑圓夢配對台</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>SwipeWish HK — 香港人幫香港人</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
+    :root {
+      --bg-dark: #090a10;
+      --card-bg: #131624;
+      --gold: #f5b942;
+    }
+    * { -webkit-tap-highlight-color: transparent; user-select: none; }
+    input, textarea { user-select: text; }
     body {
-      background-color: #090d16;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-dark);
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Helvetica Neue", sans-serif;
       overscroll-behavior: none;
+      height: 100dvh;
+      overflow: hidden;
     }
-    .card-stack {
-      position: relative;
-      width: 100%;
-      height: 455px;
+    .glass {
+      background: rgba(19, 22, 36, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
     }
-    .swipe-card {
-      position: absolute;
-      inset: 0;
-      border-radius: 24px;
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
-      touch-action: none;
-      user-select: none;
-      will-change: transform;
+    .gold-gradient {
+      background: linear-gradient(135deg, #fde047 0%, #f59e0b 50%, #d97706 100%);
     }
-    .swipe-card.dragging {
-      transition: none;
+    .card-shadow {
+      box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.8), 0 0 25px rgba(245, 185, 66, 0.08);
     }
-    .stamp {
-      position: absolute;
-      top: 26px;
-      padding: 6px 14px;
-      border-radius: 10px;
-      font-weight: 900;
-      font-size: 22px;
-      letter-spacing: 2px;
-      border: 4px solid;
-      opacity: 0;
-      pointer-events: none;
-      z-index: 20;
+    .boosted-border {
+      border: 1.5px solid rgba(245, 185, 66, 0.65);
+      box-shadow: 0 0 30px rgba(245, 185, 66, 0.18);
     }
-    .stamp-like {
-      left: 20px;
-      color: #10b981;
-      border-color: #10b981;
-      transform: rotate(-14deg);
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 185, 66, 0.4); }
+      50% { box-shadow: 0 0 0 8px rgba(245, 185, 66, 0); }
     }
-    .stamp-nope {
-      right: 20px;
-      color: #ef4444;
-      border-color: #ef4444;
-      transform: rotate(14deg);
-    }
-    .gold-foil {
-      background: linear-gradient(135deg, #1e293b 0%, #0f172a 45%, #292112 75%, #0f172a 100%);
-      border: 1px solid rgba(251, 191, 36, 0.45);
-    }
+    .animate-gold { animation: pulseGold 2s infinite; }
   </style>
 </head>
-<body class="flex justify-center items-center min-h-screen text-slate-100">
-
-  <!-- 手機外框容器 -->
-  <div class="w-full max-w-[430px] min-h-screen sm:min-h-[860px] sm:h-[860px] bg-slate-900 sm:rounded-[40px] sm:border sm:border-slate-800 shadow-2xl flex flex-col justify-between overflow-hidden relative">
+<body class="flex justify-center bg-black">
+  <!-- App 外框（模擬原生 iPhone 視窗，電腦開亦置中顯示） -->
+  <div id="app" class="relative w-full max-w-md h-full bg-[#090a10] flex flex-col overflow-hidden border-x border-white/10">
 
     <!-- 頂部導航欄 -->
-    <header class="px-4 pt-4 pb-2.5 flex items-center justify-between border-b border-slate-800/80">
+    <header class="px-4 pt-3 pb-2 flex items-center justify-between border-b border-white/5 bg-[#090a10]/90 z-20 shrink-0">
       <div class="flex items-center gap-2">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 to-yellow-300 flex items-center justify-center text-slate-950 font-black text-base shadow-lg shadow-amber-500/20">
-          <i class="fa-solid fa-wand-magic-sparkles"></i>
-        </div>
+        <div class="w-8 h-8 rounded-xl gold-gradient flex items-center justify-center text-black font-black text-sm shadow-lg">SW</div>
         <div>
-          <h1 class="font-extrabold text-base tracking-tight text-white">SwipeWish <span class="text-amber-400">HK</span></h1>
-          <p class="text-[10px] text-slate-400">香港人幫香港人 · 資金直達受助方／院校</p>
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-extrabold text-base tracking-tight text-white">SwipeWish <span class="text-amber-400">HK</span></h1>
+            <span id="cloudStatus" class="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">雲端連線中</span>
+          </div>
+          <p class="text-[10px] text-slate-400">零資金託管 · 點對點真實互助</p>
         </div>
       </div>
-
-      <div class="flex items-center gap-1.5">
-        <!-- 品牌理念按鈕 -->
-        <button onclick="openModal('visionModal')" class="px-2.5 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs flex items-center gap-1 transition">
-          <i class="fa-solid fa-heart text-rose-400"></i>
-          <span>理念</span>
+      <div class="flex items-center gap-2">
+        <button onclick="openModal('complianceModal')" class="text-[11px] px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 flex items-center gap-1">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5 text-amber-400"></i> 理念
         </button>
-
-        <!-- 金主榮譽卡冊按鈕 -->
-        <button onclick="openModal('walletModal')" class="relative px-2.5 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-amber-500/40 text-amber-300 font-bold text-xs flex items-center gap-1 transition">
-          <i class="fa-solid fa-award"></i>
-          <span>卡冊</span>
-          <span id="certCountBadge" class="ml-0.5 px-1.5 py-0.2 rounded-full bg-amber-500 text-slate-950 text-[10px] font-black">1</span>
-        </button>
-
-        <!-- 求代付貼單按鈕 -->
-        <button onclick="openModal('postModal')" class="px-2.5 py-1.5 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-1 transition shadow-md shadow-amber-500/20">
-          <i class="fa-solid fa-plus"></i> 貼單
+        <button id="headerAuthBtn" onclick="openAuthModal()" class="text-[11px] px-3 py-1 rounded-full gold-gradient text-black font-bold shadow">
+          登入 / 註冊
         </button>
       </div>
     </header>
 
-    <!-- 達標 50 張卡解鎖官方找數基金進度條 -->
-    <div class="px-4 pt-2">
-      <div class="bg-slate-950/70 border border-slate-800/90 rounded-xl px-3 py-1.5 flex items-center justify-between gap-3">
-        <div class="flex-1">
-          <div class="flex justify-between text-[10px] font-bold mb-1">
-            <span class="text-amber-400"><i class="fa-solid fa-fire mr-1"></i>香港人圓夢基金進度 (38/50 張置頂卡)</span>
-            <span class="text-slate-400">差 12 張解鎖派錢</span>
-          </div>
-          <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-            <div class="h-full bg-gradient-to-r from-amber-500 to-emerald-400 rounded-full" style="width: 76%"></div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <!-- 主內容區 -->
+    <main class="flex-1 relative overflow-hidden">
 
-    <!-- 三軌專區切換 Tab -->
-    <div class="px-4 pt-2.5">
-      <div class="grid grid-cols-3 bg-slate-800/80 p-1 rounded-xl text-[11px] font-bold gap-1">
-        <button id="tab-all" onclick="filterCategory('all')" class="py-1.5 rounded-lg bg-slate-700 text-white shadow transition">
-          全部心願單
-        </button>
-        <button id="tab-edu" onclick="filterCategory('edu')" class="py-1.5 rounded-lg text-slate-400 hover:text-white transition">
-          🎓 大專學費
-        </button>
-        <button id="tab-talent" onclick="filterCategory('talent')" class="py-1.5 rounded-lg text-slate-400 hover:text-white transition">
-          🎨 才藝進修
-        </button>
-      </div>
-    </div>
-
-    <!-- 主滑動卡片區 -->
-    <main class="px-4 py-2.5 flex-1 flex flex-col justify-center relative">
-      <div id="cardStack" class="card-stack"></div>
-
-      <!-- 底部操作按鈕 -->
-      <div class="flex items-center justify-center gap-5 mt-3">
-        <button onclick="triggerSwipe('left')" class="w-14 h-14 rounded-full bg-slate-800 border border-slate-700 text-rose-500 hover:bg-rose-500/10 hover:scale-105 active:scale-95 transition flex items-center justify-center text-2xl shadow-lg" title="跳過">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-        <button onclick="resetDeck()" class="w-10 h-10 rounded-full bg-slate-800 border border-slate-700 text-amber-400 hover:bg-amber-400/10 transition flex items-center justify-center text-xs shadow" title="重新載入卡片">
-          <i class="fa-solid fa-rotate-right"></i>
-        </button>
-        <button onclick="triggerSwipe('right')" class="w-16 h-16 rounded-full bg-gradient-to-tr from-emerald-500 to-teal-400 text-slate-950 hover:scale-105 active:scale-95 transition flex items-center justify-center text-2xl shadow-xl shadow-emerald-500/30" title="右滑實現願望">
-          <i class="fa-solid fa-hand-holding-dollar"></i>
-        </button>
-      </div>
-    </main>
-
-    <!-- 底部合規聲明條 -->
-    <footer class="px-4 py-2.5 bg-slate-950/80 border-t border-slate-800/80 text-[10px] text-slate-400 flex items-center justify-between">
-      <span><i class="fa-solid fa-shield-halved text-emerald-400 mr-1"></i>SwipeWish HK 不經手資金 · 非第88條慈善捐款</span>
-      <button onclick="openModal('termsModal')" class="underline text-slate-300 hover:text-amber-400 font-semibold">合規與免責</button>
-    </footer>
-
-    <!-- ==================== 彈窗 1：右滑成功配對 & 15分鐘鎖定過數 ==================== -->
-    <div id="payModal" class="hidden absolute inset-0 bg-slate-950/90 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
-      <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full p-5 shadow-2xl">
-        <div class="flex items-center justify-between mb-2.5">
-          <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-bold">
-            <i class="fa-solid fa-lock mr-1"></i>已鎖定此單 · 剩餘 <span id="lockTimer">14:59</span>
-          </span>
-          <button onclick="closePayModal()" class="text-slate-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+      <!-- ==================== 1. 探索頁面 (Discover) ==================== -->
+      <section id="tab-discover" class="h-full flex flex-col p-3.5 pb-2">
+        <!-- 分類篩選列 -->
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2.5 shrink-0" id="categoryBar">
+          <button onclick="setCategory('全部')" class="cat-btn active px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-400 text-black whitespace-nowrap">全部心願</button>
+          <button onclick="setCategory('大專學費')" class="cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white/5 text-slate-300 whitespace-nowrap">🎓 大專學費</button>
+          <button onclick="setCategory('才藝進修')" class="cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white/5 text-slate-300 whitespace-nowrap">🎻 才藝進修</button>
+          <button onclick="setCategory('生活急難')" class="cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white/5 text-slate-300 whitespace-nowrap">🫶 生活急難</button>
+          <button onclick="setCategory('二手好物')" class="cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white/5 text-slate-300 whitespace-nowrap">📦 二手好物</button>
         </div>
 
-        <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-200 mb-3">
-          <i class="fa-solid fa-triangle-exclamation text-amber-400 mr-1"></i>
-          資金將直接轉入受助人／院校／認可機構指定戶口，<strong>不經 SwipeWish HK 平台</strong>。轉帳前請自行核實收款名稱，款項屬無償贈與，一經轉出恕不退還。
+        <!-- 卡片堆疊區 -->
+        <div id="cardContainer" class="relative flex-1 w-full my-1 flex items-center justify-center">
+          <!-- 卡片由 JS 動態渲染 -->
         </div>
 
-        <h2 class="text-base font-extrabold text-white" id="payTitle">幫手代付：中電電費單</h2>
-        <p class="text-xs text-slate-400 mt-0.5" id="paySubtitle">受助人：阿傑 · 已通過香港手機 SMS 實名驗證</p>
-
-        <div class="my-3 p-3.5 rounded-2xl bg-slate-800/90 border border-slate-700 text-center">
-          <p class="text-[11px] text-slate-400" id="payAmountLabel">代付金額（無償贈與）</p>
-          <p class="text-3xl font-black text-amber-400 mt-0.5" id="payAmount">HK$ 680</p>
-          <div id="payDirectBadge" class="mt-1.5 inline-block px-2.5 py-0.5 rounded bg-blue-500/20 text-blue-300 text-[11px] font-semibold">
-            支付方式：PayMe 個人收款連結
-          </div>
-        </div>
-
-        <div id="splitAmountBox" class="hidden mb-3">
-          <label class="block text-[11px] text-slate-300 font-bold mb-1">大額學費支援分拆資助（選擇今次資助金額）：</label>
-          <div class="grid grid-cols-4 gap-1.5">
-            <button type="button" onclick="setCustomContribution(1000)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-amber-500 hover:text-slate-950 border border-slate-700 text-xs font-bold transition">$1,000</button>
-            <button type="button" onclick="setCustomContribution(3000)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-amber-500 hover:text-slate-950 border border-slate-700 text-xs font-bold transition">$3,000</button>
-            <button type="button" onclick="setCustomContribution(5000)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-amber-500 hover:text-slate-950 border border-slate-700 text-xs font-bold transition">$5,000</button>
-            <button type="button" onclick="setCustomContribution('full')" class="py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-slate-950 border border-amber-500/40 text-xs font-bold transition">全額清零</button>
-          </div>
-        </div>
-
-        <div class="bg-white text-slate-900 rounded-2xl p-3.5 flex items-center justify-between mb-3.5">
-          <div class="pr-2 overflow-hidden">
-            <p class="text-[11px] font-bold text-slate-500">官方收款連結 / FPS 識別碼</p>
-            <p class="text-sm font-black tracking-wide mt-0.5 truncate" id="payAccountCode">payme.hsbc/ajay9821</p>
-            <p class="text-[10px] text-emerald-600 font-bold mt-1"><i class="fa-solid fa-circle-check"></i> P2P 直達目標戶口</p>
-          </div>
-          <div class="w-14 h-14 shrink-0 bg-slate-100 rounded-xl border border-slate-300 flex items-center justify-center text-2xl text-slate-800">
-            <i class="fa-solid fa-qrcode"></i>
-          </div>
-        </div>
-
-        <div class="space-y-2">
-          <button onclick="confirmPaid()" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm transition shadow-lg shadow-emerald-500/20">
-            我已完成過數（領取專屬「榮譽紀念卡」）
+        <!-- 底部滑卡操作按鈕 -->
+        <div class="pt-2 pb-1 flex items-center justify-center gap-5 shrink-0">
+          <button onclick="triggerSwipe('left')" class="w-14 h-14 rounded-full bg-slate-900 border border-rose-500/30 text-rose-400 flex items-center justify-center shadow-lg active:scale-90 transition">
+            <i data-lucide="x" class="w-7 h-7"></i>
           </button>
-          <button onclick="closePayModal()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs transition">
-            暫時唔付，解除鎖定放回池中
+          <button onclick="reloadCards()" class="w-10 h-10 rounded-full bg-slate-900 border border-white/10 text-amber-400 flex items-center justify-center active:scale-90 transition" title="重新整理卡池">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          </button>
+          <button onclick="triggerSwipe('right')" class="w-16 h-16 rounded-full gold-gradient text-black flex items-center justify-center shadow-xl active:scale-90 transition animate-gold">
+            <i data-lucide="heart-handshake" class="w-8 h-8"></i>
           </button>
         </div>
-      </div>
-    </div>
+      </section>
 
-    <!-- ==================== 彈窗 2：求代付方上傳帳單 + 三級置頂卡階梯 ==================== -->
-    <div id="postModal" class="hidden absolute inset-0 bg-slate-950/90 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
-      <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-base font-extrabold text-white">發布心願代付單</h2>
-          <button onclick="closeModal('postModal')" class="text-slate-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+      <!-- ==================== 2. 貼單頁面 (Post) ==================== -->
+      <section id="tab-post" class="hidden h-full overflow-y-auto p-4 pb-24 no-scrollbar">
+        <div class="mb-4">
+          <h2 class="text-lg font-bold text-white">發布心願單 / 二手好物</h2>
+          <p class="text-xs text-slate-400 mt-0.5">資料將即時同步至雲端卡池，配對成功後於聊天室自行交收或直付。</p>
         </div>
 
-        <form onsubmit="submitNewBill(event)" class="space-y-3 text-xs">
+        <form id="postForm" onsubmit="submitCard(event)" class="space-y-3.5">
           <div>
-            <label class="block text-slate-300 font-bold mb-1">帳單專區分類（三軌制）</label>
-            <select id="billType" onchange="updateLimitHint()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white">
-              <option value="life">軌道 A：日常帳單 / 生活急用（單筆上限 HK$3,000 · 每月限 2 次）</option>
-              <option value="edu">🎓 軌道 B：本地或海外大專學費（直入校方戶口 · 不設上限）</option>
-              <option value="talent">🎨 軌道 C：進修 / 樂器 / 才藝培訓（機構對公戶口 · 上限 HK$8,000）</option>
-            </select>
+            <label class="block text-xs text-slate-300 mb-1">標題（簡潔講出需要咩幫手）</label>
+            <input type="text" id="postTitle" required maxlength="40" placeholder="例：ABRSM 八級大提琴一對一考級學費" class="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white focus:border-amber-400 focus:outline-none" />
           </div>
 
-          <div class="grid grid-cols-2 gap-2.5">
+          <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-slate-300 font-bold mb-1">暱稱 / 院校背景</label>
-              <input id="billUser" type="text" required placeholder="例如：UCL 碩士生 阿晴" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+              <label class="block text-xs text-slate-300 mb-1">分類標籤</label>
+              <select id="postCategory" class="w-full px-3 py-2.5 rounded-xl bg-[#161929] border border-white/10 text-sm text-white focus:border-amber-400 focus:outline-none">
+                <option value="大專學費">🎓 大專學費</option>
+                <option value="才藝進修">🎻 才藝進修</option>
+                <option value="生活急難">🫶 生活急難</option>
+                <option value="二手好物">📦 二手好物</option>
+              </select>
             </div>
             <div>
-              <label class="block text-slate-300 font-bold mb-1">金額 (等值 HKD)</label>
-              <input id="billAmount" type="number" required min="20" max="3000" placeholder="上限 HK$3,000" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+              <label class="block text-xs text-slate-300 mb-1">目標金額 (HK$)</label>
+              <input type="number" id="postAmount" required min="1" max="50000" placeholder="例：1200" class="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white focus:border-amber-400 focus:outline-none" />
             </div>
           </div>
 
           <div>
-            <label class="block text-slate-300 font-bold mb-1">帳單項目名稱</label>
-            <input id="billTitle" type="text" required placeholder="例如：第一期學費按金 / ABRSM 鋼琴考級費" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+            <label class="block text-xs text-slate-300 mb-1">許願故事 & 心意回饋（點樣報答或交收）</label>
+            <textarea id="postStory" required rows="4" maxlength="300" placeholder="寫低你嘅故事、點解需要呢筆資助，或者完成後可以點樣回饋對方（例如錄演奏片、請飲咖啡、面交好物）..." class="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white focus:border-amber-400 focus:outline-none"></textarea>
           </div>
 
           <div>
-            <label id="payLinkLabel" class="block text-slate-300 font-bold mb-1">收款方式（個人 PayMe Link 或 FPS 識別碼）</label>
-            <input id="billPayLink" type="text" required placeholder="例如：payme.hsbc/yourname" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+            <label class="block text-xs text-slate-300 mb-1">上傳單據 / 實物相片（選填，提升可信度）</label>
+            <label class="flex flex-col items-center justify-center w-full h-28 rounded-xl border border-dashed border-white/20 bg-white/[0.02] hover:bg-white/[0.05] cursor-pointer overflow-hidden relative">
+              <div id="uploadPlaceholder" class="flex flex-col items-center text-slate-400">
+                <i data-lucide="image-plus" class="w-6 h-6 mb-1 text-amber-400"></i>
+                <span class="text-xs">點擊選擇手機相片（支援 JPG/PNG）</span>
+              </div>
+              <img id="imagePreview" class="hidden w-full h-full object-cover" />
+              <input type="file" id="postImage" accept="image/*" onchange="previewSelectedImage(event)" class="hidden" />
+            </label>
           </div>
 
-          <div>
-            <label class="block text-slate-300 font-bold mb-1">你嘅故事 & 心意感謝（嚴禁借貸或線下交易）</label>
-            <textarea id="billStory" rows="2" required placeholder="寫低你嘅故事，或自願送上才藝心意（如畫頭像、錄感謝片）..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white"></textarea>
+          <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-200/90 leading-relaxed">
+            ⚠️ <strong>安全提醒：</strong>請勿在公開故事填寫個人身份證、住址或銀行密碼。配對成功後可在 1 對 1 聊天室傳送轉數快（FPS）二維碼或商戶繳費單。
           </div>
 
-          <!-- 三級置頂卡階梯選擇 -->
-          <div>
-            <label class="block text-slate-300 font-bold mb-1.5">選擇曝光方案（基礎掛單 30 日免費）</label>
-            <div class="space-y-1.5">
-              <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-800/80 border border-slate-700 cursor-pointer">
-                <div class="flex items-center gap-2">
-                  <input type="radio" name="boostTier" value="free" checked class="accent-amber-500" />
-                  <div>
-                    <span class="font-bold text-white">基礎免費上架（30 日）</span>
-                    <p class="text-[10px] text-slate-400">新單首 30 分鐘享新手流量推薦</p>
-                  </div>
-                </div>
-                <span class="font-black text-slate-300">HK$0</span>
-              </label>
-
-              <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-800/80 border border-amber-500/30 cursor-pointer">
-                <div class="flex items-center gap-2">
-                  <input type="radio" name="boostTier" value="bronze" class="accent-amber-500" />
-                  <div>
-                    <span class="font-bold text-amber-300">🥉 銅級快閃卡（2 小時 · 50 次保底曝光）</span>
-                    <p class="text-[10px] text-slate-400">插入在線金主前 15 張隊列，未夠曝光自動延時</p>
-                  </div>
-                </div>
-                <span class="font-black text-amber-400">HK$8</span>
-              </label>
-
-              <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-800/80 border border-amber-500/50 cursor-pointer">
-                <div class="flex items-center gap-2">
-                  <input type="radio" name="boostTier" value="silver" class="accent-amber-500" />
-                  <div>
-                    <span class="font-bold text-amber-300">🥈 銀級全日熱推（24 小時 · 4 倍加權）</span>
-                    <p class="text-[10px] text-slate-400">全天候出現率提升 4 倍＋醒目急求邊框</p>
-                  </div>
-                </div>
-                <span class="font-black text-amber-400">HK$18</span>
-              </label>
-
-              <label class="flex items-center justify-between p-2.5 rounded-xl bg-amber-500/15 border border-amber-400 cursor-pointer">
-                <div class="flex items-center gap-2">
-                  <input type="radio" name="boostTier" value="gold" class="accent-amber-500" />
-                  <div>
-                    <span class="font-bold text-amber-400">🥇 金級 VIP 霸屏（6 小時 · 限量頭 3 位）</span>
-                    <p class="text-[10px] text-slate-300">鎖定全平台頭 3 個黃金位（每小時限量 10 張）</p>
-                  </div>
-                </div>
-                <span class="font-black text-amber-400">HK$38</span>
-              </label>
-            </div>
-          </div>
-
-          <label class="flex items-start gap-2 pt-1 text-[10px] text-slate-400 cursor-pointer">
-            <input type="checkbox" required class="mt-0.5 accent-amber-500" />
-            <span>本人確認帳單真實無誤、無借貸還款或重複申領政府資助（如 CEF）之套現行為，並明白置頂卡僅為曝光展示服務，<strong>不保證必定獲得代付，啟用後不設現金退款</strong>。</span>
-          </label>
-
-          <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm transition shadow-lg">
-            確認發布心願單
+          <button type="submit" id="submitPostBtn" class="w-full py-3 rounded-xl gold-gradient text-black font-extrabold text-sm shadow-lg active:scale-[0.99] transition">
+            立即發布至全港卡池
           </button>
         </form>
+      </section>
+
+      <!-- ==================== 3. 對話頁面 (Chat) ==================== -->
+      <section id="tab-chat" class="hidden h-full flex flex-col">
+        <!-- 對話列表視圖 -->
+        <div id="chatListView" class="h-full overflow-y-auto p-4 pb-24 no-scrollbar">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-lg font-bold text-white">配對與即時對話</h2>
+            <span class="text-[11px] text-slate-400">Carousell 式直接議價協商</span>
+          </div>
+          <div id="matchesList" class="space-y-2.5">
+            <!-- 配對列表由 JS 渲染 -->
+          </div>
+        </div>
+
+        <!-- 1 對 1 聊天室視圖 -->
+        <div id="chatRoomView" class="hidden h-full flex flex-col bg-[#0b0d15]">
+          <!-- 聊天室頂部 -->
+          <div class="px-3 py-2.5 border-b border-white/10 flex items-center justify-between bg-[#111422] shrink-0">
+            <div class="flex items-center gap-2 min-w-0">
+              <button onclick="closeChatRoom()" class="p-1.5 rounded-lg bg-white/5 text-slate-300">
+                <i data-lucide="chevron-left" class="w-5 h-5"></i>
+              </button>
+              <div class="min-w-0">
+                <h3 id="chatRoomTitle" class="text-sm font-bold text-white truncate">心願標題</h3>
+                <p id="chatRoomSubtitle" class="text-[11px] text-amber-400 truncate">對方用戶</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="completeWishInChat()" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[11px] font-bold">
+                確認完成
+              </button>
+              <button onclick="openSafetyMenu()" class="p-1.5 rounded-lg bg-rose-500/15 text-rose-400 border border-rose-500/20" title="舉報或封鎖">
+                <i data-lucide="flag" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- 快捷提示條 -->
+          <div class="px-3 py-1.5 bg-amber-500/10 border-b border-amber-500/20 flex items-center justify-between text-[11px] text-amber-200 shrink-0">
+            <span>💡 資金不經平台：可點右掣發送 FPS / PayMe 協商</span>
+            <button onclick="insertQuickText('你好！我想了解多啲呢個心願，方便提供商戶繳費資料或者 FPS 資料嗎？')" class="underline font-bold text-amber-400 ml-2 shrink-0">一鍵問候</button>
+          </div>
+
+          <!-- 訊息滾動區 -->
+          <div id="messagesContainer" class="flex-1 overflow-y-auto p-3.5 space-y-2.5 no-scrollbar">
+            <!-- 訊息氣泡由 JS 渲染 -->
+          </div>
+
+          <!-- 底部輸入框 -->
+          <form onsubmit="sendChatMessage(event)" class="p-2.5 pb-4 border-t border-white/10 bg-[#111422] flex items-center gap-2 shrink-0">
+            <input type="text" id="chatInput" placeholder="輸入訊息與對方溝通..." class="flex-1 px-3.5 py-2 rounded-full bg-white/5 border border-white/10 text-sm text-white focus:border-amber-400 focus:outline-none" />
+            <button type="submit" class="w-10 h-10 rounded-full gold-gradient text-black flex items-center justify-center shrink-0">
+              <i data-lucide="send" class="w-4 h-4"></i>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================== 4. 榮譽卡冊 (Badges) ==================== -->
+      <section id="tab-badges" class="hidden h-full overflow-y-auto p-4 pb-24 no-scrollbar">
+        <div class="mb-4">
+          <h2 class="text-lg font-bold text-white">我的榮譽卡冊</h2>
+          <p class="text-xs text-slate-400">每次幫人完成心願都會自動解鎖一張永久紀念卡，無上限累積。</p>
+        </div>
+
+        <!-- 8 款成就勳章圖鑑 -->
+        <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-2.5">成就圖鑑（已解鎖 <span id="unlockedCount">1</span> / 8）</h3>
+        <div id="achievementGrid" class="grid grid-cols-2 gap-2.5 mb-6">
+          <!-- 由 JS 渲染 8 款成就卡 -->
+        </div>
+
+        <!-- 已獲得專屬感謝卡列表 -->
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5">專屬心願紀念卡（一單一卡）</h3>
+        <div id="earnedCardsList" class="space-y-2.5">
+          <!-- 由 JS 渲染 -->
+        </div>
+      </section>
+
+      <!-- ==================== 5. 個人主頁 (Profile) ==================== -->
+      <section id="tab-profile" class="hidden h-full overflow-y-auto p-4 pb-24 no-scrollbar">
+        <div class="glass rounded-2xl p-4 mb-4 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div id="profileAvatar" class="w-14 h-14 rounded-2xl gold-gradient text-black font-black text-xl flex items-center justify-center">SW</div>
+            <div>
+              <h2 id="profileName" class="font-bold text-base text-white">訪客用戶</h2>
+              <p id="profileEmail" class="text-xs text-slate-400">登入後可管理自己嘅心願單</p>
+              <div class="flex items-center gap-2 mt-1">
+                <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400">信用評分 5.0 ★</span>
+              </div>
+            </div>
+          </div>
+          <button id="profileAuthAction" onclick="openAuthModal()" class="px-3 py-1.5 rounded-xl bg-white/10 text-xs font-bold text-white">登入</button>
+        </div>
+
+        <!-- 數據統計 -->
+        <div class="grid grid-cols-3 gap-2.5 mb-5 text-center">
+          <div class="glass rounded-xl p-3">
+            <div id="statPosted" class="text-lg font-black text-white">0</div>
+            <div class="text-[11px] text-slate-400">已發心願</div>
+          </div>
+          <div class="glass rounded-xl p-3">
+            <div id="statMatches" class="text-lg font-black text-amber-400">0</div>
+            <div class="text-[11px] text-slate-400">成功配對</div>
+          </div>
+          <div class="glass rounded-xl p-3">
+            <div id="statBadges" class="text-lg font-black text-emerald-400">1</div>
+            <div class="text-[11px] text-slate-400">榮譽卡數</div>
+          </div>
+        </div>
+
+        <!-- 我發布的心願單（含置頂變現按鈕） -->
+        <div class="flex items-center justify-between mb-2.5">
+          <h3 class="text-sm font-bold text-white">我發布的心願 / 商品</h3>
+          <span class="text-[11px] text-amber-400">支援置頂曝光測試</span>
+        </div>
+        <div id="myCardsList" class="space-y-2.5">
+          <div class="text-center py-8 text-xs text-slate-500 glass rounded-xl">暫時未有發布紀錄，去「貼單」試下發布第一張卡！</div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 底部 App 導航列 -->
+    <nav class="h-16 px-2 border-t border-white/10 bg-[#0d101b]/95 backdrop-blur-lg flex items-center justify-around z-20 shrink-0">
+      <button onclick="switchTab('discover')" class="nav-btn active flex flex-col items-center gap-1 text-amber-400" data-tab="discover">
+        <i data-lucide="flame" class="w-5 h-5"></i>
+        <span class="text-[10px] font-bold">探索</span>
+      </button>
+      <button onclick="switchTab('post')" class="nav-btn flex flex-col items-center gap-1 text-slate-400" data-tab="post">
+        <i data-lucide="plus-circle" class="w-5 h-5"></i>
+        <span class="text-[10px] font-bold">貼單</span>
+      </button>
+      <button onclick="switchTab('chat')" class="nav-btn relative flex flex-col items-center gap-1 text-slate-400" data-tab="chat">
+        <i data-lucide="message-circle" class="w-5 h-5"></i>
+        <span class="text-[10px] font-bold">對話</span>
+        <span id="chatBadge" class="hidden absolute top-0 right-1 w-2 h-2 rounded-full bg-rose-500"></span>
+      </button>
+      <button onclick="switchTab('badges')" class="nav-btn flex flex-col items-center gap-1 text-slate-400" data-tab="badges">
+        <i data-lucide="award" class="w-5 h-5"></i>
+        <span class="text-[10px] font-bold">卡冊</span>
+      </button>
+      <button onclick="switchTab('profile')" class="nav-btn flex flex-col items-center gap-1 text-slate-400" data-tab="profile">
+        <i data-lucide="user" class="w-5 h-5"></i>
+        <span class="text-[10px] font-bold">我的</span>
+      </button>
+    </nav>
+
+    <!-- ==================== 彈窗：登入 / 註冊 ==================== -->
+    <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-sm glass rounded-2xl p-5 border border-white/15">
+        <div class="flex justify-between items-center mb-3">
+          <h3 class="text-base font-extrabold text-white">登入 / 免費註冊 SwipeWish</h3>
+          <button onclick="closeModal('authModal')" class="text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <p class="text-xs text-slate-400 mb-4">輸入電郵同密碼即可一鍵建立雲端帳號，全港裝置即時同步。</p>
+        <div class="space-y-3">
+          <input type="text" id="authUsername" placeholder="顯示暱稱（新註冊填寫，例：阿軒）" class="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white" />
+          <input type="email" id="authEmail" placeholder="電郵地址 (Email)" class="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white" />
+          <input type="password" id="authPassword" placeholder="密碼（至少 6 個字元）" class="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white" />
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button onclick="handleAuth('login')" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-sm">登入帳號</button>
+            <button onclick="handleAuth('signup')" class="py-2.5 rounded-xl gold-gradient text-black font-extrabold text-sm">新用戶註冊</button>
+          </div>
+        </div>
       </div>
     </div>
 
-    <!-- ==================== 彈窗 3：金主「XX 榮譽紀念卡」黑金收藏卡冊 ==================== -->
-    <div id="walletModal" class="hidden absolute inset-0 bg-slate-950/95 backdrop-blur-md z-50 flex flex-col p-5">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
-        <div>
-          <h2 class="text-base font-extrabold text-amber-400"><i class="fa-solid fa-crown mr-1.5"></i>SwipeWish 黑金榮譽卡冊</h2>
-          <p class="text-[11px] text-slate-400">香港人幫香港人 · 每次圓夢解鎖限量紀念卡</p>
+    <!-- ==================== 彈窗：理念與合規聲明 ==================== -->
+    <div id="complianceModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-sm glass rounded-2xl p-5 border border-amber-500/30">
+        <div class="flex justify-between items-center mb-3">
+          <h3 class="text-base font-extrabold text-amber-400 flex items-center gap-1.5">
+            <i data-lucide="shield-check" class="w-5 h-5"></i> 平台運作與合規原則
+          </h3>
+          <button onclick="closeModal('complianceModal')" class="text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
         </div>
-        <button onclick="closeModal('walletModal')" class="text-slate-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-
-      <div id="certList" class="flex-1 overflow-y-auto py-4 space-y-3"></div>
-
-      <button onclick="closeModal('walletModal')" class="w-full py-2.5 rounded-xl bg-slate-800 text-white text-xs font-bold">返回繼續滑動</button>
-    </div>
-
-    <!-- ==================== 彈窗 4：品牌理念「香港人幫香港人」 ==================== -->
-    <div id="visionModal" class="hidden absolute inset-0 bg-slate-950/90 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div class="bg-slate-900 border border-amber-500/40 rounded-3xl w-full p-5 shadow-2xl text-xs space-y-3 text-slate-200 max-h-[85vh] overflow-y-auto">
-        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
-          <h3 class="text-base font-extrabold text-amber-400"><i class="fa-solid fa-heart text-rose-400 mr-1.5"></i>SwipeWish HK 品牌理念</h3>
-          <button onclick="closeModal('visionModal')" class="text-slate-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+        <div class="space-y-2.5 text-xs text-slate-300 leading-relaxed">
+          <p><strong>1. 零資金託管（Non-Custodial）：</strong>SwipeWish HK 僅提供資訊配對與即時通訊服務，絕不代收、代管或經手任何用戶捐款與交易款項。</p>
+          <p><strong>2. 點對點直付：</strong>配對成功後，雙方於聊天室自行協商（如直接繳交學校／機構官方帳單，或使用轉數快 FPS 交收）。</p>
+          <p><strong>3. 社區安全守則：</strong>嚴禁發布虛假單據、借貸廣告或違法內容。聊天室右上角設有「舉報」與「封鎖」功能，違規帳號將被永久停權。</p>
         </div>
-
-        <div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30">
-          <p class="font-extrabold text-amber-300 text-sm mb-1">「香港人幫香港人 · 用一次右滑，托起一個本地夢」</p>
-          <p class="text-slate-300 leading-relaxed">
-            喺呢個生活節奏急促、壓力巨大嘅城市，每個人都可能有突然周轉唔靈，或者差一步就可以升學、進修追夢嘅時刻。
-          </p>
-        </div>
-
-        <div class="space-y-2 leading-relaxed text-slate-300">
-          <p><strong class="text-white">1. 提升香港人之間嘅互信與生活幸福感：</strong><br>
-          我哋創立 SwipeWish HK，唔係要做冷冰冰嘅金融借貸，而係建立一個有溫度嘅香港人社區互助平台——讓有能力嘅香港人隨手右滑，幫同路人清一張急用帳單，令「守望相助」變成一種輕鬆、有尊嚴、睇得見嘅日常。</p>
-
-          <p><strong class="text-white">2. 支持本地青年向上流動與才藝發展：</strong><br>
-          透過直入大學官方戶口嘅「大專學費專區」同埋認可機構「才藝進修專區」，我哋希望減輕香港年輕一代嘅求學與進修門檻，讓每一份努力同才華都唔會因為幾千蚊學費而被埋沒。</p>
-
-          <p><strong class="text-white">3. 資金零經手，讓每一份善意 100% 落地：</strong><br>
-          平台堅持不經手、不抽成任何代付款項，所有心意直達受助街坊、大學或正規教育機構戶口，用最透明嘅方式凝聚香港人嘅正能量。</p>
-        </div>
-
-        <button onclick="closeModal('visionModal')" class="w-full py-2.5 mt-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold">一齊撐香港人 · 開始滑動</button>
+        <button onclick="closeModal('complianceModal')" class="w-full mt-4 py-2.5 rounded-xl gold-gradient text-black font-bold text-sm">明白，開始探索</button>
       </div>
     </div>
 
-    <!-- ==================== 彈窗 5：香港法律合規與免責框架 ==================== -->
-    <div id="termsModal" class="hidden absolute inset-0 bg-slate-950/90 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full p-5 shadow-2xl text-xs space-y-2.5 text-slate-300 max-h-[85vh] overflow-y-auto">
-        <div class="flex items-center justify-between">
-          <h3 class="text-base font-extrabold text-white">SwipeWish HK 合規與免責框架</h3>
-          <button onclick="closeModal('termsModal')" class="text-slate-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
-        </div>
-        <p><strong class="text-white">1. 非金融中介：</strong>SwipeWish HK 僅提供資訊展示與社交互動配對，不接收、託管或轉發任何代付款項，不涉及 SVF 或金錢服務經營者牌照業務。</p>
-        <p><strong class="text-white">2. 無償贈與性質：</strong>所有代付均屬不可撤銷之個人無償贈與，嚴禁涉及借貸還款、線下約會或任何商品勞務回報，且不屬於《稅務條例》第 88 條可扣稅慈善捐款，金主不可作稅務扣減。</p>
-        <p><strong class="text-white">3. 三軌反洗錢風控封頂：</strong><br>
-        • <strong>軌道 A（生活單）</strong>：單筆上限 HK$3,000（單一收款源頭每 30 日最多 2 次，累計上限 HK$6,000）。<br>
-        • <strong>軌道 B（大專學費）</strong>：直入本地院校 FPS 學生編號或海外院校 Flywire / Convera 官方戶口，不設單筆金額上限，支援多人分拆資助。<br>
-        • <strong>軌道 C（進修與才藝培訓）</strong>：單筆上限 HK$8,000（每 90 日限 1 次），只限直入成立滿 1 年之持牌／商業登記教育機構對公戶口；如屬政府持續進修基金（CEF）認可課程，申請人須自行確保不存在重複申領公帑之行為。</p>
-        <p><strong class="text-white">4. 數碼曝光服務說明：</strong>置頂加速卡僅提供有限時間或曝光量之排序展示服務，不保證必定獲得第三方代付，虛擬服務一經啟用概不設現金退款。</p>
-        <button onclick="closeModal('termsModal')" class="w-full py-2.5 mt-2 rounded-xl bg-slate-800 text-white font-bold">明白並同意</button>
-      </div>
-    </div>
+    <!-- ==================== Toast 提示條 ==================== -->
+    <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900/95 border border-amber-400/50 text-xs font-bold text-white shadow-2xl whitespace-nowrap"></div>
 
   </div>
 
   <script>
-    const initialBills = [
+    // =========================================================================
+    // 1. 連接你嘅 Supabase 雲端資料庫（請將下面第二行換成你抄低嘅 Publishable key）
+    // =========================================================================
+    const SUPABASE_URL = 'https://fnhgrdacissaiwmhtaxf.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_ZzG_jylaukAJf86gaI5lZg_RiSkLJW3'; // <--- 貼上你串 sb_publishable_... 密碼
+
+    let sb = null;
+    try {
+      if (SUPABASE_KEY && !SUPABASE_KEY.includes('PASTE_YOUR')) {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      }
+    } catch (e) { console.error(e); }
+
+    // =========================================================================
+    // 2. 系統狀態與預設示範卡池（確保新開張時卡池豐富唔冷清）
+    // =========================================================================
+    let currentUser = null;
+    let currentCategory = '全部';
+    let allCards = [];
+    let activeChatCard = null;
+    let activeChatPartnerId = null;
+    let chatSubscription = null;
+    let blockedUsers = JSON.parse(localStorage.getItem('sw_blocked') || '[]');
+    let earnedHonorCards = JSON.parse(localStorage.getItem('sw_honor_cards') || '[{"title":"首批創始體驗者紀念卡","category":"系統認證","date":"2026-12-08","code":"SW-0001"}]');
+
+    const DEMO_CARDS = [
       {
-        id: 1,
-        category: 'edu',
-        tier: 'gold',
-        verifiedOrg: '英國 UCL · Flywire 官方繳費連結直入校方',
-        user: 'Chloe · 倫敦大學學院 建築系 Year 2',
-        title: '第二期學費按金資助（直入大學官方戶口）',
-        amount: 45000,
-        fundedAmount: 27000,
-        certTitle: '「育才圓夢」榮譽紀念卡',
-        story: '差最後一筆按金就完成下學期註冊，支援多人分拆資助直接經 Flywire 官方連結入落 UCL 學生帳目，完成後會親手畫一張建築手繪明信片寄返香港多謝金主！',
-        payMethod: 'Flywire 院校官方直付連結（支援分拆資助）',
-        payCode: 'pay.flywire.com/ucl-hk-88219',
-        gradient: 'from-indigo-950 via-slate-900 to-slate-950',
-        badgeColor: 'bg-blue-500/20 text-blue-300 border-blue-400/30'
-      },
-      {
-        id: 2,
-        category: 'talent',
-        tier: 'silver',
-        verifiedOrg: '認可音樂學院 · BR 滿 1 年對公商業戶口',
-        user: '梓軒 · 業餘大提琴學習者',
+        id: 'demo-1',
+        user_id: 'demo-user-1',
+        username: '梓軒 · 浸大音樂系 Year 1',
         title: 'ABRSM 八級大提琴一對一考級課程學費',
-        amount: 4800,
-        fundedAmount: 0,
-        certTitle: '「才藝伯樂」榮譽紀念卡',
-        story: '準備今年底考八級大提琴，學費直接過數去琴行商業戶口，邊位金主幫我清咗呢張學費單，我練好首考級曲即刻錄一段演奏片送畀你！',
-        payMethod: '琴行商業登記 FPS 對公戶口',
-        payCode: 'FPS ID: 10948211 (Harmony Music Ltd)',
-        gradient: 'from-purple-950 via-slate-900 to-slate-950',
-        badgeColor: 'bg-purple-500/20 text-purple-300 border-purple-400/30'
+        category: '才藝進修',
+        amount: 1450,
+        story: '準備今年底考八級大提琴，學費可以直接過數去琴行對公商業戶口。邊位金主幫我清咗呢張學費單，我考好首考級曲即刻錄一段演奏片送返俾你！',
+        image_url: 'https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=800&q=80',
+        is_boosted: true
       },
       {
-        id: 3,
-        category: 'edu',
-        tier: 'silver',
-        verifiedOrg: '香港理工大學 · 官方繳費戶口直連',
-        user: 'Kelvin · 機械工程 Year 4',
-        title: '畢業設計環保濾水裝置零件費',
-        amount: 3800,
-        fundedAmount: 1500,
-        certTitle: '「育才圓夢」榮譽紀念卡',
-        story: '差最後一筆材料費就可以完成原型機參加創科比賽，直接過數去學校實驗室採購戶口，完成後會拍測試片多謝金主！',
-        payMethod: 'FPS 院校繳費識別碼（直入校方）',
-        payCode: 'FPS ID: 16890241 (PolyU Dept)',
-        gradient: 'from-blue-950 via-slate-900 to-slate-950',
-        badgeColor: 'bg-sky-500/20 text-sky-300 border-sky-400/30'
-      },
-      {
-        id: 4,
-        category: 'life',
-        tier: 'bronze',
-        verifiedOrg: '中電 CLP · 帳單敏感資料已 AI 打格',
-        user: '阿傑 · 觀塘區街坊',
-        title: '今個月冷氣電費單求救',
+        id: 'demo-2',
+        user_id: 'demo-user-2',
+        username: 'Chloe · 護理系實習生',
+        title: '醫院實習專用聽診器＋防滑護士鞋',
+        category: '大專學費',
         amount: 680,
-        fundedAmount: 0,
-        certTitle: '「十八區守護者·觀塘」榮譽紀念卡',
-        story: '上個月晚晚加班返屋企太熱忍唔住開冷氣，今日收到張單個心離一離，求有緣金主請我吹一個月冷氣🙏',
-        payMethod: 'PayMe 個人收款連結',
-        payCode: 'payme.hsbc/ajay9821',
-        gradient: 'from-emerald-950 via-slate-900 to-slate-950',
-        badgeColor: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30'
-      }
-    ];
-
-    let myCertificates = [
+        story: '下個月正式落 Ward 實習，想買返副 Littmann 聽診器同對舒服啲嘅白鞋。可以提供醫療用品店單據實報實銷，將來畢業一定回饋社會！',
+        image_url: 'https://images.unsplash.com/photo-1584982751601-97dcc096659c?auto=format&fit=crop&w=800&q=80',
+        is_boosted: false
+      },
       {
-        serial: '#SW-2026-00014',
-        title: '「創始殿堂級」榮譽紀念卡',
-        detail: 'SwipeWish HK 首 100 位種子金主限定認證',
-        date: '2026-12-06'
+        id: 'demo-3',
+        user_id: 'demo-user-3',
+        username: '阿傑 · 觀塘獨立設計師',
+        title: '九成新 Keychron 機械鍵盤（附原裝盒）',
+        category: '二手好物',
+        amount: 320,
+        story: '升級換咗新鍵盤，呢部紅軸打字好靜好順，適合返工或寫 Code 用。觀塘或旺角地鐵站面交，一手交錢一手交貨。',
+        image_url: 'https://images.unsplash.com/photo-1595225476474-87563907a212?auto=format&fit=crop&w=800&q=80',
+        is_boosted: false
       }
     ];
 
-    const tierWeights = { gold: 4, silver: 3, bronze: 2, free: 1 };
-    const tierBadges = {
-      gold: '<span class="px-2 py-0.5 rounded-md bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 text-[10px] font-black">🥇 VIP 霸屏頭三位</span>',
-      silver: '<span class="px-2 py-0.5 rounded-md bg-amber-500/25 border border-amber-400/50 text-amber-300 text-[10px] font-bold">🥈 全日熱推</span>',
-      bronze: '<span class="px-2 py-0.5 rounded-md bg-slate-700 text-amber-200 text-[10px] font-bold">🥉 快閃推薦</span>',
-      free: ''
-    };
+    const ACHIEVEMENTS = [
+      { id: 1, name: '新手啟航卡', desc: '成功註冊並登入系統', icon: 'sparkles', unlocked: true },
+      { id: 2, name: '首次行善', desc: '完成首次右滑配對對話', icon: 'heart', unlocked: false },
+      { id: 3, name: '才藝伯樂', desc: '資助「才藝進修」類心願', icon: 'music', unlocked: false },
+      { id: 4, name: '學海明燈', desc: '資助「大專學費」類心願', icon: 'graduation-cap', unlocked: false },
+      { id: 5, name: '雪中送炭', desc: '回應「生活急難」類求助', icon: 'flame', unlocked: false },
+      { id: 6, name: '環保達人', desc: '完成「二手好物」面交', icon: 'recycle', unlocked: false },
+      { id: 7, name: '置頂推手', desc: '使用過置頂曝光功能', icon: 'zap', unlocked: false },
+      { id: 8, name: '百人斬金主', desc: '累計完成 10 次心願配對', icon: 'crown', unlocked: false }
+    ];
 
-    let bills = [...initialBills];
-    let currentFilter = 'all';
-    let activeBill = null;
-    let selectedContribution = 0;
-    let timerInterval = null;
+    // =========================================================================
+    // 3. 初始化與雲端狀態檢查
+    // =========================================================================
+    async function init() {
+      lucide.createIcons();
+      const statusEl = document.getElementById('cloudStatus');
 
-    function renderCards() {
-      const stack = document.getElementById('cardStack');
-      stack.innerHTML = '';
+      if (!sb) {
+        statusEl.textContent = '演示模式 (未填Key)';
+        statusEl.className = 'text-[10px] px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30';
+      } else {
+        statusEl.textContent = '雲端已同步';
+        const { data: { session } } = await sb.auth.getSession();
+        if (session?.user) {
+          await setLoggedInUser(session.user);
+        }
+        sb.auth.onAuthStateChange(async (_event, session) => {
+          if (session?.user) await setLoggedInUser(session.user);
+          else setLoggedOutUser();
+        });
+      }
 
-      const filtered = bills.filter(b => currentFilter === 'all' || b.category === currentFilter);
-      filtered.sort((a, b) => (tierWeights[b.tier] || 1) - (tierWeights[a.tier] || 1));
+      await loadCards();
+      renderBadges();
+    }
+
+    async function setLoggedInUser(user) {
+      currentUser = user;
+      const displayName = user.user_metadata?.username || user.email.split('@')[0];
+      document.getElementById('headerAuthBtn').textContent = displayName;
+      document.getElementById('profileName').textContent = displayName;
+      document.getElementById('profileEmail').textContent = user.email;
+      document.getElementById('profileAvatar').textContent = displayName.slice(0, 2).toUpperCase();
+      document.getElementById('profileAuthAction').textContent = '登出';
+      document.getElementById('profileAuthAction').onclick = handleLogout;
+
+      if (sb) {
+        await sb.from('profiles').upsert({ id: user.id, username: displayName });
+      }
+      loadMyProfileData();
+    }
+
+    function setLoggedOutUser() {
+      currentUser = null;
+      document.getElementById('headerAuthBtn').textContent = '登入 / 註冊';
+      document.getElementById('profileName').textContent = '訪客用戶';
+      document.getElementById('profileEmail').textContent = '登入後可管理自己嘅心願單';
+      document.getElementById('profileAuthAction').textContent = '登入';
+      document.getElementById('profileAuthAction').onclick = openAuthModal;
+    }
+
+    // =========================================================================
+    // 4. 登入 / 註冊處理
+    // =========================================================================
+    async function handleAuth(type) {
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value.trim();
+      const username = document.getElementById('authUsername').value.trim() || email.split('@')[0];
+
+      if (!email || password.length < 6) {
+        return showToast('請輸入有效電郵及至少 6 位密碼');
+      }
+      if (!sb) {
+        // 本地模擬登入
+        currentUser = { id: 'local-' + Date.now(), email, user_metadata: { username } };
+        setLoggedInUser(currentUser);
+        closeModal('authModal');
+        return showToast('已進入本地體驗帳號');
+      }
+
+      showToast('處理中...');
+      let res;
+      if (type === 'signup') {
+        res = await sb.auth.signUp({ email, password, options: { data: { username } } });
+      } else {
+        res = await sb.auth.signInWithPassword({ email, password });
+      }
+
+      if (res.error) {
+        showToast('錯誤：' + res.error.message);
+      } else {
+        closeModal('authModal');
+        showToast(type === 'signup' ? '註冊成功！歡迎加入 SwipeWish HK' : '歡迎返嚟！');
+      }
+    }
+
+    async function handleLogout() {
+      if (sb) await sb.auth.signOut();
+      setLoggedOutUser();
+      showToast('已登出帳號');
+    }
+
+    // =========================================================================
+    // 5. 讀取與渲染卡片池 (Supabase + 示範卡)
+    // =========================================================================
+    async function loadCards() {
+      let cloudCards = [];
+      if (sb) {
+        const { data } = await sb
+          .from('cards')
+          .select('*, profiles(username)')
+          .eq('status', 'active')
+          .order('is_boosted', { ascending: false })
+          .order('created_at', { ascending: false });
+        if (data) {
+          cloudCards = data.map(c => ({
+            ...c,
+            username: c.profiles?.username || '香港許願者'
+          }));
+        }
+      }
+      allCards = [...cloudCards, ...DEMO_CARDS].filter(c => !blockedUsers.includes(c.user_id));
+      renderCardStack();
+    }
+
+    function setCategory(cat) {
+      currentCategory = cat;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        if (btn.textContent.includes(cat) || (cat === '全部' && btn.textContent.includes('全部'))) {
+          btn.className = 'cat-btn active px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-400 text-black whitespace-nowrap';
+        } else {
+          btn.className = 'cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white/5 text-slate-300 whitespace-nowrap';
+        }
+      });
+      renderCardStack();
+    }
+
+    function renderCardStack() {
+      const container = document.getElementById('cardContainer');
+      const filtered = allCards.filter(c => currentCategory === '全部' || c.category === currentCategory);
 
       if (filtered.length === 0) {
-        stack.innerHTML = `
-          <div class="h-full rounded-3xl bg-slate-800/50 border border-slate-700/80 flex flex-col items-center justify-center p-6 text-center">
-            <div class="w-16 h-16 rounded-full bg-slate-800 flex items-center justify-center text-3xl text-amber-400 mb-3">
-              <i class="fa-solid fa-champagne-glasses"></i>
+        container.innerHTML = `
+          <div class="text-center p-6 glass rounded-3xl w-full">
+            <div class="w-12 h-12 rounded-full bg-amber-400/10 text-amber-400 flex items-center justify-center mx-auto mb-3">
+              <i data-lucide="sparkles" class="w-6 h-6"></i>
             </div>
-            <h3 class="text-lg font-extrabold text-white">呢區嘅心願單已經俾你清晒！</h3>
-            <p class="text-xs text-slate-400 mt-1">多謝金主撐香港人，你可以按下面重新載入或者打開右上角「卡冊」睇戰績。</p>
-          </div>
-        `;
+            <h3 class="font-bold text-white text-sm">呢個分類暫時滑晒啦！</h3>
+            <p class="text-xs text-slate-400 mt-1 mb-4">你可以按下面重新載入卡池，或者去「貼單」發布你嘅心願。</p>
+            <button onclick="reloadCards()" class="px-4 py-2 rounded-full gold-gradient text-black text-xs font-bold">重新載入卡片</button>
+          </div>`;
+        lucide.createIcons();
         return;
       }
 
-      [...filtered].reverse().forEach((bill, idx, arr) => {
-        const isTop = idx === arr.length - 1;
-        const card = document.createElement('div');
-        const borderStyle = bill.tier === 'gold' ? 'border-amber-400/80 shadow-amber-500/10' : 'border-slate-700/90';
-        card.className = `swipe-card bg-gradient-to-b ${bill.gradient} border ${borderStyle} p-5 flex flex-col justify-between shadow-2xl`;
-        if (!isTop) {
-          card.style.transform = `scale(0.95) translateY(10px)`;
-          card.style.opacity = '0.55';
-        }
-
-        const remaining = Math.max(0, bill.amount - (bill.fundedAmount || 0));
-        const pct = Math.min(100, Math.round(((bill.fundedAmount || 0) / bill.amount) * 100));
-
-        const progressHtml = bill.category === 'edu' ? `
-          <div class="mt-2.5 pt-2 border-t border-slate-800/80">
-            <div class="flex justify-between text-[10px] font-bold mb-1">
-              <span class="text-sky-300">已眾籌 HK$ ${(bill.fundedAmount || 0).toLocaleString()} (${pct}%)</span>
-              <span class="text-slate-400">目標總額 HK$ ${bill.amount.toLocaleString()}</span>
+      const topCard = filtered[0];
+      container.innerHTML = `
+        <div id="activeSwipeCard" data-id="${topCard.id}" class="w-full h-full max-h-[470px] rounded-3xl bg-[#131624] card-shadow ${topCard.is_boosted ? 'boosted-border' : 'border border-white/10'} flex flex-col overflow-hidden relative transition-transform duration-200">
+          <!-- 卡片圖片區 -->
+          <div class="relative h-48 bg-slate-900 shrink-0">
+            <img src="${topCard.image_url || 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80'}" class="w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#131624] via-transparent to-black/40"></div>
+            <div class="absolute top-3 left-3 flex gap-1.5">
+              <span class="px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md text-[11px] font-bold text-amber-300 border border-amber-400/30">${topCard.category}</span>
+              ${topCard.is_boosted ? '<span class="px-2.5 py-1 rounded-full gold-gradient text-[11px] font-black text-black">⚡ 置頂推薦</span>' : ''}
             </div>
-            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-              <div class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 rounded-full" style="width: ${pct}%"></div>
-            </div>
-          </div>
-        ` : '';
-
-        card.innerHTML = `
-          <div class="stamp stamp-like">幫佢圓夢</div>
-          <div class="stamp stamp-nope">下一位</div>
-
-          <div>
-            <div class="flex items-center justify-between gap-1.5 flex-wrap">
-              <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${bill.badgeColor}">
-                <i class="fa-solid fa-circle-check mr-1"></i>${bill.verifiedOrg}
-              </span>
-              ${tierBadges[bill.tier] || ''}
-            </div>
-
-            <div class="mt-3.5">
-              <p class="text-xs text-slate-400 font-semibold">${bill.user}</p>
-              <h2 class="text-base sm:text-lg font-black text-white mt-0.5 leading-snug">${bill.title}</h2>
-            </div>
-
-            <div class="mt-2.5 p-3 rounded-2xl bg-slate-950/60 border border-slate-800">
-              <div class="flex items-baseline justify-between">
-                <span class="text-xs text-slate-400">${bill.category === 'edu' ? '尚欠學費差額' : '待代付金額'}</span>
-                <span class="text-2xl sm:text-3xl font-black text-amber-400">HK$ ${remaining.toLocaleString()}</span>
+            <div class="absolute bottom-2 left-3.5 right-3.5 flex items-end justify-between">
+              <div>
+                <p class="text-[11px] text-slate-300 font-medium">${topCard.username}</p>
+                <h3 class="text-base font-extrabold text-white leading-snug line-clamp-1">${topCard.title}</h3>
               </div>
-              ${progressHtml}
-            </div>
-
-            <div class="mt-2.5">
-              <p class="text-[11px] text-slate-400 font-bold mb-1">許願故事 & 心意回饋</p>
-              <p class="text-xs text-slate-200 leading-relaxed bg-slate-800/40 p-2.5 rounded-2xl border border-slate-700/50 line-clamp-3">
-                「${bill.story}」
-              </p>
             </div>
           </div>
 
-          <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[10px] text-slate-400">
-            <span><i class="fa-solid fa-award text-amber-400 mr-1"></i>解鎖：${bill.certTitle}</span>
-            <span>👈 跳過 · 右滑找數 👉</span>
+          <!-- 金額與故事區 -->
+          <div class="p-4 flex-1 flex flex-col justify-between overflow-y-auto no-scrollbar">
+            <div>
+              <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-white/[0.04] border border-white/5 mb-3">
+                <span class="text-xs text-slate-400">目標代付 / 交收金額</span>
+                <span class="text-lg font-black text-amber-400">HK$ ${Number(topCard.amount).toLocaleString()}</span>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed whitespace-pre-line">${topCard.story}</p>
+            </div>
+            <div class="pt-3 mt-2 border-t border-white/5 flex items-center justify-between text-[11px] text-slate-400">
+              <span>👈 左滑略過</span>
+              <span class="text-amber-400/90 font-semibold">👉 右滑開啟對話幫手</span>
+            </div>
           </div>
-        `;
-
-        if (isTop) {
-          attachSwipeEvents(card, bill);
-        }
-        stack.appendChild(card);
-      });
+        </div>
+      `;
+      lucide.createIcons();
+      attachTouchDrag();
     }
 
-    function attachSwipeEvents(card, bill) {
+    function attachTouchDrag() {
+      const card = document.getElementById('activeSwipeCard');
+      if (!card) return;
       let startX = 0, currentX = 0, isDragging = false;
-      const likeStamp = card.querySelector('.stamp-like');
-      const nopeStamp = card.querySelector('.stamp-nope');
 
-      const onStart = (x) => {
-        startX = x;
-        isDragging = true;
-        card.classList.add('dragging');
-      };
-
+      const onStart = (x) => { startX = x; isDragging = true; card.style.transition = 'none'; };
       const onMove = (x) => {
         if (!isDragging) return;
         currentX = x - startX;
-        card.style.transform = `translateX(${currentX}px) rotate(${currentX * 0.05}deg)`;
-        if (currentX > 20) {
-          likeStamp.style.opacity = Math.min(currentX / 100, 1);
-          nopeStamp.style.opacity = 0;
-        } else if (currentX < -20) {
-          nopeStamp.style.opacity = Math.min(Math.abs(currentX) / 100, 1);
-          likeStamp.style.opacity = 0;
-        } else {
-          likeStamp.style.opacity = 0;
-          nopeStamp.style.opacity = 0;
-        }
+        card.style.transform = `translateX(${currentX}px) rotate(${currentX * 0.04}deg)`;
       };
-
       const onEnd = () => {
         if (!isDragging) return;
         isDragging = false;
-        card.classList.remove('dragging');
-        if (currentX > 100) {
-          completeSwipe(card, bill, 'right');
-        } else if (currentX < -100) {
-          completeSwipe(card, bill, 'left');
-        } else {
-          card.style.transform = '';
-          likeStamp.style.opacity = 0;
-          nopeStamp.style.opacity = 0;
-        }
+        card.style.transition = 'transform 0.25s ease';
+        if (currentX > 90) triggerSwipe('right');
+        else if (currentX < -90) triggerSwipe('left');
+        else card.style.transform = 'translateX(0) rotate(0)';
         currentX = 0;
       };
 
-      card.addEventListener('mousedown', (e) => onStart(e.clientX));
-      window.addEventListener('mousemove', (e) => onMove(e.clientX));
-      window.addEventListener('mouseup', onEnd);
-
-      card.addEventListener('touchstart', (e) => onStart(e.touches[0].clientX));
-      card.addEventListener('touchmove', (e) => onMove(e.touches[0].clientX));
+      card.addEventListener('touchstart', e => onStart(e.touches[0].clientX));
+      card.addEventListener('touchmove', e => onMove(e.touches[0].clientX));
       card.addEventListener('touchend', onEnd);
     }
 
-    function triggerSwipe(direction) {
-      const filtered = bills.filter(b => currentFilter === 'all' || b.category === currentFilter);
-      filtered.sort((a, b) => (tierWeights[b.tier] || 1) - (tierWeights[a.tier] || 1));
-      if (filtered.length === 0) return;
+    async function triggerSwipe(direction) {
+      const cardEl = document.getElementById('activeSwipeCard');
+      if (!cardEl) return;
+      const cardId = cardEl.dataset.id;
+      const cardObj = allCards.find(c => c.id === cardId);
 
-      const topBill = filtered[0];
-      const cards = document.querySelectorAll('.swipe-card');
-      const topCard = cards[cards.length - 1];
-      if (topCard) completeSwipe(topCard, topBill, direction);
-    }
+      if (direction === 'right' && !currentUser) {
+        cardEl.style.transform = 'translateX(0)';
+        openAuthModal();
+        return showToast('登入後即可右滑幫手並開啟即時對話！');
+      }
 
-    function completeSwipe(card, bill, direction) {
-      const moveOutX = direction === 'right' ? 500 : -500;
-      card.style.transform = `translateX(${moveOutX}px) rotate(${direction === 'right' ? 20 : -20}deg)`;
-      card.style.opacity = '0';
+      cardEl.style.transform = direction === 'right' ? 'translateX(130%) rotate(15deg)' : 'translateX(-130%) rotate(-15deg)';
 
-      setTimeout(() => {
-        if (direction === 'right') {
-          openPayModal(bill);
-        } else {
-          bills = bills.filter(b => b.id !== bill.id);
-          renderCards();
+      setTimeout(async () => {
+        allCards = allCards.filter(c => c.id !== cardId);
+        renderCardStack();
+
+        if (direction === 'right' && cardObj) {
+          unlockAchievement(2);
+          if (sb && currentUser && !cardObj.id.startsWith('demo-')) {
+            await sb.from('swipes').upsert({ swiper_id: currentUser.id, card_id: cardObj.id, direction: 'right' });
+          }
+          showToast('配對成功！已為你開啟 1 對 1 對話室');
+          openChatWithCard(cardObj);
         }
-      }, 230);
+      }, 200);
     }
 
-    function openPayModal(bill) {
-      activeBill = bill;
-      const remaining = Math.max(0, bill.amount - (bill.fundedAmount || 0));
-      selectedContribution = remaining;
+    function reloadCards() {
+      loadCards();
+      showToast('已重新載入最新卡池');
+    }
 
-      document.getElementById('payTitle').textContent = `幫手代付：${bill.title}`;
-      document.getElementById('paySubtitle').textContent = `受助人：${bill.user}`;
-      document.getElementById('payAmount').textContent = `HK$ ${remaining.toLocaleString()}`;
-      document.getElementById('payDirectBadge').textContent = `支付方式：${bill.payMethod}`;
-      document.getElementById('payAccountCode').textContent = bill.payCode;
+    // =========================================================================
+    // 6. 發布心願單 + 圖片上傳
+    // =========================================================================
+    function previewSelectedImage(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = document.getElementById('imagePreview');
+        img.src = ev.target.result;
+        img.classList.remove('hidden');
+        document.getElementById('uploadPlaceholder').classList.add('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
 
-      const splitBox = document.getElementById('splitAmountBox');
-      if (bill.category === 'edu' && remaining > 1000) {
-        splitBox.classList.remove('hidden');
-      } else {
-        splitBox.classList.add('hidden');
+    async function submitCard(e) {
+      e.preventDefault();
+      if (!currentUser) {
+        openAuthModal();
+        return showToast('請先登入帳號再貼單');
       }
 
-      document.getElementById('payModal').classList.remove('hidden');
-      startLockTimer(15 * 60 - 1);
-    }
+      const btn = document.getElementById('submitPostBtn');
+      btn.disabled = true;
+      btn.textContent = '正在發布至雲端...';
 
-    function setCustomContribution(val) {
-      if (!activeBill) return;
-      const remaining = Math.max(0, activeBill.amount - (activeBill.fundedAmount || 0));
-      if (val === 'full') {
-        selectedContribution = remaining;
-      } else {
-        selectedContribution = Math.min(val, remaining);
-      }
-      document.getElementById('payAmount').textContent = `HK$ ${selectedContribution.toLocaleString()}`;
-    }
+      const title = document.getElementById('postTitle').value.trim();
+      const category = document.getElementById('postCategory').value;
+      const amount = Number(document.getElementById('postAmount').value);
+      const story = document.getElementById('postStory').value.trim();
+      const fileInput = document.getElementById('postImage');
+      let imageUrl = 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80';
 
-    function closePayModal() {
-      clearInterval(timerInterval);
-      document.getElementById('payModal').classList.add('hidden');
-      renderCards();
-    }
-
-    function confirmPaid() {
-      clearInterval(timerInterval);
-      if (activeBill) {
-        const serialNum = `#SW-2026-000${15 + myCertificates.length}`;
-        myCertificates.unshift({
-          serial: serialNum,
-          title: activeBill.certTitle,
-          detail: `資助項目：${activeBill.title}（HK$ ${selectedContribution.toLocaleString()}）`,
-          date: new Date().toISOString().split('T')[0]
-        });
-        document.getElementById('certCountBadge').textContent = myCertificates.length;
-
-        activeBill.fundedAmount = (activeBill.fundedAmount || 0) + selectedContribution;
-        if (activeBill.fundedAmount >= activeBill.amount) {
-          bills = bills.filter(b => b.id !== activeBill.id);
+      try {
+        if (sb && fileInput.files[0]) {
+          const file = fileInput.files[0];
+          const filePath = `${currentUser.id}/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9.]/g, '')}`;
+          const { error: upErr } = await sb.storage.from('card-images').upload(filePath, file);
+          if (!upErr) {
+            const { data: pubUrl } = sb.storage.from('card-images').getPublicUrl(filePath);
+            imageUrl = pubUrl.publicUrl;
+          }
         }
+
+        if (sb) {
+          const { error } = await sb.from('cards').insert({
+            user_id: currentUser.id,
+            title,
+            category,
+            amount,
+            story,
+            image_url: imageUrl
+          });
+          if (error) throw error;
+        }
+
+        document.getElementById('postForm').reset();
+        document.getElementById('imagePreview').classList.add('hidden');
+        document.getElementById('uploadPlaceholder').classList.remove('hidden');
+        showToast('發布成功！所有用家而家都滑到你張卡');
+        await loadCards();
+        switchTab('discover');
+      } catch (err) {
+        showToast('發布失敗：' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '立即發布至全港卡池';
       }
-      document.getElementById('payModal').classList.add('hidden');
-      renderCertificates();
-      openModal('walletModal');
-      renderCards();
     }
 
-    function renderCertificates() {
-      const list = document.getElementById('certList');
-      list.innerHTML = myCertificates.map(cert => `
-        <div class="gold-foil rounded-2xl p-4 shadow-lg relative overflow-hidden">
-          <div class="flex items-center justify-between text-[10px] text-amber-400/80 font-mono mb-1.5">
-            <span>SERIAL: ${cert.serial}</span>
-            <span>${cert.date}</span>
+    // =========================================================================
+    // 7. 即時聊天室 (Supabase Realtime + 本地示範對話)
+    // =========================================================================
+    function openChatWithCard(cardObj) {
+      switchTab('chat');
+      activeChatCard = cardObj;
+      activeChatPartnerId = cardObj.user_id;
+
+      document.getElementById('chatListView').classList.add('hidden');
+      document.getElementById('chatRoomView').classList.remove('hidden');
+      document.getElementById('chatRoomTitle').textContent = cardObj.title;
+      document.getElementById('chatRoomSubtitle').textContent = `${cardObj.username} · HK$ ${cardObj.amount}`;
+
+      loadChatMessages();
+    }
+
+    function closeChatRoom() {
+      document.getElementById('chatRoomView').classList.add('hidden');
+      document.getElementById('chatListView').classList.remove('hidden');
+      if (chatSubscription && sb) sb.removeChannel(chatSubscription);
+      renderMatchesList();
+    }
+
+    async function loadChatMessages() {
+      const box = document.getElementById('messagesContainer');
+      box.innerHTML = '';
+
+      // 示範卡片內置自動回覆模擬
+      if (!sb || activeChatCard.id.startsWith('demo-')) {
+        const localMsgs = JSON.parse(localStorage.getItem('chat_' + activeChatCard.id) || '[]');
+        if (localMsgs.length === 0) {
+          localMsgs.push({
+            sender: 'them',
+            text: `多謝你對「${activeChatCard.title}」有興趣！我可以提供相關單據或者商戶資料，你想點樣交收／核實？`
+          });
+          localStorage.setItem('chat_' + activeChatCard.id, JSON.stringify(localMsgs));
+        }
+        localMsgs.forEach(m => appendBubble(m.text, m.sender === 'me'));
+        return;
+      }
+
+      // 真實雲端訊息讀取 + 即時監聽
+      const { data } = await sb
+        .from('messages')
+        .select('*')
+        .eq('card_id', activeChatCard.id)
+        .order('created_at', { ascending: true });
+
+      if (data) {
+        data.forEach(m => appendBubble(m.content, m.sender_id === currentUser.id));
+      }
+
+      if (chatSubscription) sb.removeChannel(chatSubscription);
+      chatSubscription = sb
+        .channel('room-' + activeChatCard.id)
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `card_id=eq.${activeChatCard.id}` }, payload => {
+          if (payload.new.sender_id !== currentUser.id) {
+            appendBubble(payload.new.content, false);
+          }
+        })
+        .subscribe();
+    }
+
+    async function sendChatMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text || !activeChatCard) return;
+      input.value = '';
+      appendBubble(text, true);
+
+      if (!sb || activeChatCard.id.startsWith('demo-')) {
+        const key = 'chat_' + activeChatCard.id;
+        const arr = JSON.parse(localStorage.getItem(key) || '[]');
+        arr.push({ sender: 'me', text });
+        localStorage.setItem(key, JSON.stringify(arr));
+        setTimeout(() => {
+          const reply = '收到！我而家 Send 轉數快（FPS）二維碼／官方繳費單資料俾你睇，核對清楚先過數就得 🙏';
+          arr.push({ sender: 'them', text: reply });
+          localStorage.setItem(key, JSON.stringify(arr));
+          appendBubble(reply, false);
+        }, 900);
+        return;
+      }
+
+      await sb.from('messages').insert({
+        card_id: activeChatCard.id,
+        sender_id: currentUser.id,
+        receiver_id: activeChatPartnerId,
+        content: text
+      });
+    }
+
+    function appendBubble(text, isMe) {
+      const box = document.getElementById('messagesContainer');
+      const div = document.createElement('div');
+      div.className = `flex ${isMe ? 'justify-end' : 'justify-start'}`;
+      div.innerHTML = `<div class="max-w-[78%] px-3.5 py-2 rounded-2xl text-xs leading-relaxed ${isMe ? 'gold-gradient text-black font-semibold rounded-br-sm' : 'bg-white/10 text-slate-100 rounded-bl-sm'}">${text}</div>`;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function insertQuickText(txt) {
+      document.getElementById('chatInput').value = txt;
+      document.getElementById('chatInput').focus();
+    }
+
+    function completeWishInChat() {
+      if (!activeChatCard) return;
+      const newHonor = {
+        title: activeChatCard.title,
+        category: activeChatCard.category,
+        date: new Date().toISOString().split('T')[0],
+        code: 'SW-' + Math.floor(1000 + Math.random() * 9000)
+      };
+      earnedHonorCards.unshift(newHonor);
+      localStorage.setItem('sw_honor_cards', JSON.stringify(earnedHonorCards));
+      unlockAchievement(3);
+      renderBadges();
+      showToast('🎉 已確認完成！系統已頒發一張新榮譽卡入你卡冊');
+    }
+
+    function openSafetyMenu() {
+      if (!activeChatCard) return;
+      if (confirm('App Store 安全防護：\n確定要「舉報並封鎖」此用戶嗎？封鎖後將不再顯示對方的任何卡片與訊息。')) {
+        blockedUsers.push(activeChatCard.user_id);
+        localStorage.setItem('sw_blocked', JSON.stringify(blockedUsers));
+        closeChatRoom();
+        loadCards();
+        showToast('已封鎖該用戶並提交舉報紀錄');
+      }
+    }
+
+    async function renderMatchesList() {
+      const list = document.getElementById('matchesList');
+      let cardsToShow = [...DEMO_CARDS];
+      if (sb && currentUser) {
+        const { data } = await sb.from('cards').select('*, profiles(username)').limit(10);
+        if (data) cardsToShow = [...data.map(c => ({ ...c, username: c.profiles?.username || '許願者' })), ...DEMO_CARDS];
+      }
+      list.innerHTML = cardsToShow.filter(c => !blockedUsers.includes(c.user_id)).map(c => `
+        <div onclick='openChatWithCard(${JSON.stringify(c).replace(/'/g, "&apos;")})' class="glass p-3 rounded-2xl flex items-center justify-between cursor-pointer hover:bg-white/[0.06] transition">
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="${c.image_url}" class="w-12 h-12 rounded-xl object-cover shrink-0" />
+            <div class="min-w-0">
+              <h4 class="text-xs font-bold text-white truncate">${c.title}</h4>
+              <p class="text-[11px] text-slate-400 truncate">${c.username} · HK$ ${c.amount}</p>
+            </div>
           </div>
-          <h3 class="text-base font-black text-amber-300 tracking-wide">${cert.title}</h3>
-          <p class="text-xs text-slate-200 mt-1">${cert.detail}</p>
-          <p class="text-[9px] text-slate-400 mt-3 pt-2 border-t border-slate-700/60">
-            SwipeWish HK 社群互助電子榮譽紀念品，僅供個人收藏及社交展示，非《稅務條例》第 88 條認可慈善捐款收據。
-          </p>
+          <span class="px-2.5 py-1 rounded-full bg-amber-400/15 text-amber-400 text-[11px] font-bold shrink-0">進入對話</span>
         </div>
       `).join('');
     }
 
-    function startLockTimer(seconds) {
-      clearInterval(timerInterval);
-      let remaining = seconds;
-      const timerEl = document.getElementById('lockTimer');
-      timerInterval = setInterval(() => {
-        const m = String(Math.floor(remaining / 60)).padStart(2, '0');
-        const s = String(remaining % 60).padStart(2, '0');
-        timerEl.textContent = `${m}:${s}`;
-        if (remaining <= 0) {
-          clearInterval(timerInterval);
-          closePayModal();
-        }
-        remaining--;
-      }, 1000);
+    // =========================================================================
+    // 8. 榮譽卡冊 & 個人主頁置頂變現測試
+    // =========================================================================
+    function unlockAchievement(id) {
+      const item = ACHIEVEMENTS.find(a => a.id === id);
+      if (item) item.unlocked = true;
+      renderBadges();
     }
 
-    function filterCategory(cat) {
-      currentFilter = cat;
-      const tabs = {
-        all: document.getElementById('tab-all'),
-        edu: document.getElementById('tab-edu'),
-        talent: document.getElementById('tab-talent')
-      };
-      Object.keys(tabs).forEach(key => {
-        if (key === cat) {
-          const activeBg = cat === 'edu' ? 'bg-blue-600' : (cat === 'talent' ? 'bg-purple-600' : 'bg-slate-700');
-          tabs[key].className = `py-1.5 rounded-lg ${activeBg} text-white shadow transition`;
+    function renderBadges() {
+      const grid = document.getElementById('achievementGrid');
+      const unlocked = ACHIEVEMENTS.filter(a => a.unlocked).length;
+      document.getElementById('unlockedCount').textContent = unlocked;
+      document.getElementById('statBadges').textContent = earnedHonorCards.length;
+
+      grid.innerHTML = ACHIEVEMENTS.map(a => `
+        <div class="p-3 rounded-2xl border ${a.unlocked ? 'bg-amber-500/10 border-amber-400/50' : 'bg-white/[0.02] border-white/5 opacity-50'}">
+          <div class="flex items-center justify-between mb-1.5">
+            <i data-lucide="${a.icon}" class="w-4 h-4 ${a.unlocked ? 'text-amber-400' : 'text-slate-500'}"></i>
+            <span class="text-[10px] font-bold ${a.unlocked ? 'text-amber-400' : 'text-slate-500'}">${a.unlocked ? '已點亮' : '未解鎖'}</span>
+          </div>
+          <div class="text-xs font-bold text-white">${a.name}</div>
+          <div class="text-[10px] text-slate-400 mt-0.5">${a.desc}</div>
+        </div>
+      `).join('');
+
+      const earnedList = document.getElementById('earnedCardsList');
+      earnedList.innerHTML = earnedHonorCards.map(hc => `
+        <div class="p-3.5 rounded-2xl boosted-border bg-gradient-to-r from-[#1a1d2e] to-[#131624] flex items-center justify-between">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] px-2 py-0.5 rounded bg-amber-400 text-black font-black">${hc.code}</span>
+              <span class="text-[10px] text-amber-300">${hc.category}</span>
+            </div>
+            <h4 class="text-xs font-bold text-white mt-1.5">${hc.title}</h4>
+            <p class="text-[10px] text-slate-400 mt-0.5">頒發日期：${hc.date}</p>
+          </div>
+          <i data-lucide="award" class="w-7 h-7 text-amber-400 shrink-0"></i>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    async function loadMyProfileData() {
+      if (!sb || !currentUser) return;
+      const { data } = await sb.from('cards').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false });
+      const list = document.getElementById('myCardsList');
+      if (!data || data.length === 0) return;
+
+      document.getElementById('statPosted').textContent = data.length;
+      list.innerHTML = data.map(c => `
+        <div class="glass p-3 rounded-2xl flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h4 class="text-xs font-bold text-white truncate">${c.title}</h4>
+              ${c.is_boosted ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-400 text-black font-bold">已置頂</span>' : ''}
+            </div>
+            <p class="text-[11px] text-slate-400">HK$ ${c.amount} · ${c.category}</p>
+          </div>
+          <button onclick="boostMyCard('${c.id}')" class="px-3 py-1.5 rounded-xl ${c.is_boosted ? 'bg-white/10 text-slate-300' : 'gold-gradient text-black font-extrabold'} text-[11px] shrink-0">
+            ${c.is_boosted ? '置頂中' : 'HK$18 置頂'}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    async function boostMyCard(cardId) {
+      if (!sb) return;
+      await sb.from('cards').update({ is_boosted: true }).eq('id', cardId);
+      unlockAchievement(7);
+      showToast('⚡ 模擬付款成功！你張卡片已置頂至全港卡池第一位');
+      await loadMyProfileData();
+      await loadCards();
+    }
+
+    // =========================================================================
+    // 9. 頁面切換與共用工具
+    // =========================================================================
+    function switchTab(tabName) {
+      ['discover', 'post', 'chat', 'badges', 'profile'].forEach(t => {
+        document.getElementById('tab-' + t).classList.add('hidden');
+      });
+      document.getElementById('tab-' + tabName).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.classList.remove('text-slate-400');
+          btn.classList.add('text-amber-400');
         } else {
-          tabs[key].className = 'py-1.5 rounded-lg text-slate-400 hover:text-white transition';
+          btn.classList.remove('text-amber-400');
+          btn.classList.add('text-slate-400');
         }
       });
-      renderCards();
+
+      if (tabName === 'chat') renderMatchesList();
+      if (tabName === 'profile') loadMyProfileData();
     }
 
-    function updateLimitHint() {
-      const type = document.getElementById('billType').value;
-      const amountInput = document.getElementById('billAmount');
-      const payLinkLabel = document.getElementById('payLinkLabel');
-      const payLinkInput = document.getElementById('billPayLink');
+    function openAuthModal() { document.getElementById('authModal').classList.remove('hidden'); }
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-      if (type === 'edu') {
-        amountInput.removeAttribute('max');
-        amountInput.placeholder = '輸入學費單實際金額（不設上限）';
-        payLinkLabel.textContent = '院校官方繳費渠道（本地 FPS 學生編號 / 海外 Flywire 連結）';
-        payLinkInput.placeholder = '例如：pay.flywire.com/... 或 大學 FPS 識別碼';
-      } else if (type === 'talent') {
-        amountInput.max = 8000;
-        amountInput.placeholder = '上限 HK$8,000（CEF 課程僅限自付差額）';
-        payLinkLabel.textContent = '認可教育／才藝機構商業登記對公戶口（FPS / 銀行帳號）';
-        payLinkInput.placeholder = '須與成立滿 1 年之 BR 公司名稱一致';
-      } else {
-        amountInput.max = 3000;
-        amountInput.placeholder = '上限 HK$3,000';
-        payLinkLabel.textContent = '收款方式（個人 PayMe Link 或 FPS 識別碼）';
-        payLinkInput.placeholder = '例如：payme.hsbc/yourname';
-      }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2800);
     }
 
-    function submitNewBill(e) {
-      e.preventDefault();
-      const type = document.getElementById('billType').value;
-      const user = document.getElementById('billUser').value;
-      const amount = Number(document.getElementById('billAmount').value);
-      const title = document.getElementById('billTitle').value;
-      const payCode = document.getElementById('billPayLink').value;
-      const story = document.getElementById('billStory').value;
-      const tier = document.querySelector('input[name="boostTier"]:checked').value;
-
-      const tierPrices = { free: 0, bronze: 8, silver: 18, gold: 38 };
-
-      const configMap = {
-        edu: {
-          org: '認證助學專區 · 官方電郵及繳費連結核實',
-          cert: '「育才圓夢」榮譽紀念卡',
-          method: '院校官方直付連結 / FPS（支援分拆資助）',
-          grad: 'from-indigo-950 via-slate-900 to-slate-950',
-          badge: 'bg-blue-500/20 text-blue-300 border-blue-400/30'
-        },
-        talent: {
-          org: '才藝進修專區 · BR 滿 1 年對公戶口核實',
-          cert: '「才藝伯樂」榮譽紀念卡',
-          method: '認可機構商業登記對公戶口',
-          grad: 'from-purple-950 via-slate-900 to-slate-950',
-          badge: 'bg-purple-500/20 text-purple-300 border-purple-400/30'
-        },
-        life: {
-          org: '香港手機 SMS 實名已核實',
-          cert: '「十八區守護者」榮譽紀念卡',
-          method: '個人 PayMe / FPS',
-          grad: 'from-emerald-950 via-slate-900 to-slate-950',
-          badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30'
-        }
-      };
-
-      const cfg = configMap[type];
-
-      bills.unshift({
-        id: Date.now(),
-        category: type,
-        tier,
-        verifiedOrg: cfg.org,
-        user,
-        title,
-        amount,
-        fundedAmount: 0,
-        certTitle: cfg.cert,
-        story,
-        payMethod: cfg.method,
-        payCode,
-        gradient: cfg.grad,
-        badgeColor: cfg.badge
-      });
-
-      closeModal('postModal');
-      e.target.reset();
-      updateLimitHint();
-
-      if (tier !== 'free') {
-        alert(`【SwipeWish HK 內測版提示】已記錄你選擇「HK$${tierPrices[tier]} 置頂卡」方案！正式收款通道即將開通，現已免費為你優先置頂展示！`);
-      } else {
-        alert('心願單已成功免費發布至配對池（享首 30 分鐘新手推薦）！');
-      }
-      renderCards();
-    }
-
-    function resetDeck() {
-      bills = JSON.parse(JSON.stringify(initialBills));
-      renderCards();
-    }
-
-    function openModal(id) {
-      if (id === 'walletModal') renderCertificates();
-      document.getElementById(id).classList.remove('hidden');
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
-    }
-
-    renderCards();
+    init();
   </script>
 </body>
 </html>
