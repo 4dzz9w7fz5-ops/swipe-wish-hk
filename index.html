@@ -35,15 +35,16 @@
     /* 角落專屬神獸/星座浮水印層 */
     #themeWatermark {
       position: fixed;
-      bottom: 72px;
+      bottom: 76px;
       right: 12px;
-      font-size: 110px;
+      font-size: 115px;
       line-height: 1;
-      opacity: 0.06;
+      opacity: 0.08;
       pointer-events: none;
       z-index: 0;
       user-select: none;
-      filter: drop-shadow(0 0 12px var(--accent));
+      filter: drop-shadow(0 0 14px var(--accent));
+      transition: all 0.3s ease;
     }
 
     .theme-card { background-color: color-mix(in srgb, var(--bg-card) 92%, transparent); backdrop-filter: blur(10px); border: 1px solid var(--border-color); box-shadow: var(--glow); }
@@ -125,7 +126,7 @@
   </div>
 
   <!-- 主內容區 -->
-  <main class="flex-1 px-4 pt-3 pb-24 overflow-y-auto no-scrollbar relative z-10">
+  <main class="flex-1 px-4 pt-3 pb-28 overflow-y-auto no-scrollbar relative z-10">
 
     <!-- ==================== TAB 1: 探索心願 ==================== -->
     <section id="tab-discover" class="space-y-3">
@@ -393,10 +394,10 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 5: 我的 (純自訂相片頭像 + 課金商城 + 18款主題 + 法律條款) ==================== -->
+    <!-- ==================== TAB 5: 我的 (純自訂相片頭像 + 課金商城 + 18款可預覽主題 + 法律條款) ==================== -->
     <section id="tab-profile" class="hidden space-y-4">
 
-      <!-- 個人頭像與尊貴名片（僅支援自訂相片上傳，無預設公仔） -->
+      <!-- 個人頭像與尊貴名片 -->
       <div class="theme-card rounded-2xl p-4 space-y-3.5">
         <div class="flex items-center gap-3.5">
           <label class="relative shrink-0 cursor-pointer group" title="點擊上傳個人相片頭像">
@@ -475,17 +476,16 @@
         </div>
       </div>
 
-      <!-- 18 款奢華暗紋公仔 & 12 星座主題切換器 -->
+      <!-- 18 款奢華暗紋公仔 & 12 星座主題切換器（點擊即全屏預覽） -->
       <div class="theme-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <h3 class="font-bold text-sm flex items-center gap-1.5">
             <i class="fa-solid fa-palette theme-accent-text"></i>
-            <span>會所主題皮膚庫（18 款）</span>
+            <span>會所主題皮膚庫（點擊即全屏試戴）</span>
           </h3>
-          <span class="text-[10px] theme-muted">VIP 全套免費暢用</span>
+          <span class="text-[10px] theme-muted">VIP 全套免費</span>
         </div>
 
-        <!-- 主題分類篩選 -->
         <div class="flex gap-1.5">
           <button onclick="filterThemes('all')" class="theme-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-bold theme-accent-bg" data-tcat="all">全部 (18)</button>
           <button onclick="filterThemes('luxury')" class="theme-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold theme-elevated" data-tcat="luxury">👑 奢華老花公仔 (4)</button>
@@ -501,13 +501,25 @@
           <span><i class="fa-solid fa-scale-balanced theme-accent-text mr-1.5"></i>服務條款與法律免責聲明</span>
           <button onclick="openModal('termsModal')" class="underline theme-accent-text text-[11px]">查看完整條款</button>
         </div>
-        <p>1. <strong>零資金託管（Non-Custodial）</strong>：本平台僅提供資訊配對與通訊服務，絕不代收、託管或經手任何用戶捐款。</p>
+        <p>1. <strong>零資金託管（Non-Custodial）</strong>：本平台僅提供資訊配對與通訊服務，絕不代收、代管或經手任何用戶捐款。</p>
         <p>2. <strong>虛擬道具與皮膚</strong>：平台內購之 VIP、主題皮膚及打賞道具均屬不可兌換現金之數碼服務權益。</p>
         <p>3. <strong>社群安全</strong>：嚴禁虛假單據、借貸廣告或違法內容，違規帳號將被永久停權。</p>
       </div>
 
     </section>
   </main>
+
+  <!-- 全屏主題預覽懸浮控制條（試戴未解鎖主題時自動浮現） -->
+  <div id="themePreviewBar" class="hidden fixed bottom-16 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-sm px-3.5 py-2.5 rounded-2xl tier-blackgold shadow-2xl flex items-center justify-between gap-2">
+    <div class="min-w-0">
+      <div class="text-[10px] text-amber-400 font-bold uppercase tracking-wider">👁️ 沉浸式試戴預覽中</div>
+      <div id="previewThemeTitle" class="text-xs font-bold text-white truncate">👑 皇室老花金獅</div>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button onclick="cancelThemePreview()" class="px-2.5 py-1.5 rounded-xl bg-white/10 text-white text-xs font-semibold">退出</button>
+      <button id="previewUnlockBtn" onclick="confirmUnlockPreviewTheme()" class="px-3 py-1.5 rounded-xl theme-accent-bg text-xs font-black shadow">HK$48 解鎖</button>
+    </div>
+  </div>
 
   <!-- 底部 5 分頁導航列 -->
   <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 backdrop-blur-lg border-t px-2 pt-2 pb-safe grid grid-cols-5" style="background-color: color-mix(in srgb, var(--bg-main) 92%, transparent); border-color: var(--border-color);">
@@ -679,34 +691,31 @@
     }
 
     // ==========================================
-    // 3. 18 款主題皮膚系統（2 免費 + 4 奢華老花公仔 + 12 星座 HK$18）
+    // 3. 18 款主題皮膚系統（支援全屏試戴預覽）
     // ==========================================
     function buildSvgPattern(type, colorHex) {
       const c = encodeURIComponent(colorHex);
       if (type === 'monogram') {
-        return `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='${c}' stroke-opacity='0.14' stroke-width='1'%3E%3Cpath d='M30 8 L35 25 L52 30 L35 35 L30 52 L25 35 L8 30 L25 25 Z'/%3E%3Ccircle cx='30' cy='30' r='4'/%3E%3Ccircle cx='0' cy='0' r='3'/%3E%3Ccircle cx='60' cy='0' r='3'/%3E%3Ccircle cx='0' cy='60' r='3'/%3E%3Ccircle cx='60' cy='60' r='3'/%3E%3C/g%3E%3C/svg%3E")`;
+        return `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='${c}' stroke-opacity='0.16' stroke-width='1'%3E%3Cpath d='M30 8 L35 25 L52 30 L35 35 L30 52 L25 35 L8 30 L25 25 Z'/%3E%3Ccircle cx='30' cy='30' r='4'/%3E%3Ccircle cx='0' cy='0' r='3'/%3E%3Ccircle cx='60' cy='0' r='3'/%3E%3Ccircle cx='0' cy='60' r='3'/%3E%3Ccircle cx='60' cy='60' r='3'/%3E%3C/g%3E%3C/svg%3E")`;
       }
       if (type === 'clouds') {
-        return `url("data:image/svg+xml,%3Csvg width='80' height='40' viewBox='0 0 80 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 20 Q10 10 20 20 T40 20 T60 20 T80 20 M10 35 Q20 25 30 35 T50 35 T70 35' fill='none' stroke='${c}' stroke-opacity='0.15' stroke-width='1.2'/%3E%3C/svg%3E")`;
+        return `url("data:image/svg+xml,%3Csvg width='80' height='40' viewBox='0 0 80 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 20 Q10 10 20 20 T40 20 T60 20 T80 20 M10 35 Q20 25 30 35 T50 35 T70 35' fill='none' stroke='${c}' stroke-opacity='0.18' stroke-width='1.2'/%3E%3C/svg%3E")`;
       }
       if (type === 'zodiac') {
-        return `url("data:image/svg+xml,%3Csvg width='70' height='70' viewBox='0 0 70 70' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='${c}' fill-opacity='0.18'%3E%3Ccircle cx='12' cy='15' r='1.3'/%3E%3Ccircle cx='48' cy='22' r='1.8'/%3E%3Ccircle cx='32' cy='52' r='1.4'/%3E%3Ccircle cx='60' cy='58' r='1'/%3E%3Cpath d='M12 15 L48 22 L32 52' fill='none' stroke='${c}' stroke-opacity='0.1' stroke-width='0.8'/%3E%3C/g%3E%3C/svg%3E")`;
+        return `url("data:image/svg+xml,%3Csvg width='70' height='70' viewBox='0 0 70 70' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='${c}' fill-opacity='0.22'%3E%3Ccircle cx='12' cy='15' r='1.3'/%3E%3Ccircle cx='48' cy='22' r='1.8'/%3E%3Ccircle cx='32' cy='52' r='1.4'/%3E%3Ccircle cx='60' cy='58' r='1'/%3E%3Cpath d='M12 15 L48 22 L32 52' fill='none' stroke='${c}' stroke-opacity='0.12' stroke-width='0.8'/%3E%3C/g%3E%3C/svg%3E")`;
       }
       return 'none';
     }
 
     const THEMES = [
-      // 2 款免費基礎主題
       { id: 'obsidian-gold', cat: 'free', name: '黑金私人會所', price: 0, bg: '#090b10', card: '#121622', elev: '#1b2234', text: '#f8fafc', muted: '#94a3b8', accent: '#f59e0b', accent2: '#fcd34d', accentText: '#090b10', pattern: 'none', watermark: '', desc: '免費 · 經典黑卡氣場' },
       { id: 'alpine-platinum', cat: 'free', name: '瑞士雪山白金', price: 0, bg: '#f4f5f7', card: '#ffffff', elev: '#e9ecf1', text: '#0f172a', muted: '#475569', accent: '#b45309', accent2: '#d97706', accentText: '#ffffff', pattern: 'none', watermark: '', desc: '免費 · 通透日間白金' },
 
-      // 4 款奢華老花暗紋 + 神獸/潮玩公仔主題
       { id: 'royal-lion', cat: 'luxury', name: '👑 皇室老花金獅', price: 48, bg: '#180f0a', card: '#261710', elev: '#362117', text: '#fff7ed', muted: '#d6b8a5', accent: '#f97316', accent2: '#fbbf24', accentText: '#180f0a', pattern: 'monogram', watermark: '🦁', desc: '四葉老花暗紋＋金獅徽章' },
       { id: 'jade-dragon', cat: 'luxury', name: '🐉 翡翠祥雲金龍', price: 58, bg: '#061712', card: '#0c261e', elev: '#13382c', text: '#ecfdf5', muted: '#86efac', accent: '#eab308', accent2: '#fde047', accentText: '#061712', pattern: 'clouds', watermark: '🐉', desc: '古典祥雲金線＋騰龍圖騰' },
       { id: 'astro-owl', cat: 'luxury', name: '🦉 星象貓頭鷹', price: 58, bg: '#070d1f', card: '#0f1938', elev: '#172554', text: '#f0f9ff', muted: '#93c5fd', accent: '#38bdf8', accent2: '#bae6fd', accentText: '#070d1f', pattern: 'zodiac', watermark: '🦉', desc: '星軌羅盤暗花＋智慧神鳥' },
       { id: 'crimson-maneki', cat: 'luxury', name: '🐱 黑曜招財御守', price: 88, bg: '#0a0608', card: '#170c10', elev: '#261219', text: '#fff1f2', muted: '#fda4af', accent: '#e11d48', accent2: '#fbbf24', accentText: '#ffffff', pattern: 'monogram', watermark: '🐱', desc: '黑金潮玩招財貓（黑金免費）' },
 
-      // 12 款 HK$18 十二星座主題
       { id: 'z-aries', cat: 'zodiac', name: '♈ 白羊 · 烈焰紅金', price: 18, bg: '#16090c', card: '#240f14', elev: '#36161e', text: '#fff1f2', muted: '#fda4af', accent: '#f43f5e', accent2: '#fb923c', accentText: '#ffffff', pattern: 'zodiac', watermark: '♈', desc: '星軌暗花＋白羊座星徽' },
       { id: 'z-taurus', cat: 'zodiac', name: '♉ 金牛 · 祖母綠金', price: 18, bg: '#081510', card: '#10241b', elev: '#183629', text: '#ecfdf5', muted: '#6ee7b7', accent: '#10b981', accent2: '#fbbf24', accentText: '#081510', pattern: 'zodiac', watermark: '♉', desc: '星軌暗花＋金牛座星徽' },
       { id: 'z-gemini', cat: 'zodiac', name: '♊ 雙子 · 琥珀星輝', price: 18, bg: '#171206', card: '#261e0a', elev: '#382c0f', text: '#fefce8', muted: '#fde047', accent: '#eab308', accent2: '#38bdf8', accentText: '#171206', pattern: 'zodiac', watermark: '♊', desc: '星軌暗花＋雙子座星徽' },
@@ -733,6 +742,8 @@
       unlockedThemes: ['obsidian-gold', 'alpine-platinum']
     };
 
+    let previewingThemeId = null;
+
     function saveUserState() {
       localStorage.setItem('sw_user_state_v2', JSON.stringify(userState));
       syncProfileUI();
@@ -754,28 +765,56 @@
       document.getElementById('themeWatermark').textContent = theme.watermark || '';
     }
 
+    function isThemeUnlocked(theme) {
+      const isBlackGoldTier = userState.completedCount >= 100;
+      return theme.price === 0 || userState.isVip || userState.unlockedThemes.includes(theme.id) || (theme.id === 'crimson-maneki' && isBlackGoldTier);
+    }
+
     function selectTheme(themeId) {
       const theme = THEMES.find(t => t.id === themeId);
       if (!theme) return;
-      const isBlackGoldTier = userState.completedCount >= 100;
-      const unlocked = theme.price === 0 || userState.isVip || userState.unlockedThemes.includes(theme.id) || (theme.id === 'crimson-maneki' && isBlackGoldTier);
 
-      if (!unlocked) {
-        if (confirm(`解鎖「${theme.name}」專屬皮膚需 HK$${theme.price}（或訂閱 VIP 月費 HK$68 全套 18 款免費暢用）。是否立即模擬解鎖？`)) {
-          userState.unlockedThemes.push(theme.id);
-          userState.activeTheme = theme.id;
-          saveUserState();
-          applyThemeVisuals(theme);
-          renderThemeGrid();
-          showToast(`✨ 已解鎖並套用「${theme.name}」！`);
-        }
-        return;
+      if (isThemeUnlocked(theme)) {
+        previewingThemeId = null;
+        document.getElementById('themePreviewBar').classList.add('hidden');
+        userState.activeTheme = theme.id;
+        saveUserState();
+        applyThemeVisuals(theme);
+        renderThemeGrid();
+        showToast(`已切換主題：${theme.name}`);
+      } else {
+        // 進入全屏試戴預覽模式
+        previewingThemeId = theme.id;
+        applyThemeVisuals(theme);
+        document.getElementById('previewThemeTitle').textContent = theme.name;
+        document.getElementById('previewUnlockBtn').textContent = `HK$${theme.price} 立即解鎖`;
+        document.getElementById('themePreviewBar').classList.remove('hidden');
+        renderThemeGrid();
+        showToast(`👁️ 正在全屏試戴「${theme.name}」，可切換各分頁查看效果！`);
       }
+    }
 
+    function cancelThemePreview() {
+      previewingThemeId = null;
+      document.getElementById('themePreviewBar').classList.add('hidden');
+      const ownedTheme = THEMES.find(t => t.id === userState.activeTheme) || THEMES[0];
+      applyThemeVisuals(ownedTheme);
+      renderThemeGrid();
+      showToast('已退出預覽並恢復原有主題');
+    }
+
+    function confirmUnlockPreviewTheme() {
+      if (!previewingThemeId) return;
+      const theme = THEMES.find(t => t.id === previewingThemeId);
+      if (!theme) return;
+      userState.unlockedThemes.push(theme.id);
       userState.activeTheme = theme.id;
+      previewingThemeId = null;
+      document.getElementById('themePreviewBar').classList.add('hidden');
       saveUserState();
       applyThemeVisuals(theme);
       renderThemeGrid();
+      showToast(`✨ 感謝支持！已永久解鎖並套用「${theme.name}」！`);
     }
 
     let themeCategoryFilter = 'all';
@@ -791,23 +830,23 @@
 
     function renderThemeGrid() {
       const grid = document.getElementById('themeGrid');
-      const isBlackGoldTier = userState.completedCount >= 100;
       const list = themeCategoryFilter === 'all' ? THEMES : THEMES.filter(t => t.cat === themeCategoryFilter);
 
       grid.innerHTML = list.map(t => {
-        const unlocked = t.price === 0 || userState.isVip || userState.unlockedThemes.includes(t.id) || (t.id === 'crimson-maneki' && isBlackGoldTier);
-        const isActive = userState.activeTheme === t.id;
+        const unlocked = isThemeUnlocked(t);
+        const isActive = !previewingThemeId && userState.activeTheme === t.id;
+        const isPreviewing = previewingThemeId === t.id;
         return `
-          <div onclick="selectTheme('${t.id}')" class="p-3 rounded-xl cursor-pointer transition relative overflow-hidden ${isActive ? 'ring-2 ring-amber-400' : ''}" style="background-color:${t.bg}; background-image:${buildSvgPattern(t.pattern, t.accent)}; border: 1px solid ${t.accent}55;">
+          <div onclick="selectTheme('${t.id}')" class="p-3 rounded-xl cursor-pointer transition relative overflow-hidden ${isActive || isPreviewing ? 'ring-2 ring-amber-400' : ''}" style="background-color:${t.bg}; background-image:${buildSvgPattern(t.pattern, t.accent)}; border: 1px solid ${t.accent}55;">
             <div class="flex items-center justify-between mb-1.5 relative z-10">
               <span class="w-4 h-4 rounded-full border border-white/30" style="background:${t.accent};"></span>
-              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-black/60 text-white">
-                ${isActive ? '使用中' : unlocked ? '已擁有' : `HK$${t.price}`}
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-black/65 text-white">
+                ${isPreviewing ? '👁️ 試戴中' : isActive ? '使用中' : unlocked ? '已擁有' : `試戴 · HK$${t.price}`}
               </span>
             </div>
             <div class="text-xs font-bold relative z-10" style="color:${t.text};">${t.name}</div>
             <div class="text-[10px] relative z-10 opacity-80" style="color:${t.muted};">${t.desc}</div>
-            ${t.watermark ? `<span class="absolute -bottom-2 -right-1 text-3xl opacity-20 pointer-events-none">${t.watermark}</span>` : ''}
+            ${t.watermark ? `<span class="absolute -bottom-2 -right-1 text-3xl opacity-25 pointer-events-none">${t.watermark}</span>` : ''}
           </div>
         `;
       }).join('');
@@ -1553,7 +1592,11 @@
       if (type === 'vip') {
         userState.isVip = true;
         saveUserState();
-        renderThemeGrid();
+        if (previewingThemeId) {
+          confirmUnlockPreviewTheme();
+        } else {
+          renderThemeGrid();
+        }
         showToast('👑 恭喜成為黑金 VIP！全套 18 款奢華及星座主題已解鎖！');
       } else if (type === 'boost3h') {
         userState.vouchers += 1;
