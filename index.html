@@ -4,6 +4,29 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>SwipeWish HK</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SwipeWish" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="512x512" href="" />
+  <script>
+    (function() {
+      var c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      var ctx = c.getContext('2d');
+      var bg = ctx.createLinearGradient(0, 0, 512, 512);
+      bg.addColorStop(0, '#07090e'); bg.addColorStop(1, '#1c160b');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, 512, 512);
+      var gold = ctx.createLinearGradient(70, 70, 442, 442);
+      gold.addColorStop(0, '#f3e5ab'); gold.addColorStop(0.5, '#d4af37'); gold.addColorStop(1, '#9a6b12');
+      ctx.strokeStyle = gold; ctx.lineWidth = 14;
+      ctx.strokeRect(36, 36, 440, 440);
+      ctx.fillStyle = gold;
+      ctx.font = '900 185px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('SW', 256, 268);
+      document.getElementById('appleTouchIcon').href = c.toDataURL('image/png');
+    })();
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
