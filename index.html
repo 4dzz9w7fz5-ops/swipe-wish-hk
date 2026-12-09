@@ -332,7 +332,7 @@
           <div class="flex items-center justify-between gap-2">
             <div>
               <h2 class="font-bold text-base" data-i18n="post_title">發布心願單 / 二手好物</h2>
-              <p class="text-[11px] theme-muted" data-i18n="post_sub">單筆上限 HK$20,000 · 每帳號最多 2 個進行中貼文</p>
+              <p class="text-[11px] theme-muted" data-i18n="post_sub">學費／才藝／二手無金額上限 · 生活急難限 HK$3,000（每月 2 次）</p>
             </div>
             <span class="text-[11px] px-2.5 py-1 rounded-full glass-elevated theme-accent-text font-bold shrink-0">
               <span data-i18n="voucher_label">加推券</span>: <span id="voucherCountText">1</span>
@@ -347,12 +347,22 @@
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold mb-1" data-i18n="post_label_cat">分類</label>
-              <select id="wishCategory" onchange="toggleSecondhandFields(this.value)" class="w-full px-3 py-2.5 rounded-xl glass-elevated text-sm focus:outline-none"></select>
+              <select id="wishCategory" onchange="handlePostCategoryChange(this.value)" class="w-full px-3 py-2.5 rounded-xl glass-elevated text-sm focus:outline-none"></select>
             </div>
             <div>
-              <label class="block text-xs font-semibold mb-1" data-i18n="post_label_amt">目標金額 (上限 HK$20,000)</label>
-              <input id="wishAmount" type="number" min="1" max="20000" placeholder="1500" class="w-full px-3.5 py-2.5 rounded-xl glass-elevated text-sm focus:outline-none" />
+              <label id="wishAmountLabel" class="block text-xs font-semibold mb-1">目標 / 轉讓金額 (HK$)</label>
+              <input id="wishAmount" type="number" min="1" placeholder="1500" class="w-full px-3.5 py-2.5 rounded-xl glass-elevated text-sm focus:outline-none" />
             </div>
+          </div>
+
+          <!-- 生活急難專屬限制與每月 1 號重置實時倒數提示框 -->
+          <div id="emergencyLimitBanner" class="hidden p-3 rounded-xl border text-xs space-y-1" style="background-color: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.45); color: var(--text-main);">
+            <div class="flex items-center justify-between font-bold">
+              <span class="theme-accent-text"><i class="fa-solid fa-clock-rotate-left mr-1"></i>生活急難保障限制</span>
+              <span id="emergencyQuotaText" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 text-[11px]">本月剩餘額度：2 / 2 次</span>
+            </div>
+            <p class="text-[11px] theme-muted">每次最高申請 <strong class="theme-accent-text">HK$3,000</strong>（每月上限 HK$6,000），額度於每月 1 號 00:00 自動更新。</p>
+            <div id="emergencyCountdownText" class="text-[11px] font-mono font-bold text-amber-400">距離下月 1 號重置倒數：計算中...</div>
           </div>
 
           <div id="secondhandFieldsRow" class="grid grid-cols-2 gap-3">
@@ -764,7 +774,7 @@
       </div>
       <div class="p-4 overflow-y-auto space-y-3 no-scrollbar">
         <p><strong>1. 平台性質與零資金託管（香港法例第 584 章及第 615 章）：</strong>SwipeWish HK 僅為資訊發布及點對點通訊技術供應商，絕不代收、託管、結算或經手任何用戶間之捐贈或二手買賣款項。所有交收及資金往來均由用戶自行承擔風險並於平台以外獨立完成。</p>
-        <p><strong>2. 反洗黑錢及可疑交易舉報（香港法例第 455 章《有組織及嚴重罪行條例》第 25 及 25A 條）：</strong>嚴禁任何人士利用本平台進行自買自賣、虛假心願、代他人收付款項、借用傀儡戶口或清洗犯罪得益。單筆貼文上限為 HK$20,000。如本平台發現異常高頻配對或懷疑涉及洗錢活動，將即時凍結帳號、保存相關紀錄，並依法向香港<strong>聯合財富情報組（JFIU）</strong>提交可疑交易報告（STR）。</p>
+        <p><strong>2. 反洗黑錢及可疑交易舉報（香港法例第 455 章《有組織及嚴重罪行條例》第 25 及 25A 條）：</strong>嚴禁任何人士利用本平台進行自買自賣、虛假心願、代他人收付款項、借用傀儡戶口或清洗犯罪得益。其中「生活急難」類別單筆上限為 HK$3,000，且每個帳號每月最多發布 2 次（每月 1 號自動重置額度）；大專學費、才藝進修及二手好物須提供相應官方單據或實物核實。如本平台發現異常高頻配對或懷疑涉及洗錢活動，將即時凍結帳號、保存相關紀錄，並依法向香港<strong>聯合財富情報組（JFIU）</strong>提交可疑交易報告（STR）。</p>
         <p><strong>3. 反詐騙、反釣魚與嚴禁違法行為（第 210 章、第 200 章、第 163 章及第 390 章）：</strong>嚴禁任何欺詐、偽造或竄改單據文書、一單多籌、無牌放債招攬、色情交易、性騷擾及發送釣魚連結。用戶在過數前須自行核實官方帳單真偽，並建議使用香港警方「防騙視伏器（Scameter）」查核收款號碼。違規帳號將被即時永久停權，相關證據將移交香港警務處。</p>
         <p><strong>4. 非慈善機構及稅務聲明（香港法例第 112 章《稅務條例》第 88 條）：</strong>SwipeWish HK 並非根據《稅務條例》第 88 條獲豁免繳稅之慈善機構。用戶之間透過本平台配對而進行之任何點對點資助、代繳帳單或贈與均屬私人性質，<strong>不可用作香港或任何地區之稅務扣減</strong>，本平台亦不會就任何用戶間之資助發出扣稅收據。</p>
         <p><strong>5. 數碼服務與虛擬道具（香港法例第 362 章《商品説明條例》）：</strong>本平台銷售之 VIP 會籍、星座主題皮膚、曝光加推券及聊天室特效禮品，均屬即時交付之數碼娛樂及功能服務權益，<strong>不具備任何現金價值、不可轉讓、不可退款及不可提現</strong>。</p>
@@ -1248,8 +1258,8 @@
         cond_brandnew: '全新未開封', cond_95new: '95% 新', cond_good: '85% 新', cond_service: '官方單據',
         status_reserved: '洽談中', btn_chat_now: '立即私訊出價',
         swipe_hint: '左滑略過 · 點中間核實單據及問答 · 右滑進入1對1對話',
-        post_title: '發布心願單 / 二手好物', post_sub: '單筆上限 HK$20,000 · 每帳號最多 2 個進行中貼文',
-        voucher_label: '加推券', post_label_title: '標題', post_label_cat: '分類', post_label_amt: '目標金額 (上限 HK$20,000)',
+        post_title: '發布心願單 / 二手好物', post_sub: '學費／才藝／二手無金額上限 · 生活急難限 HK$3,000（每月 2 次）',
+        voucher_label: '加推券', post_label_title: '標題', post_label_cat: '分類', post_label_amt: '目標 / 轉讓金額 (HK$)',
         post_label_cond: '物品新舊程度', post_label_meetup: '交收方式 / 地點', ph_meetup: '例如：九龍塘站面交 / 順豐',
         post_label_story: '心願故事 / 物品細節與核實方式', post_label_img: '上傳單據 / 實物相片',
         btn_upload_guide: '上傳教學與遮罩範例',
@@ -1916,8 +1926,10 @@
       `;
       document.getElementById('categoryBar').innerHTML = barHtml + sepAndMarket;
 
-      const postCats = ['cat_tuition', 'cat_talent', 'cat_emergency', 'cat_secondhand'];
-      document.getElementById('wishCategory').innerHTML = postCats.map(c => `<option value="${c}">${t(c)}</option>`).join('');
+      const postCats = ['cat_secondhand', 'cat_tuition', 'cat_talent', 'cat_emergency'];
+      const catSel = document.getElementById('wishCategory');
+      catSel.innerHTML = postCats.map(c => `<option value="${c}">${t(c)}</option>`).join('');
+      handlePostCategoryChange(catSel.value);
     }
 
     function filterCategory(catKey) {
@@ -2394,12 +2406,71 @@
       renderPostBoostOptions();
     }
 
-    function toggleSecondhandFields(catVal) {
+function getCurrentMonthKey() {
+      const now = new Date();
+      return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+    }
+
+    function getMonthlyEmergencyCount() {
+      const monthKey = getCurrentMonthKey();
+      const logs = Array.isArray(userState.emergencyPosts) ? userState.emergencyPosts : [];
+      return logs.filter(iso => typeof iso === 'string' && iso.startsWith(monthKey)).length;
+    }
+
+    function updateEmergencyBannerUI() {
+      const banner = document.getElementById('emergencyLimitBanner');
+      const catEl = document.getElementById('wishCategory');
+      if (!banner || !catEl || catEl.value !== 'cat_emergency') return;
+
+      const used = getMonthlyEmergencyCount();
+      const remaining = Math.max(0, 2 - used);
+      const quotaEl = document.getElementById('emergencyQuotaText');
+      if (quotaEl) {
+        quotaEl.textContent = `本月剩餘額度：${remaining} / 2 次`;
+        quotaEl.className = remaining > 0
+          ? 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[11px]'
+          : 'px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 text-[11px]';
+      }
+
+      const now = new Date();
+      const nextFirst = new Date(now.getFullYear(), now.getMonth() + 1, 1, 0, 0, 0);
+      const diffMs = Math.max(0, nextFirst - now);
+      const d = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      const h = Math.floor((diffMs / (1000 * 60 * 60)) % 24);
+      const m = Math.floor((diffMs / (1000 * 60)) % 60);
+      const s = Math.floor((diffMs / 1000) % 60);
+
+      const cdEl = document.getElementById('emergencyCountdownText');
+      if (cdEl) {
+        cdEl.textContent = `距離下月 1 號（${nextFirst.getMonth() + 1}月1日 00:00）重置倒數：${d}日 ${String(h).padStart(2, '0')}時 ${String(m).padStart(2, '0')}分 ${String(s).padStart(2, '0')}秒`;
+      }
+    }
+
+    setInterval(updateEmergencyBannerUI, 1000);
+
+    function handlePostCategoryChange(catVal) {
       const condSelect = document.getElementById('wishCondition');
+      const amtInput = document.getElementById('wishAmount');
+      const amtLabel = document.getElementById('wishAmountLabel');
+      const banner = document.getElementById('emergencyLimitBanner');
+
       if (catVal === 'cat_secondhand') {
         condSelect.value = 'cond_95new';
       } else {
         condSelect.value = 'cond_service';
+      }
+
+      if (catVal === 'cat_emergency') {
+        amtInput.setAttribute('max', '3000');
+        amtInput.placeholder = '3000';
+        amtLabel.textContent = '目標金額 (生活急難上限 HK$3,000)';
+        banner.classList.remove('hidden');
+        updateEmergencyBannerUI();
+      } else {
+        amtInput.removeAttribute('max');
+        amtInput.placeholder = '1500';
+        amtLabel.textContent = '目標 / 轉讓金額 (HK$)';
+        banner.classList.add('hidden');
       }
     }
 
@@ -2424,12 +2495,6 @@
         return;
       }
 
-      const activeMineCount = wishCards.filter(w => w.isMine && !w.fulfilled).length;
-      if (activeMineCount >= 2) {
-        showToast(t('warn_max_active_posts'));
-        return;
-      }
-
       const title = document.getElementById('wishTitle').value.trim();
       const categoryKey = document.getElementById('wishCategory').value;
       const amount = parseInt(document.getElementById('wishAmount').value, 10) || 0;
@@ -2438,10 +2503,23 @@
       const story = document.getElementById('wishStory').value.trim();
       const directFps = document.getElementById('wishDirectFps').checked;
 
-      if (!title || !story || amount <= 0) return;
-      if (amount > 20000) {
-        showToast(t('warn_amount_cap'));
+      if (!title || !story || amount <= 0) {
+        showToast('請填寫完整標題、有效金額及內容說明');
         return;
+      }
+
+      // 僅對「生活急難」實施單筆 HK$3,000 及每月 2 次硬性限制（每月 1 號自動重置）
+      if (categoryKey === 'cat_emergency') {
+        if (amount > 3000) {
+          showToast('「生活急難」每次最高申請金額為 HK$3,000，請調整金額後再發布。');
+          return;
+        }
+        const usedThisMonth = getMonthlyEmergencyCount();
+        if (usedThisMonth >= 2) {
+          showToast('你本月的「生活急難」發布額度（2次/月）已用完，將於下月 1 號 00:00 自動重置。');
+          updateEmergencyBannerUI();
+          return;
+        }
       }
 
       const check = scanContentSafety(title + ' ' + story + ' ' + meetup, 'public');
@@ -2449,13 +2527,21 @@
 
       let isBoosted = false;
       if (selectedPostBoost === 'voucher') {
-        if (userState.vouchers <= 0) return;
+        if (userState.vouchers <= 0) {
+          showToast('加推券不足，請改選免費發布或先領取加推券');
+          return;
+        }
         userState.vouchers -= 1;
         isBoosted = true;
-        saveUserState();
       } else if (selectedPostBoost === 'pay18' || selectedPostBoost === 'pay38') {
         isBoosted = true;
       }
+
+      if (categoryKey === 'cat_emergency') {
+        if (!Array.isArray(userState.emergencyPosts)) userState.emergencyPosts = [];
+        userState.emergencyPosts.push(new Date().toISOString());
+      }
+      saveUserState();
 
       const hasUploadedImg = Boolean(pendingWishImage);
       wishCards.unshift({
@@ -2479,6 +2565,7 @@
       selectedPostBoost = 'free';
       renderPostBoostOptions();
       renderMyPostedWishes();
+      updateEmergencyBannerUI();
 
       switchTab('discover');
       filterCategory(categoryKey === 'cat_secondhand' ? 'cat_secondhand' : 'cat_all');
