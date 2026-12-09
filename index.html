@@ -1323,7 +1323,7 @@
         phil_title: 'SwipeWish HK 品牌理念', phil_quote: '「千里馬常有，而伯樂不常有；讓真實才華與迫切需要被看見。」',
         phil_p1: '在香港這座節奏急促的城市，許多有潛質的大專生、追夢音樂人以及遇到突發難關的市民，往往只差一位願意伸出援手的伯樂。',
         phil_p2: 'SwipeWish HK 致力建立高雅、透明、講求真實單據核實的點對點互助社群，不經中間抽成，並為每位熱心贊助人刻下專屬榮譽印記。',
-        phil_btn: '重新瀏覽', detail_modal_title: '心願 / 物品詳情與核實問答', btn_ask: '提問',
+        phil_btn: '收到你', detail_modal_title: '心願 / 物品詳情與核實問答', btn_ask: '提問',
         auth_title: '登入 / 註冊 SwipeWish HK', btn_login: '登入', btn_signup: '註冊',
         legal_modal_title: '香港法律合規、反洗黑錢及免責聲明', btn_agree: '我已閱讀並同意上述條款',
         ph_title: '例如：城大護理系 Year 2 實習教材費 / 95新 iPad Air', ph_story: '說明真實情況或物品成色，可提供官方繳費單或原裝單據核實...',
@@ -1411,7 +1411,7 @@
         phil_title: 'SwipeWish HK Mission', phil_quote: '"Connecting genuine talent and urgent needs directly with visionary patrons."',
         phil_p1: 'In fast-paced Hong Kong, many promising students, musicians, and residents facing sudden hurdles only need one supportive patron.',
         phil_p2: 'SwipeWish HK fosters a refined, transparent, receipt-verified P2P community with zero commission deductions.',
-        phil_btn: 'Browse Again', detail_modal_title: 'Item / Wish Details & Verification Q&A', btn_ask: 'Ask',
+        phil_btn: 'Got It', 'Browse Again', detail_modal_title: 'Item / Wish Details & Verification Q&A', btn_ask: 'Ask',
         auth_title: 'Sign In / Register', btn_login: 'Sign In', btn_signup: 'Register',
         legal_modal_title: 'HK Legal, AML & Disclaimer Terms', btn_agree: 'I Have Read and Agree',
         ph_title: 'e.g., CityU Nursing Textbooks / 95% New iPad Air', ph_story: 'Describe your situation or item condition; attach invoice or receipt...',
@@ -1499,7 +1499,7 @@
         phil_title: 'SwipeWish HK 品牌理念', phil_quote: '「千里马常有，而伯乐不常有；让真实才华与迫切需要被看见。」',
         phil_p1: '在香港这座节奏急促的城市，许多有潜质的大学生、追梦音乐人以及遇到突发难关的市民，往往只差一位愿意伸出援手的伯乐。',
         phil_p2: 'SwipeWish HK 致力建立高雅、透明、讲究真实单据核实的点对点互助社群，不经中间抽成，并为每位热心赞助人刻下专属荣誉印记。',
-        phil_btn: '重新浏览', detail_modal_title: '心愿 / 物品详情与核实问答', btn_ask: '提问',
+        pphil_btn: '收到', detail_modal_title: '心愿 / 物品详情与核实问答', btn_ask: '提问',
         auth_title: '登录 / 注册 SwipeWish HK', btn_login: '登录', btn_signup: '注册',
         legal_modal_title: '香港法律合规、反洗黑钱及免责声明', btn_agree: '我已阅读并同意上述条款',
         ph_title: '例如：城大护理系 Year 2 实习教材费 / 95新 iPad Air', ph_story: '说明真实情况或物品成色，可提供官方缴费单或原装单据核实...',
@@ -2000,7 +2000,7 @@
       const grid = document.getElementById('marketplaceGrid');
       const cards = getFilteredCards();
       if (cards.length === 0) {
-        grid.innerHTML = `<div class="col-span-2 glass-card rounded-2xl p-6 text-center text-xs theme-muted">${t('phil_btn')}</div>`;
+        grid.innerHTML = `<div class="col-span-2 glass-card rounded-2xl p-6 text-center text-xs theme-muted">${currentLang === 'en' ? 'Browse Again' : '重新瀏覽'}</div>`;
         return;
       }
       grid.innerHTML = cards.map(card => `
@@ -2044,7 +2044,7 @@
         stack.innerHTML = `
           <div class="glass-card rounded-3xl h-full flex flex-col items-center justify-center p-6 text-center space-y-3">
             <i class="fa-solid fa-compass text-3xl theme-accent-text"></i>
-            <button onclick="currentCardIndex=0;filterOnlyReceipt=false;filterUnderBudget=false;renderExploreView()" class="px-4 py-2 rounded-xl theme-accent-bg text-xs font-bold">${t('phil_btn')}</button>
+            <button onclick="currentCardIndex=0;filterOnlyReceipt=false;filterUnderBudget=false;renderExploreView()" class="px-4 py-2 rounded-xl theme-accent-bg text-xs font-bold">${currentLang === 'en' ? 'Browse Again' : '重新瀏覽'}</button>
           </div>`;
         return;
       }
