@@ -534,7 +534,7 @@
         <!-- 頂部「我的」標題與獨立設定按鈕 -->
         <div class="flex items-center justify-between px-1">
           <h2 class="font-bold text-base">我的帳戶</h2>
-          <button onclick="openSettingsModal()" class="px-3 py-1.5 rounded-xl glass-elevated text-xs font-bold flex items-center gap-1.5 active:scale-95 transition">
+          <button type="button" onclick="document.getElementById('settingsModal').classList.remove('hidden'); if(typeof openSettingsModal==='function') openSettingsModal();" class="px-3 py-1.5 rounded-xl glass-elevated text-xs font-bold flex items-center gap-1.5 active:scale-95 transition">
             <i class="fa-solid fa-gear theme-accent-text"></i>
             <span>設定</span>
           </button>
@@ -908,7 +908,6 @@
   </div>
 
   <!-- ==================== 獨立彈窗：設定頁（參考成熟平台分組結構，可自由增減項目） ==================== -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 flex flex-col max-w-md mx-auto" style="background-color: var(--bg-main);">
     <!-- 頂部返回列 -->
     <div class="shrink-0 px-4 pt-header-safe pb-3 flex items-center gap-3 border-b" style="border-color: var(--border-color);">
       <button onclick="closeModal('settingsModal')" class="w-8 h-8 rounded-full glass-elevated flex items-center justify-center">
@@ -3338,5 +3337,6 @@
       }
     })();
   </script>
+  <div id="settingsModal" class="hidden fixed inset-0 z-[9990] flex flex-col max-w-md mx-auto" style="background-color: var(--bg-main);">
 </body>
 </html>
