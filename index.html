@@ -263,9 +263,9 @@
           <i class="fa-solid fa-compass theme-accent-text"></i>
           <span data-i18n="nav_philosophy">理念</span>
         </button>
-        <button id="headerAuthBtn" onclick="openModal('authModal')" class="px-2.5 py-1.5 rounded-lg theme-accent-bg text-[11px] font-bold shadow">
-          <span data-i18n="nav_login">登入</span>
-        </button>
+        <button id="headerAuthBtn" onclick="handleHeaderAuthClick()" class="px-2.5 py-1.5 rounded-lg theme-accent-bg">
+        <span data-i18n="nav_login">登入</span>
+      </button>
       </div>
     </header>
 
@@ -3590,6 +3590,58 @@ function getCurrentMonthKey() {
     async function socialLogin(provider) {
   if (!supabaseClient) {
     showToast('未連接 Supabase');
+    return;
+  }
+  const { error } = await supabaseClient.auth.signInWithOAuth({
+    provider,
+    options: { redirectTo: window.location.origin }
+  });
+  if (error) showToast(error.message);
+}
+
+function syncHeaderAuthButton(isLoggedIn) {
+  const btn = document.getElementById('headerAuthBtn');
+  if (!btn) return;
+  if (isLoggedIn) {
+    const label = (typeof userState !== 'undefined' && userState.name ? userState.name : '已登入').slice(0, 6);
+    btn.innerHTML = `<span>${label}</span>`;
+  } else {
+    const currentText = (typeof I18N !== 'undefined' && I18N[currentLang]?.nav_login) || '登入';
+    btn.innerHTML = `<span data-i18n="nav_login">${currentText}</span>`;
+  }
+}
+
+function handleHeaderAuthClick() {
+  const isLoggedIn = !!(typeof userState !== 'undefined' && userState && userState.name && userState.name !== '創始體驗伯樂 #8821');
+  if (isLoggedIn) {
+    showToast(`已登入：${userState.name}`);
+    return;
+  }
+  openModal('authModal');
+}
+
+if (supabaseClient) {
+  supabaseClient.auth.onAuthStateChange((event, session) => {
+    if (session && session.user) {
+      const metaName =
+        session.user.user_metadata?.full_name ||
+        session.user.user_metadata?.name ||
+        (session.user.email ? session.user.email.split('@')[0] : '');
+      if (metaName && typeof userState !== 'undefined' && userState.name === '創始體驗伯樂 #8821') {
+        userState.name = metaName.slice(0, 24);
+        if (typeof saveUserState === 'function') saveUserState();
+      }
+      syncHeaderAuthButton(true);
+      if (typeof closeModal === 'function') closeModal('authModal');
+    }
+  });
+
+  supabaseClient.auth.getSession().then(({ data }) => {
+    if (data && data.session && data.session.user) {
+      syncHeaderAuthButton(true);
+    }
+  });
+}
     return;
   }
   const { error } = await supabaseClient.auth.signInWithOAuth({
