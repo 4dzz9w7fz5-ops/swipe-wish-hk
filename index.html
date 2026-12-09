@@ -326,13 +326,13 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 2: 發布心願 / 二手好物（含 HK$20,000 上限與法定真實聲明） ==================== -->
+      <!-- ==================== TAB 2: 發布心願 / 二手好物 ==================== -->
       <section id="tab-post" class="hidden space-y-4 pb-6">
         <div class="glass-card rounded-2xl p-4 space-y-3.5">
           <div class="flex items-center justify-between gap-2">
             <div>
               <h2 class="font-bold text-base" data-i18n="post_title">發佈心願單 / 二手好物</h2>
-              <p class="text-[11px] theme-muted" data-i18n="post_sub">學費／才藝／二手無金額上限 · 生活急難限 HK$3,000（每月 2 次）</p>
+              <p class="text-[11px] theme-muted" data-i18n="post_sub">生活急難唔限次數 · 每月上限 HK$6,000（每月 1 號重置）</p>
             </div>
             <span class="text-[11px] px-2.5 py-1 rounded-full glass-elevated theme-accent-text font-bold shrink-0">
               <span data-i18n="voucher_label">加推券</span>: <span id="voucherCountText">1</span>
@@ -420,7 +420,7 @@
             <div class="grid grid-cols-2 gap-2" id="postBoostOptions"></div>
           </div>
 
-          <!-- 強制勾選：法定真實性與反洗黑錢反詐騙聲明（自動適配深淺主題文字色） -->
+          <!-- 強制勾選：法定真實性與反洗黑錢反詐騙聲明 -->
           <label class="p-3 rounded-xl border flex items-start gap-2.5 cursor-pointer" style="background-color: rgba(244, 63, 94, 0.12); border-color: rgba(244, 63, 94, 0.45); color: var(--text-main);">
             <input id="wishTruthCheckbox" type="checkbox" class="mt-0.5 w-4 h-4 accent-amber-500 shrink-0" />
             <span class="text-[11px] font-medium leading-relaxed" data-i18n="post_truth_declaration">
@@ -434,7 +434,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 3: 對話（防釣魚連結＋防騙視伏器＋真實舉報存檔） ==================== -->
+      <!-- ==================== TAB 3: 對話 ==================== -->
       <section id="tab-chat" class="hidden space-y-3 pb-4">
         <div id="chatListView" class="space-y-2.5">
           <div class="flex items-center justify-between">
@@ -512,7 +512,7 @@
       <!-- ==================== TAB 4: 伯樂榜 ==================== -->
       <section id="tab-badges" class="hidden space-y-3.5 pb-6">
         <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl glass-elevated">
-          <button onclick="switchHonorSubTab('cards')" id="subBtn-cards" class="py-2 rounded-lg text-xs font-bold theme-accent-bg" data-i18n="sub_cards">36張榮譽卡冊</button>
+          <button onclick="switchHonorSubTab('cards')" id="subBtn-cards" class="py-2 rounded-lg text-xs font-bold theme-accent-bg" data-i18n="sub_cards">42張榮譽卡冊</button>
           <button onclick="switchHonorSubTab('leaderboard')" id="subBtn-leaderboard" class="py-2 rounded-lg text-xs font-semibold theme-muted" data-i18n="sub_lb">全港伯樂榜</button>
           <button onclick="switchHonorSubTab('wall')" id="subBtn-wall" class="py-2 rounded-lg text-xs font-semibold theme-muted" data-i18n="sub_wall">圓夢感謝牆</button>
         </div>
@@ -520,10 +520,10 @@
         <div id="honorSub-cards" class="space-y-3">
           <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-3">
             <div>
-              <h2 class="font-bold text-sm" data-i18n="honor_book_title">六階榮譽圖鑑（36 張）</h2>
+              <h2 class="font-bold text-sm" data-i18n="honor_book_title">六階榮譽圖鑑（42 張）</h2>
               <p class="text-[11px] theme-muted mt-0.5" data-i18n="honor_book_sub">點擊任何已解鎖榮譽卡即可生成專屬分享卡</p>
             </div>
-            <span id="unlockedBadgeCount" class="text-sm font-black theme-accent-text shrink-0">18/36</span>
+            <span id="unlockedBadgeCount" class="text-sm font-black theme-accent-text shrink-0">18/42</span>
           </div>
 
           <div class="flex gap-1.5 overflow-x-auto no-scrollbar" id="honorSeriesBar"></div>
@@ -548,8 +548,6 @@
 
       <!-- ==================== TAB 5: 我的 ==================== -->
       <section id="tab-profile" class="hidden space-y-4 pb-6">
-
-        <!-- 頂部「我的」標題與設定按鈕 -->
         <div class="flex items-center justify-between px-1">
           <h2 class="font-bold text-base">我的帳戶</h2>
           <button type="button" onclick="openSettingsModal()" class="px-3 py-1.5 rounded-xl glass-elevated text-xs font-bold flex items-center gap-1.5 active:scale-95 transition">
@@ -665,7 +663,6 @@
           <p data-i18n="legal_summary_1">1. 零資金託管及非慈善機構（第584、615及112章）：本平台僅提供資訊配對，絕不經手款項，用戶間贈與不可扣稅。</p>
           <p data-i18n="legal_summary_2">2. 反洗黑錢及反詐騙（第455及210章）：嚴禁洗錢、釣魚連結及偽造單據，違規紀錄將轉交香港警方及 JFIU 跟進。</p>
         </div>
-
       </section>
     </main>
 
@@ -781,7 +778,7 @@
       </div>
       <div class="p-4 overflow-y-auto space-y-3 no-scrollbar">
         <p><strong>1. 平台性質與零資金託管（香港法例第 584 章及第 615 章）：</strong>SwipeWish HK 僅為資訊發布及點對點通訊技術供應商，絕不代收、託管、結算或經手任何用戶間之捐贈或二手買賣款項。所有交收及資金往來均由用戶自行承擔風險並於平台以外獨立完成。</p>
-        <p><strong>2. 反洗黑錢及可疑交易舉報（香港法例第 455 章《有組織及嚴重罪行條例》第 25 及 25A 條）：</strong>嚴禁任何人士利用本平台進行自買自賣、虛假心願、代他人收付款項、借用傀儡戶口或清洗犯罪得益。其中「生活急難」類別單筆上限為 HK$3,000，且每個帳號每月最多發布 2 次（每月 1 號自動重置額度）；大專學費、才藝進修及二手好物須提供相應官方單據或實物核實。如本平台發現異常高頻配對或懷疑涉及洗錢活動，將即時凍結帳號、保存相關紀錄，並依法向香港<strong>聯合財富情報組（JFIU）</strong>提交可疑交易報告（STR）。</p>
+        <p><strong>2. 反洗黑錢及可疑交易舉報（香港法例第 455 章《有組織及嚴重罪行條例》第 25 及 25A 條）：</strong>嚴禁任何人士利用本平台進行自買自賣、虛假心願、代他人收付款項、借用傀儡戶口或清洗犯罪得益。其中「生活急難」類別唔限發佈次數，每月累計上限為 HK$6,000（每月 1 號 00:00 自動重置額度）；大專學費、才藝進修及二手好物須提供相應官方單據或實物核實。如本平台發現異常高頻配對或懷疑涉及洗錢活動，將即時凍結帳號、保存相關紀錄，並依法向香港<strong>聯合財富情報組（JFIU）</strong>提交可疑交易報告（STR）。</p>
         <p><strong>3. 反詐騙、反釣魚與嚴禁違法行為（第 210 章、第 200 章、第 163 章及第 390 章）：</strong>嚴禁任何欺詐、偽造或竄改單據文書、一單多籌、無牌放債招攬、色情交易、性騷擾及發送釣魚連結。同時嚴禁任何活體動物買賣、繁育及「有償領養」（香港法例第 139B 章），「毛孩圓夢」僅限註冊獸醫診所醫療帳單直付及救助物資核實。用戶在過數前須自行核實官方帳單真偽，並建議使用香港警方「防騙視伏器（Scameter）」查核收款號碼。違規帳號將被即時永久停權，相關證據將移交香港警務處。</p>
         <p><strong>4. 非慈善機構及稅務聲明（香港法例第 112 章《稅務條例》第 88 條）：</strong>SwipeWish HK 並非根據《稅務條例》第 88 條獲豁免繳稅之慈善機構。用戶之間透過本平台配對而進行之任何點對點資助、代繳帳單或贈與均屬私人性質，<strong>不可用作香港或任何地區之稅務扣減</strong>，本平台亦不會就任何用戶間之資助發出扣稅收據。</p>
         <p><strong>5. 數碼服務與虛擬道具（香港法例第 362 章《商品説明條例》）：</strong>本平台銷售之 VIP 會籍、星座主題皮膚、曝光加推券及聊天室特效禮品，均屬即時交付之數碼娛樂及功能服務權益，<strong>不具備任何現金價值、不可轉讓、不可退款及不可提現</strong>。</p>
@@ -955,9 +952,8 @@
     </div>
   </div>
 
-  <!-- ==================== 獨立彈窗：設定頁（每項皆有開始/結束標記，可自由增刪） ==================== -->
+  <!-- ==================== 獨立彈窗：設定頁 ==================== -->
   <div id="settingsModal" class="hidden fixed inset-0 z-[9990] flex flex-col max-w-md mx-auto" style="background-color: var(--bg-main);">
-    <!-- 頂部返回列 -->
     <div class="shrink-0 px-4 pt-header-safe pb-3 flex items-center gap-3 border-b" style="border-color: var(--border-color);">
       <button type="button" onclick="document.getElementById('settingsModal').classList.add('hidden')" class="w-8 h-8 rounded-full glass-elevated flex items-center justify-center">
         <i class="fa-solid fa-arrow-left text-xs"></i>
@@ -965,15 +961,10 @@
       <h3 class="font-bold text-base">設定</h3>
     </div>
 
-    <!-- 中間可滾動設定列表 -->
     <div class="flex-1 overflow-y-auto p-4 space-y-5 no-scrollbar pb-12">
-
-      <!-- 分組 1：帳戶 -->
       <div class="space-y-1.5">
         <div class="text-xs font-bold theme-muted px-1">帳戶</div>
         <div class="glass-card rounded-2xl overflow-hidden divide-y" style="border-color: var(--border-color);">
-
-          <!-- 【項目開始：編輯檔案】 -->
           <button type="button" onclick="editNicknamePrompt()" class="w-full p-3.5 flex items-center justify-between text-left active:bg-white/5 transition">
             <div class="flex items-center gap-3">
               <div class="w-8 h-8 rounded-full bg-sky-500/20 text-sky-400 flex items-center justify-center text-xs"><i class="fa-solid fa-id-card"></i></div>
@@ -984,9 +975,7 @@
             </div>
             <i class="fa-solid fa-chevron-right text-xs theme-muted"></i>
           </button>
-          <!-- 【項目結束：編輯檔案】 -->
 
-          <!-- 【項目開始：刪除帳號（Apple App Store 上架強制要求）】 -->
           <button type="button" onclick="confirmDeleteAccount()" class="w-full p-3.5 flex items-center justify-between text-left active:bg-white/5 transition">
             <div class="flex items-center gap-3">
               <div class="w-8 h-8 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center text-xs"><i class="fa-solid fa-user-xmark"></i></div>
@@ -997,17 +986,12 @@
             </div>
             <i class="fa-solid fa-chevron-right text-xs theme-muted"></i>
           </button>
-          <!-- 【項目結束：刪除帳號】 -->
-
         </div>
       </div>
 
-      <!-- 分組 2：喜好設定 -->
       <div class="space-y-1.5">
         <div class="text-xs font-bold theme-muted px-1">喜好設定</div>
         <div class="glass-card rounded-2xl overflow-hidden divide-y" style="border-color: var(--border-color);">
-
-          <!-- 【項目開始：預設交收地點】 -->
           <button type="button" onclick="editDefaultMeetup()" class="w-full p-3.5 flex items-center justify-between text-left active:bg-white/5 transition">
             <div class="flex items-center gap-3">
               <div class="w-8 h-8 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-xs"><i class="fa-solid fa-location-dot"></i></div>
@@ -1018,9 +1002,7 @@
             </div>
             <i class="fa-solid fa-chevron-right text-xs theme-muted"></i>
           </button>
-          <!-- 【項目結束：預設交收地點】 -->
 
-          <!-- 【項目開始：接受出價後自動設為洽談中】 -->
           <div class="w-full p-3.5 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
               <div class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs"><i class="fa-solid fa-handshake"></i></div>
@@ -1031,17 +1013,12 @@
             </div>
             <input id="autoReserveToggle" type="checkbox" checked onchange="toggleAutoReserve(this.checked)" class="w-5 h-5 accent-amber-500 shrink-0" />
           </div>
-          <!-- 【項目結束：接受出價後自動設為洽談中】 -->
-
         </div>
       </div>
 
-      <!-- 分組 3：技術支援 -->
       <div class="space-y-1.5">
         <div class="text-xs font-bold theme-muted px-1">技術支援</div>
         <div class="glass-card rounded-2xl overflow-hidden divide-y" style="border-color: var(--border-color);">
-
-          <!-- 【項目開始：幫助中心 FAQ】 -->
           <button type="button" onclick="openModal('faqModal')" class="w-full p-3.5 flex items-center justify-between text-left active:bg-white/5 transition">
             <div class="flex items-center gap-3">
               <div class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs"><i class="fa-solid fa-book-open"></i></div>
@@ -1052,9 +1029,7 @@
             </div>
             <i class="fa-solid fa-chevron-right text-xs theme-muted"></i>
           </button>
-          <!-- 【項目結束：幫助中心 FAQ】 -->
 
-          <!-- 【項目開始：安全貼士 · 防騙視伏器】 -->
           <a href="https://cyberdefender.hk/scameter/" target="_blank" rel="noopener" class="w-full p-3.5 flex items-center justify-between text-left active:bg-white/5 transition">
             <div class="flex items-center gap-3">
               <div class="w-8 h-8 rounded-full bg-sky-500/20 text-sky-400 flex items-center justify-center text-xs"><i class="fa-solid fa-shield-halved"></i></div>
@@ -1065,9 +1040,7 @@
             </div>
             <i class="fa-solid fa-arrow-up-right-from-square text-xs theme-muted"></i>
           </a>
-          <!-- 【項目結束：安全貼士 · 防騙視伏器】 -->
 
-          <!-- 【項目開始：聯絡我們 swipewishhk@gmail.com】 -->
           <div class="p-3.5 space-y-2.5">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-3">
@@ -1087,17 +1060,12 @@
               </button>
             </div>
           </div>
-          <!-- 【項目結束：聯絡我們】 -->
-
         </div>
       </div>
 
-      <!-- 分組 4：私隱 -->
       <div class="space-y-1.5">
         <div class="text-xs font-bold theme-muted px-1">私隱</div>
         <div class="glass-card rounded-2xl overflow-hidden divide-y" style="border-color: var(--border-color);">
-
-          <!-- 【項目開始：數據和私隱 · 法律條款】 -->
           <button type="button" onclick="openModal('termsModal')" class="w-full p-3.5 flex items-center justify-between text-left active:bg-white/5 transition">
             <div class="flex items-center gap-3">
               <div class="w-8 h-8 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-xs"><i class="fa-solid fa-scale-balanced"></i></div>
@@ -1108,9 +1076,7 @@
             </div>
             <i class="fa-solid fa-chevron-right text-xs theme-muted"></i>
           </button>
-          <!-- 【項目結束：數據和私隱】 -->
 
-          <!-- 【項目開始：關於 SwipeWish HK】 -->
           <button type="button" onclick="openModal('philosophyModal')" class="w-full p-3.5 flex items-center justify-between text-left active:bg-white/5 transition">
             <div class="flex items-center gap-3">
               <div class="w-8 h-8 rounded-full theme-accent-bg flex items-center justify-center text-[10px] font-black">SW</div>
@@ -1121,18 +1087,13 @@
             </div>
             <i class="fa-solid fa-chevron-right text-xs theme-muted"></i>
           </button>
-          <!-- 【項目結束：關於 SwipeWish HK】 -->
 
-          <!-- 【項目開始：登出帳號】 -->
           <button type="button" onclick="handleLogout()" class="w-full p-3.5 flex items-center gap-3 text-left active:bg-white/5 transition">
             <div class="w-8 h-8 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center text-xs"><i class="fa-solid fa-right-from-bracket"></i></div>
             <span class="text-xs font-black text-rose-400">登出帳號</span>
           </button>
-          <!-- 【項目結束：登出帳號】 -->
-
         </div>
       </div>
-
     </div>
   </div>
 
@@ -1189,7 +1150,7 @@
       </div>
 
       <p class="text-[11px] theme-muted leading-relaxed">
-        * 根據香港《商品説明條例》，數碼功能權益一經啟用即時交付，不具備現金價值亦不設退款（現為內測體驗模式，點擊確認即可直接領取測試）。
+- 根據香港《商品説明條例》，數碼功能權益一經啟用即時交付，不具備現金價值亦不設退款（現為內測體驗模式，點擊確認即可直接領取測試）。
       </p>
 
       <div class="grid grid-cols-2 gap-2 pt-1">
@@ -1233,16 +1194,13 @@
 
       <p class="text-[11px] theme-muted">單指拖曳移動相片位置 · 拉動下方滑桿放大縮小</p>
 
-      <!-- 圓形取景框（256x256） -->
       <div class="flex justify-center py-1">
         <div id="avatarCropStage" class="relative w-64 h-64 rounded-full overflow-hidden border-2 shadow-2xl bg-slate-900 select-none" style="border-color: var(--accent); touch-action: none; cursor: grab;">
           <img id="avatarCropImg" src="" draggable="false" class="absolute max-w-none pointer-events-none" />
-          <!-- 輔助九宮格線 -->
           <div class="absolute inset-0 rounded-full ring-1 ring-white/25 pointer-events-none"></div>
         </div>
       </div>
 
-      <!-- 縮放滑桿 -->
       <div class="flex items-center gap-3 px-2">
         <i class="fa-solid fa-magnifying-glass-minus text-xs theme-muted"></i>
         <input id="avatarZoomSlider" type="range" min="1" max="3" step="0.02" value="1" oninput="updateAvatarCropZoom(this.value)" class="flex-1 accent-amber-500 cursor-pointer" />
@@ -1260,7 +1218,7 @@
 
   <script>
     // ==========================================
-    // 1. SUPABASE 雲端連線設定（請貼入你嘅 URL 與 Publishable Key）
+    // 1. SUPABASE 雲端連線設定
     // ==========================================
     const SUPABASE_URL = 'https://fnhgrdaclssaiwmhtaxf.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_ZzG_jylaukAJf86gaI5lZg_RiSkLJW3';
@@ -1277,28 +1235,24 @@
     function scanContentSafety(text, context = 'chat') {
       const clean = text.toLowerCase();
 
-      // (A) 嚴禁外部網址與釣魚短連結（徹底阻斷假順豐／假轉數快釣魚網頁）
       const phishingUrl = /(https?:\/\/|www\.|bit\.ly|tinyurl\.com|t\.co|goo\.gl|reurl\.cc|shorturl|rb\.gy|\.xyz|\.top|\.cc\/|點擊連結收款|登入連結驗證)/i;
       if (phishingUrl.test(clean)) {
         violationCount++;
         return { safe: false, msg: t('warn_phishing') };
       }
 
-      // (B) 反洗黑錢與金融詐騙詞庫
       const amlScam = /(洗錢|洗黑錢|黑錢|借戶口|借户口|傀儡戶口|人頭戶|跑分|刷流水|代收轉帳|代收代付|洗白|套現|高利貸|借錢|貸款|刷單|兼職賺快錢|虛擬幣投資|保證回報|先付保證金|解凍費|手續費先過數|銀行密碼|驗證碼|otp|釣魚|usdt|殺豬盤|money launder|mule account|loan shark|crypto invest|bank password)/i;
       if (amlScam.test(clean)) {
         violationCount++;
         return { safe: false, msg: t('warn_scam') };
       }
 
-      // (C) 色情及性騷擾攔截
       const adultHarass = /(約炮|援交|裸聊|性服務|包養|做愛|上床|胸圍|底褲|淫|色情|口交|性交易|陪睡|一晚幾錢|買春|性騷擾|發裸照|露點|sex|porn|escort|nude)/i;
       if (adultHarass.test(clean)) {
         violationCount++;
         return { safe: false, msg: t('warn_adult') };
       }
 
-      // (D) 公開區禁止留個人聯絡方式
       if (context === 'public') {
         const contact = /(\d{8}|whatsapp|tg|telegram|ig|instagram|wechat|微信|電話|聯絡我|加我)/i;
         if (contact.test(clean)) {
@@ -1322,7 +1276,7 @@
         cond_brandnew: '全新未開封', cond_95new: '95% 新', cond_good: '85% 新', cond_service: '官方單據',
         status_reserved: '洽談中', btn_chat_now: '立即私訊出價',
         swipe_hint: '左滑略過 · 點中間核實單據及問答 · 右滑進入1對1對話',
-        post_title: '發佈心願單 / 二手好物', post_sub: '學費／才藝／二手無金額上限 · 生活急難限 HK$3,000（每月 2 次）',
+        post_title: '發佈心願單 / 二手好物', post_sub: '生活急難唔限次數 · 每月上限 HK$6,000（每月 1 號重置）',
         voucher_label: '加推券', post_label_title: '標題', post_label_cat: '分類', post_label_amt: '目標 / 轉讓金額 (HK$)',
         post_label_cond: '物品新舊程度', post_label_meetup: '交收方式 / 地點', ph_meetup: '例如：九龍塘站面交 / 順豐',
         post_label_story: '心願故事 / 物品細節與核實方式', post_label_img: '上傳單據 / 實物相片',
@@ -1369,7 +1323,7 @@
         gift_drawer_title: '尊尚全屏特效禮品', gift_voucher_tag: '+24h加推券', gift_banner_tag: '+全服橫額',
         global_broadcast_tag: '全服榮耀公告',
         sub_cards: '42張榮譽卡冊', sub_lb: '全港伯樂榜', sub_wall: '圓夢感謝牆',
-     honor_book_title: '六階榮譽圖鑑（42 張）', honor_book_sub: '點擊任何已解鎖榮譽卡即可生成專屬分享卡',
+        honor_book_title: '六階榮譽圖鑑（42 張）', honor_book_sub: '點擊任何已解鎖榮譽卡即可生成專屬分享卡',
         btn_honor_card: '榮譽卡', honor_card_modal_title: '專屬榮譽卡', honor_card_share_hint: '選擇以下平台即時分享你嘅榮譽卡或心願連結',
         btn_save_img: '儲存圖片', btn_copy_link: '複製連結', link_copied: '已複製專屬連結，可直接貼上分享！',
         card_locked_hint: '完成次數達標後即可解鎖此榮譽卡並分享',
@@ -1379,7 +1333,7 @@
         stat_completed: '累計圓夢', label_equipped_title: '佩戴榮譽銘牌', label_anon: '低調行善', label_anon_sub: '榜單隱藏真名',
         vip_center_title: '尊尚會籍與曝光增值', vip_card_title: '黑金尊享 VIP 會籍', vip_card_desc: '暢用全套透底神獸星座主題 · 無限次伯樂直達 · 榜單流光框',
         boost_3h_name: '3小時快閃加推券', boost_3h_desc: '3:1 比例高頻插播', boost_24h_name: '24小時精選加推券', boost_24h_desc: '全天優先輪播標籤',
-        theme_section_title: '透底神獸星象主題',
+        theme_section_title: '主題',
         legal_title: '香港法律合規、反洗黑錢與稅務聲明', legal_read_full: '完整條款',
         legal_summary_1: '1. 零資金託管及非慈善機構（第584、615及112章）：本平台僅提供資訊配對，絕不經手款項，用戶間贈與不可扣稅。',
         legal_summary_2: '2. 反洗黑錢及反詐騙（第455及210章）：嚴禁洗錢、釣魚連結及偽造單據，違規紀錄將轉交香港警方及 JFIU 跟進。',
@@ -1410,8 +1364,8 @@
         cond_brandnew: 'Brand New', cond_95new: '95% Like New', cond_good: '85% Good', cond_service: 'Official Bill',
         status_reserved: 'Reserved', btn_chat_now: 'Chat & Make Offer',
         swipe_hint: 'Swipe Left to Skip · Tap Center for Q&A · Swipe Right to Connect',
-        post_title: 'Post a Wish / Preloved Item', post_sub: 'Max HK$20,000 per post · Up to 2 active posts per user',
-        voucher_label: 'Vouchers', post_label_title: 'Title', post_label_cat: 'Category', post_label_amt: 'Target (Max HK$20,000)',
+        post_title: 'Post a Wish / Preloved Item', post_sub: 'Urgent Aid: Unlimited posts · HK$6,000/mo cap (resets 1st)',
+        voucher_label: 'Vouchers', post_label_title: 'Title', post_label_cat: 'Category', post_label_amt: 'Target (HK$)',
         post_label_cond: 'Item Condition', post_label_meetup: 'Meetup / Delivery', ph_meetup: 'e.g., Kowloon Tong MTR / SF Express',
         post_label_story: 'Story / Condition & Verification', post_label_img: 'Upload Receipt / Item Photo',
         btn_upload_guide: 'Upload Guide & Privacy Mask',
@@ -1457,7 +1411,7 @@
         gift_drawer_title: 'Full-Screen Special Effects Gifts', gift_voucher_tag: '+24h Voucher', gift_banner_tag: '+Global Banner',
         global_broadcast_tag: 'GLOBAL HONOR BROADCAST',
         sub_cards: '42 Honor Cards', sub_lb: 'Patron Board', sub_wall: 'Gratitude Wall',
-     honor_book_title: '6-Tier Honor Collection (42 Cards)', honor_book_sub: 'Tap any unlocked Honor Card to preview & share',
+        honor_book_title: '6-Tier Honor Collection (42 Cards)', honor_book_sub: 'Tap any unlocked Honor Card to preview & share',
         btn_honor_card: 'Honor Card', honor_card_modal_title: 'Official Honor Card', honor_card_share_hint: 'Choose a platform below to share your Honor Card or link',
         btn_save_img: 'Save Image', btn_copy_link: 'Copy Link', link_copied: 'Link copied to clipboard!',
         card_locked_hint: 'Reach the target milestone to unlock & share this Honor Card',
@@ -1467,7 +1421,7 @@
         stat_completed: 'Fulfilled', label_equipped_title: 'Honor Crest', label_anon: 'Discreet Mode', label_anon_sub: 'Hide name on board',
         vip_center_title: 'Membership & Exposure', vip_card_title: 'Black-Gold VIP Membership', vip_card_desc: 'Unlock all translucent zodiac themes · Unlimited priority reach',
         boost_3h_name: '3h Flash Voucher', boost_3h_desc: '3:1 priority interleaving', boost_24h_name: '24h Featured Voucher', boost_24h_desc: 'All-day priority badge',
-        theme_section_title: 'Translucent Celestial Themes',
+        theme_section_title: 'Themes',
         legal_title: 'HK Legal, AML & Tax Disclaimer', legal_read_full: 'Full Terms',
         legal_summary_1: '1. Non-Custodial & Non-Charitable (Cap. 584/615/112): Info matching only; zero funds held; private gifts are NOT tax-deductible.',
         legal_summary_2: '2. AML & Anti-Fraud (Cap. 455/210): Laundering, phishing URLs & fake receipts are strictly banned and reported to HKPF/JFIU.',
@@ -1475,7 +1429,7 @@
         phil_title: 'SwipeWish HK Mission', phil_quote: '"Connecting genuine talent and urgent needs directly with visionary patrons."',
         phil_p1: 'In fast-paced Hong Kong, many promising students, musicians, and residents facing sudden hurdles only need one supportive patron.',
         phil_p2: 'SwipeWish HK fosters a refined, transparent, receipt-verified P2P community with zero commission deductions.',
-        phil_btn: 'Got It', detail_modal_title: 'Item / Wish Details & Verification Q&A', btn_ask: 'Ask', 
+        phil_btn: 'Got It', detail_modal_title: 'Item / Wish Details & Verification Q&A', btn_ask: 'Ask',
         auth_title: 'Sign In / Register', btn_login: 'Sign In', btn_signup: 'Register',
         legal_modal_title: 'HK Legal, AML & Disclaimer Terms', btn_agree: 'I Have Read and Agree',
         ph_title: 'e.g., CityU Nursing Textbooks / 95% New iPad Air', ph_story: 'Describe your situation or item condition; attach invoice or receipt...',
@@ -1498,8 +1452,8 @@
         cond_brandnew: '全新未开封', cond_95new: '95% 新', cond_good: '85% 新', cond_service: '官方单据',
         status_reserved: '洽谈中', btn_chat_now: '立即私信出价',
         swipe_hint: '左滑略过 · 点中间核实单据及问答 · 右滑进入1对1对话',
-        post_title: '发布心愿单 / 二手好物', post_sub: '单笔上限 HK$20,000 · 每账号最多 2 个进行中贴文',
-        voucher_label: '加推券', post_label_title: '标题', post_label_cat: '分类', post_label_amt: '目标金额 (上限 HK$20,000)',
+        post_title: '发布心愿单 / 二手好物', post_sub: '生活急难不限次数 · 每月上限 HK$6,000（每月 1 号重置）',
+        voucher_label: '加推券', post_label_title: '标题', post_label_cat: '分类', post_label_amt: '目标 / 转让金额 (HK$)',
         post_label_cond: '物品新旧程度', post_label_meetup: '交收方式 / 地点', ph_meetup: '例如：九龙塘站面交 / 顺丰',
         post_label_story: '心愿故事 / 物品细节与核实方式', post_label_img: '上传单据 / 实物照片',
         btn_upload_guide: '上传教学与遮罩范例',
@@ -1555,7 +1509,7 @@
         stat_completed: '累计圆梦', label_equipped_title: '佩戴荣誉铭牌', label_anon: '低调行善', label_anon_sub: '榜单隐藏真名',
         vip_center_title: '尊尚会籍与曝光增值', vip_card_title: '黑金尊享 VIP 会籍', vip_card_desc: '畅用全套透底神兽星座主题 · 无限次伯乐直达 · 榜单流光框',
         boost_3h_name: '3小时快闪加推券', boost_3h_desc: '3:1 比例高频插播', boost_24h_name: '24小时精选加推券', boost_24h_desc: '全天优先轮播标签',
-        theme_section_title: '透底神兽星象主题',
+        theme_section_title: '主题',
         legal_title: '香港法律合规、反洗黑钱与税务声明', legal_read_full: '完整条款',
         legal_summary_1: '1. 零资金托管及非慈善机构（第584、615及112章）：本平台仅提供信息配对，绝不经手款项，用户间赠与不可扣税。',
         legal_summary_2: '2. 反洗黑钱及反诈骗（第455及210章）：严禁洗钱、钓鱼链接及伪造单据，违规纪录将转交香港警方及 JFIU 跟进。',
@@ -1652,7 +1606,7 @@
     }
 
     // ==========================================
-    // 5. 14 款透底神獸星象主題
+    // 5. 透底神獸星象主題
     // ==========================================
     const THEMES = [
       { id: 'obsidian-gold', name: { 'zh-HK': '黑金私人會所', 'en': 'Obsidian Gold', 'zh-CN': '黑金私人会所' }, price: 0, bg: '#07090e', card: 'rgba(16, 20, 32, 0.65)', elev: 'rgba(26, 33, 52, 0.72)', text: '#f8fafc', muted: '#94a3b8', accent: '#d4af37', accent2: '#f3e5ab', accentText: '#07090e', beast: 'minimal' },
@@ -2584,7 +2538,7 @@
     }
 
     // ==========================================
-    // 9. 發布心願單 / 二手好物（含金額上限、數量上限與強制真實性聲明）
+    // 9. 發布心願單 / 二手好物（生活急難唔限次數、每月上限 HK$6,000、每月 1 號重置）
     // ==========================================
     let selectedPostBoost = 'free';
     function renderPostBoostOptions() {
@@ -2610,7 +2564,7 @@
       renderPostBoostOptions();
     }
 
-const MONTHLY_EMERGENCY_LIMIT_HKD = 6000;
+    const MONTHLY_EMERGENCY_LIMIT_HKD = 6000;
 
     function getCurrentMonthKey(date = new Date()) {
       const y = date.getFullYear();
@@ -2753,7 +2707,6 @@ const MONTHLY_EMERGENCY_LIMIT_HKD = 6000;
         return;
       }
 
-      // 「生活急難」唔限發佈次數，只限每月累計上限 HK$6,000（每月 1 號自動重置）
       if (categoryKey === 'cat_emergency') {
         const check = validateEmergencyPost(amount, wishCards);
         if (!check.ok) {
@@ -2763,7 +2716,6 @@ const MONTHLY_EMERGENCY_LIMIT_HKD = 6000;
         }
       }
 
-      // 「毛孩圓夢」單筆上限 HK$25,000
       if (categoryKey === 'cat_pets' && amount > 25000) {
         showToast('「毛孩圓夢」每次最高申請金額為 HK$25,000，請調整金額後再發布。');
         return;
@@ -3080,7 +3032,6 @@ const MONTHLY_EMERGENCY_LIMIT_HKD = 6000;
         evidence_snapshot: snapshot
       };
 
-      // 若已接通 Supabase 並登入，同步寫入雲端 reports 舉報表留證
       if (supabaseClient) {
         try {
           const { data: authData } = await supabaseClient.auth.getUser();
@@ -3093,7 +3044,6 @@ const MONTHLY_EMERGENCY_LIMIT_HKD = 6000;
         } catch (e) {}
       }
 
-      // 本地亦備份舉報紀錄並即時移除該對話
       const localReports = JSON.parse(localStorage.getItem('sw_reports_log') || '[]');
       localReports.push({ ...reportPayload, created_at: new Date().toISOString() });
       localStorage.setItem('sw_reports_log', JSON.stringify(localReports));
@@ -3402,7 +3352,7 @@ const MONTHLY_EMERGENCY_LIMIT_HKD = 6000;
     }
 
     // ==========================================
-    // 12. 36 張六階榮譽卡冊 + 伯樂榜 + 感謝牆
+    // 12. 42 張六階榮譽卡冊 + 伯樂榜 + 感謝牆
     // ==========================================
     const HONOR_SERIES = [
       { key: 'edu', name: { 'zh-HK': '學海明燈', 'en': 'Education Beacon', 'zh-CN': '学海明灯' }, iconClass: 'fa-graduation-cap' },
@@ -3571,7 +3521,7 @@ const MONTHLY_EMERGENCY_LIMIT_HKD = 6000;
         vip: {
           title: '黑金尊享 VIP 會籍（月費）',
           price: 'HK$68 / 月',
-          desc: '解鎖全套 12 款透底神獸星座主題、無限次「伯樂直達」特權及全港伯樂榜黑金流光框。'
+          desc: '解鎖全套透底神獸星座主題、無限次「伯樂直達」特權及全港伯樂榜黑金流光框。'
         },
         boost3h: {
           title: '3小時快閃加推券（1 張）',
@@ -3609,49 +3559,7 @@ const MONTHLY_EMERGENCY_LIMIT_HKD = 6000;
       pendingPurchase = null;
       closeModal('purchaseModal');
     }
-const MONTHLY_EMERGENCY_LIMIT_HKD = 6000;
 
-function getCurrentMonthKey(date = new Date()) {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  return `${y}-${m}`;
-}
-
-function getNextResetDateLabel(date = new Date()) {
-  const nextMonth = new Date(date.getFullYear(), date.getMonth() + 1, 1);
-  return `${nextMonth.getFullYear()}年${nextMonth.getMonth() + 1}月1日`;
-}
-
-function getMonthlyEmergencyUsedAmount(posts = [], date = new Date()) {
-  const currentMonth = getCurrentMonthKey(date);
-  return posts
-    .filter(item =>
-      (item.category === '生活急難' || item.type === 'emergency') &&
-      (item.monthKey === currentMonth || (item.createdAt && String(item.createdAt).startsWith(currentMonth)))
-    )
-    .reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
-}
-
-function validateEmergencyPost(newAmount, existingPosts = [], date = new Date()) {
-  const amount = Number(newAmount);
-  if (!Number.isFinite(amount) || amount <= 0) {
-    return { ok: false, message: '請輸入有效金額（HKD）' };
-  }
-  const used = getMonthlyEmergencyUsedAmount(existingPosts, date);
-  if (used + amount > MONTHLY_EMERGENCY_LIMIT_HKD) {
-    const remaining = Math.max(0, MONTHLY_EMERGENCY_LIMIT_HKD - used);
-    const resetLabel = getNextResetDateLabel(date);
-    return {
-      ok: false,
-      message: `「生活急難」每月上限 HK$6,000（唔限次數，每月 1 號重置），本月剩餘額度為 HK$${remaining}（下次重置：${resetLabel}）`
-    };
-  }
-  return {
-    ok: true,
-    remainingAfter: MONTHLY_EMERGENCY_LIMIT_HKD - (used + amount),
-    resetLabel: getNextResetDateLabel(date)
-  };
-}
     async function handleAuth(mode) {
       const nick = document.getElementById('authNickname').value.trim();
       const email = document.getElementById('authEmail').value.trim();
@@ -3831,7 +3739,7 @@ function validateEmergencyPost(newAmount, existingPosts = [], date = new Date())
       showToast('已複製客服電郵：swipewishhk@gmail.com');
     }
 
-   function openThemeDialog({ title, message, placeholder = '', defaultValue = '', showInput = false, confirmText = '確認', dangerConfirm = false, onConfirm }) {
+    function openThemeDialog({ title, message, placeholder = '', defaultValue = '', showInput = false, confirmText = '確認', dangerConfirm = false, onConfirm }) {
       const modal = document.getElementById('themeDialogModal');
       const titleEl = document.getElementById('themeDialogTitle');
       const msgEl = document.getElementById('themeDialogMessage');
