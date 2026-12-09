@@ -775,7 +775,7 @@
       <div class="p-4 overflow-y-auto space-y-3 no-scrollbar">
         <p><strong>1. 平台性質與零資金託管（香港法例第 584 章及第 615 章）：</strong>SwipeWish HK 僅為資訊發布及點對點通訊技術供應商，絕不代收、託管、結算或經手任何用戶間之捐贈或二手買賣款項。所有交收及資金往來均由用戶自行承擔風險並於平台以外獨立完成。</p>
         <p><strong>2. 反洗黑錢及可疑交易舉報（香港法例第 455 章《有組織及嚴重罪行條例》第 25 及 25A 條）：</strong>嚴禁任何人士利用本平台進行自買自賣、虛假心願、代他人收付款項、借用傀儡戶口或清洗犯罪得益。其中「生活急難」類別單筆上限為 HK$3,000，且每個帳號每月最多發布 2 次（每月 1 號自動重置額度）；大專學費、才藝進修及二手好物須提供相應官方單據或實物核實。如本平台發現異常高頻配對或懷疑涉及洗錢活動，將即時凍結帳號、保存相關紀錄，並依法向香港<strong>聯合財富情報組（JFIU）</strong>提交可疑交易報告（STR）。</p>
-        <p><strong>3. 反詐騙、反釣魚與嚴禁違法行為（第 210 章、第 200 章、第 163 章及第 390 章）：</strong>嚴禁任何欺詐、偽造或竄改單據文書、一單多籌、無牌放債招攬、色情交易、性騷擾及發送釣魚連結。用戶在過數前須自行核實官方帳單真偽，並建議使用香港警方「防騙視伏器（Scameter）」查核收款號碼。違規帳號將被即時永久停權，相關證據將移交香港警務處。</p>
+        <p><strong>3. 反詐騙、反釣魚與嚴禁違法行為（第 210 章、第 200 章、第 163 章及第 390 章）：</strong>嚴禁任何欺詐、偽造或竄改單據文書、一單多籌、無牌放債招攬、色情交易、性騷擾及發送釣魚連結。同時嚴禁任何活體動物買賣、繁育及「有償領養」（香港法例第 139B 章），「毛孩圓夢」僅限註冊獸醫診所醫療帳單直付及救助物資核實。用戶在過數前須自行核實官方帳單真偽，並建議使用香港警方「防騙視伏器（Scameter）」查核收款號碼。違規帳號將被即時永久停權，相關證據將移交香港警務處。</p>
         <p><strong>4. 非慈善機構及稅務聲明（香港法例第 112 章《稅務條例》第 88 條）：</strong>SwipeWish HK 並非根據《稅務條例》第 88 條獲豁免繳稅之慈善機構。用戶之間透過本平台配對而進行之任何點對點資助、代繳帳單或贈與均屬私人性質，<strong>不可用作香港或任何地區之稅務扣減</strong>，本平台亦不會就任何用戶間之資助發出扣稅收據。</p>
         <p><strong>5. 數碼服務與虛擬道具（香港法例第 362 章《商品説明條例》）：</strong>本平台銷售之 VIP 會籍、星座主題皮膚、曝光加推券及聊天室特效禮品，均屬即時交付之數碼娛樂及功能服務權益，<strong>不具備任何現金價值、不可轉讓、不可退款及不可提現</strong>。</p>
         <p><strong>6. 收集個人資料聲明（香港法例第 486 章《個人資料（私隱）條例》）：</strong>用戶自願上傳之頭像、單據相片及通訊內容僅用於提供平台服務、安全風控審核及依法配合執法機構調查。用戶上傳單據前須自行遮蓋香港身份證號碼、銀行戶口及詳細住址，並可隨時要求查閱或刪除其個人資料。</p>
@@ -1308,7 +1308,7 @@
       'zh-HK': {
         label: '繁', tagline: '零資金託管 · 點對點伯樂圓夢平台', nav_philosophy: '理念', nav_login: '登入',
         tab_discover: '探索', tab_post: '貼單', tab_chat: '對話', tab_badges: '伯樂榜', tab_profile: '我的',
-        cat_all: '全部心願', cat_tuition: '大專學費', cat_talent: '才藝進修', cat_emergency: '生活急難', cat_secondhand: '二手好物',
+        cat_all: '全部心願', cat_tuition: '大專學費', cat_talent: '才藝進修', cat_emergency: '生活急難', cat_pets: '毛孩圓夢', cat_secondhand: '二手好物',
         ph_search: '搜尋二手好物、繪圖板、耳機、港鐵交收...',
         filter_receipt: '已附單據', filter_budget: '$1,500以下', sort_price_asc: '價格低至高',
         verified_receipt_tag: '已附單據核實', direct_fps_badge: '支援官方FPS直付',
@@ -1975,11 +1975,11 @@
         cropImgEl.onload = () => {
           const VP = 256;
           cropBaseScale = Math.max(VP / cropImgEl.naturalWidth, VP / cropImgEl.naturalHeight);
-          cropZoom = 1;
+          cropZoom = 1.2;
           cropOffsetX = 0;
           cropOffsetY = 0;
           const slider = document.getElementById('avatarZoomSlider');
-          if (slider) slider.value = '1';
+          if (slider) slider.value = '1.2';
           bindAvatarCropStageEvents();
           clampAndRenderAvatarCrop();
           document.getElementById('avatarCropModal').classList.remove('hidden');
@@ -2101,7 +2101,7 @@
     }
 
     function renderCategoryBar() {
-      const wishCats = ['cat_all', 'cat_tuition', 'cat_talent', 'cat_emergency'];
+      const wishCats = ['cat_all', 'cat_tuition', 'cat_talent', 'cat_emergency', 'cat_pets'];
       const barHtml = wishCats.map(c => `
         <button onclick="filterCategory('${c}')" class="px-3 py-1.5 rounded-full text-xs whitespace-nowrap ${activeCategoryKey === c ? 'font-bold theme-accent-bg' : 'font-semibold glass-elevated'}">${t(c)}</button>
       `).join('');
@@ -2114,7 +2114,7 @@
       `;
       document.getElementById('categoryBar').innerHTML = barHtml + sepAndMarket;
 
-      const postCats = ['cat_secondhand', 'cat_tuition', 'cat_talent', 'cat_emergency'];
+      const postCats = ['cat_secondhand', 'cat_tuition', 'cat_talent', 'cat_emergency', 'cat_pets'];
       const catSel = document.getElementById('wishCategory');
       catSel.innerHTML = postCats.map(c => `<option value="${c}">${t(c)}</option>`).join('');
       handlePostCategoryChange(catSel.value);
@@ -2654,6 +2654,12 @@ function getCurrentMonthKey() {
         amtLabel.textContent = '目標金額 (生活急難上限 HK$3,000)';
         banner.classList.remove('hidden');
         updateEmergencyBannerUI();
+
+        } else if (catVal === 'cat_pets') {
+        amtInput.setAttribute('max', '25000');
+        amtInput.placeholder = '25000';
+        amtLabel.textContent = '目標金額 (毛孩圓夢上限 HK$25,000)';
+        banner.classList.add('hidden');
       } else {
         amtInput.removeAttribute('max');
         amtInput.placeholder = '1500';
@@ -2662,7 +2668,7 @@ function getCurrentMonthKey() {
       }
     }
 
-    let pendingWishImage = '';
+    llet pendingWishImage = '';
     function handleWishImageSelect(e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -2708,6 +2714,12 @@ function getCurrentMonthKey() {
           updateEmergencyBannerUI();
           return;
         }
+      }
+
+      // 「毛孩圓夢」單筆上限 HK$25,000（建議直接上傳註冊獸醫診所帳單作 FPS 直付）
+      if (categoryKey === 'cat_pets' && amount > 25000) {
+        showToast('「毛孩圓夢」每次最高申請金額為 HK$25,000，請調整金額後再發布。');
+        return;
       }
 
       const check = scanContentSafety(title + ' ' + story + ' ' + meetup, 'public');
