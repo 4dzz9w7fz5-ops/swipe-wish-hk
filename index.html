@@ -2284,7 +2284,7 @@
               <p id="card-story-${card.id}" class="text-xs leading-relaxed line-clamp-4 theme-muted">${card.story}</p>
               <div class="flex items-center justify-between pt-2 border-t text-[11px]" style="border-color: var(--border-color);">
                 <span class="theme-accent-text font-semibold"><i class="fa-solid fa-location-dot mr-1"></i>${card.meetup || t('verified_hint')}</span>
-                <span class="theme-muted">${t('qa_count')} (${card.qas.length})</span>
+                <button type="button" onclick="event.stopPropagation(); openCardDetailModal()" class="theme-accent-text underline font-semibold">${t('qa_count')} (${card.qas.length})</button>
               </div>
             </div>
           </div>
