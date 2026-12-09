@@ -1211,6 +1211,44 @@
     </div>
   </div>
 
+  <!-- ==================== 獨立彈窗：頭像拖曳較位與縮放裁切 ==================== -->
+  <div id="avatarCropModal" class="hidden fixed inset-0 z-[9996] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-sm w-full p-5 space-y-4 text-center">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-sm theme-accent-text flex items-center gap-1.5">
+          <i class="fa-solid fa-crop-simple"></i>
+          <span>調整頭像位置與大小</span>
+        </h3>
+        <button type="button" onclick="closeAvatarCropper()" class="w-8 h-8 rounded-full glass-elevated flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <p class="text-[11px] theme-muted">單指拖曳移動相片位置 · 拉動下方滑桿放大縮小</p>
+
+      <!-- 圓形取景框（256x256） -->
+      <div class="flex justify-center py-1">
+        <div id="avatarCropStage" class="relative w-64 h-64 rounded-full overflow-hidden border-2 shadow-2xl bg-slate-900 select-none" style="border-color: var(--accent); touch-action: none; cursor: grab;">
+          <img id="avatarCropImg" src="" draggable="false" class="absolute max-w-none pointer-events-none" />
+          <!-- 輔助九宮格線 -->
+          <div class="absolute inset-0 rounded-full ring-1 ring-white/25 pointer-events-none"></div>
+        </div>
+      </div>
+
+      <!-- 縮放滑桿 -->
+      <div class="flex items-center gap-3 px-2">
+        <i class="fa-solid fa-magnifying-glass-minus text-xs theme-muted"></i>
+        <input id="avatarZoomSlider" type="range" min="1" max="3" step="0.02" value="1" oninput="updateAvatarCropZoom(this.value)" class="flex-1 accent-amber-500 cursor-pointer" />
+        <i class="fa-solid fa-magnifying-glass-plus text-xs theme-accent-text"></i>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button type="button" onclick="closeAvatarCropper()" class="py-2.5 rounded-xl glass-elevated text-xs font-bold">取消</button>
+        <button type="button" onclick="confirmAvatarCrop()" class="py-2.5 rounded-xl theme-accent-bg text-xs font-black shadow">確認使用</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[10001] px-4 py-2 rounded-full theme-accent-bg text-xs font-bold shadow-xl max-w-[90%] text-center"></div>
 
   <script>
@@ -1852,16 +1890,138 @@
       }
     }
 
-    async function uploadCustomAvatar(e) {
+    let cropImgEl = null;
+    let cropBaseScale = 1;
+    let cropZoom = 1;
+    let cropOffsetX = 0;
+    let cropOffsetY = 0;
+    let cropDragging = false;
+    let cropStartX = 0;
+    let cropStartY = 0;
+    let cropHandlersBound = false;
+
+    function clampAndRenderAvatarCrop() {
+      if (!cropImgEl || !cropImgEl.naturalWidth) return;
+      const VP = 256;
+      const scale = cropBaseScale * cropZoom;
+      const rw = cropImgEl.naturalWidth * scale;
+      const rh = cropImgEl.naturalHeight * scale;
+      const maxX = Math.max(0, (rw - VP) / 2);
+      const maxY = Math.max(0, (rh - VP) / 2);
+
+      cropOffsetX = Math.min(maxX, Math.max(-maxX, cropOffsetX));
+      cropOffsetY = Math.min(maxY, Math.max(-maxY, cropOffsetY));
+
+      const left = (VP - rw) / 2 + cropOffsetX;
+      const top = (VP - rh) / 2 + cropOffsetY;
+
+      cropImgEl.style.width = rw + 'px';
+      cropImgEl.style.height = rh + 'px';
+      cropImgEl.style.left = left + 'px';
+      cropImgEl.style.top = top + 'px';
+    }
+
+    function updateAvatarCropZoom(val) {
+      cropZoom = parseFloat(val) || 1;
+      clampAndRenderAvatarCrop();
+    }
+
+    function bindAvatarCropStageEvents() {
+      if (cropHandlersBound) return;
+      const stage = document.getElementById('avatarCropStage');
+      if (!stage) return;
+      cropHandlersBound = true;
+
+      const onStart = (x, y) => {
+        cropDragging = true;
+        cropStartX = x - cropOffsetX;
+        cropStartY = y - cropOffsetY;
+      };
+      const onMove = (x, y) => {
+        if (!cropDragging) return;
+        cropOffsetX = x - cropStartX;
+        cropOffsetY = y - cropStartY;
+        clampAndRenderAvatarCrop();
+      };
+      const onEnd = () => {
+        cropDragging = false;
+      };
+
+      stage.addEventListener('touchstart', e => {
+        if (e.touches.length === 1) onStart(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      stage.addEventListener('touchmove', e => {
+        if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      stage.addEventListener('touchend', onEnd);
+
+      stage.addEventListener('mousedown', e => onStart(e.clientX, e.clientY));
+      window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', onEnd);
+    }
+
+    function closeAvatarCropper() {
+      document.getElementById('avatarCropModal').classList.add('hidden');
+    }
+
+    function uploadCustomAvatar(e) {
       const file = e.target.files[0];
+      e.target.value = '';
       if (!file) return;
+
       const reader = new FileReader();
-      reader.onload = async (ev) => {
-        userState.avatarUrl = ev.target.result;
-        saveUserState();
-        if (supabaseClient) await supabaseClient.storage.from('card-images').upload(`avatar_${Date.now()}.jpg`, file);
+      reader.onload = (ev) => {
+        cropImgEl = document.getElementById('avatarCropImg');
+        cropImgEl.onload = () => {
+          const VP = 256;
+          cropBaseScale = Math.max(VP / cropImgEl.naturalWidth, VP / cropImgEl.naturalHeight);
+          cropZoom = 1;
+          cropOffsetX = 0;
+          cropOffsetY = 0;
+          const slider = document.getElementById('avatarZoomSlider');
+          if (slider) slider.value = '1';
+          bindAvatarCropStageEvents();
+          clampAndRenderAvatarCrop();
+          document.getElementById('avatarCropModal').classList.remove('hidden');
+        };
+        cropImgEl.src = ev.target.result;
       };
       reader.readAsDataURL(file);
+    }
+
+    function confirmAvatarCrop() {
+      if (!cropImgEl || !cropImgEl.naturalWidth) return;
+      const VP = 256;
+      const OUT = 360;
+      const ratio = OUT / VP;
+
+      const scale = cropBaseScale * cropZoom;
+      const rw = cropImgEl.naturalWidth * scale;
+      const rh = cropImgEl.naturalHeight * scale;
+      const left = (VP - rw) / 2 + cropOffsetX;
+      const top = (VP - rh) / 2 + cropOffsetY;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = OUT;
+      canvas.height = OUT;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(cropImgEl, left * ratio, top * ratio, rw * ratio, rh * ratio);
+
+      const croppedDataUrl = canvas.toDataURL('image/jpeg', 0.88);
+      userState.avatarUrl = croppedDataUrl;
+      saveUserState();
+      closeAvatarCropper();
+      showToast('頭像已更新');
+
+      if (supabaseClient) {
+        canvas.toBlob(async (blob) => {
+          if (blob) {
+            try {
+              await supabaseClient.storage.from('card-images').upload(`avatar_${Date.now()}.jpg`, blob);
+            } catch (err) {}
+          }
+        }, 'image/jpeg', 0.88);
+      }
     }
 
     function changeEquippedTitle(key) {
