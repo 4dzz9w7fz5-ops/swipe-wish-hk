@@ -358,10 +358,10 @@
           <!-- 生活急難專屬限制與每月 1 號重置實時倒數提示框 -->
           <div id="emergencyLimitBanner" class="hidden p-3 rounded-xl border text-xs space-y-1" style="background-color: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.45); color: var(--text-main);">
             <div class="flex items-center justify-between font-bold">
-              <span class="theme-accent-text"><i class="fa-solid fa-clock-rotate-left mr-1"></i>生活急難保障限制</span>
-              <span id="emergencyQuotaText" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 text-[11px]">本月剩餘額度：2 / 2 次</span>
+              <span class="theme-accent-text"><i class="fa-solid fa-clock-rotate-left mr-1"></i>生活急難保障額度</span>
+              <span id="emergencyQuotaText" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[11px]">本月剩餘：HK$6,000</span>
             </div>
-            <p class="text-[11px] theme-muted">每次最高申請 <strong class="theme-accent-text">HK$3,000</strong>（每月上限 HK$6,000），額度於每月 1 號 00:00 自動更新。</p>
+            <p class="text-[11px] theme-muted">「生活急難」<strong class="theme-accent-text">唔限發佈次數</strong>，每月累計上限 <strong class="theme-accent-text">HK$6,000</strong>，額度於每月 1 號 00:00 自動重置。</p>
             <div id="emergencyCountdownText" class="text-[11px] font-mono font-bold text-amber-400">距離下月 1 號重置倒數：計算中...</div>
           </div>
 
@@ -2610,15 +2610,51 @@
       renderPostBoostOptions();
     }
 
-function getCurrentMonthKey() {
-      const now = new Date();
-      return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+fconst MONTHLY_EMERGENCY_LIMIT_HKD = 6000;
+
+    function getCurrentMonthKey(date = new Date()) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      return `${y}-${m}`;
     }
 
-    function getMonthlyEmergencyCount() {
-      const monthKey = getCurrentMonthKey();
-      const logs = Array.isArray(userState.emergencyPosts) ? userState.emergencyPosts : [];
-      return logs.filter(iso => typeof iso === 'string' && iso.startsWith(monthKey)).length;
+    function getNextResetDateLabel(date = new Date()) {
+      const nextFirst = new Date(date.getFullYear(), date.getMonth() + 1, 1, 0, 0, 0);
+      return `${nextFirst.getFullYear()}年${nextFirst.getMonth() + 1}月1日 00:00`;
+    }
+
+    function getMonthlyEmergencyUsedAmount(posts = [], date = new Date()) {
+      const currentMonth = getCurrentMonthKey(date);
+      return posts
+        .filter(item =>
+          item &&
+          item.isMine &&
+          item.categoryKey === 'cat_emergency' &&
+          !item.fulfilled &&
+          (item.monthKey === currentMonth || (item.createdAt && String(item.createdAt).startsWith(currentMonth)))
+        )
+        .reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+    }
+
+    function validateEmergencyPost(newAmount, existingPosts = wishCards, date = new Date()) {
+      const amount = Number(newAmount);
+      if (!Number.isFinite(amount) || amount <= 0) {
+        return { ok: false, message: '請輸入有效金額（HKD）' };
+      }
+      const used = getMonthlyEmergencyUsedAmount(existingPosts, date);
+      if (used + amount > MONTHLY_EMERGENCY_LIMIT_HKD) {
+        const remaining = Math.max(0, MONTHLY_EMERGENCY_LIMIT_HKD - used);
+        const resetLabel = getNextResetDateLabel(date);
+        return {
+          ok: false,
+          message: `「生活急難」每月上限 HK$6,000（唔限次數，每月 1 號重置），本月剩餘額度為 HK$${remaining.toLocaleString()}（重置時間：${resetLabel}）`
+        };
+      }
+      return {
+        ok: true,
+        remainingAfter: MONTHLY_EMERGENCY_LIMIT_HKD - (used + amount),
+        resetLabel: getNextResetDateLabel(date)
+      };
     }
 
     function updateEmergencyBannerUI() {
@@ -2626,11 +2662,11 @@ function getCurrentMonthKey() {
       const catEl = document.getElementById('wishCategory');
       if (!banner || !catEl || catEl.value !== 'cat_emergency') return;
 
-      const used = getMonthlyEmergencyCount();
-      const remaining = Math.max(0, 2 - used);
+      const used = getMonthlyEmergencyUsedAmount(wishCards);
+      const remaining = Math.max(0, MONTHLY_EMERGENCY_LIMIT_HKD - used);
       const quotaEl = document.getElementById('emergencyQuotaText');
       if (quotaEl) {
-        quotaEl.textContent = `本月剩餘額度：${remaining} / 2 次`;
+        quotaEl.textContent = `本月剩餘：HK$${remaining.toLocaleString()}`;
         quotaEl.className = remaining > 0
           ? 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[11px]'
           : 'px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 text-[11px]';
@@ -2646,7 +2682,7 @@ function getCurrentMonthKey() {
 
       const cdEl = document.getElementById('emergencyCountdownText');
       if (cdEl) {
-        cdEl.textContent = `距離下月 1 號（${nextFirst.getMonth() + 1}月1日 00:00）重置倒數：${d}日 ${String(h).padStart(2, '0')}時 ${String(m).padStart(2, '0')}分 ${String(s).padStart(2, '0')}秒`;
+        cdEl.textContent = `距離下月 1 號（${getNextResetDateLabel(now)}）重置倒數：${d}日 ${String(h).padStart(2, '0')}時 ${String(m).padStart(2, '0')}分 ${String(s).padStart(2, '0')}秒`;
       }
     }
 
@@ -2665,13 +2701,12 @@ function getCurrentMonthKey() {
       }
 
       if (catVal === 'cat_emergency') {
-        amtInput.setAttribute('max', '3000');
-        amtInput.placeholder = '3000';
-        amtLabel.textContent = '目標金額 (生活急難上限 HK$3,000)';
+        amtInput.setAttribute('max', String(MONTHLY_EMERGENCY_LIMIT_HKD));
+        amtInput.placeholder = '1500';
+        amtLabel.textContent = '目標金額 (生活急難每月上限 HK$6,000)';
         banner.classList.remove('hidden');
         updateEmergencyBannerUI();
-
-        } else if (catVal === 'cat_pets') {
+      } else if (catVal === 'cat_pets') {
         amtInput.setAttribute('max', '25000');
         amtInput.placeholder = '25000';
         amtLabel.textContent = '目標金額 (毛孩圓夢上限 HK$25,000)';
@@ -2718,28 +2753,24 @@ function getCurrentMonthKey() {
         return;
       }
 
-      // 僅對「生活急難」實施單筆 HK$3,000 及每月 2 次硬性限制（每月 1 號自動重置）
+      // 「生活急難」唔限發佈次數，只限每月累計上限 HK$6,000（每月 1 號自動重置）
       if (categoryKey === 'cat_emergency') {
-        if (amount > 3000) {
-          showToast('「生活急難」每次最高申請金額為 HK$3,000，請調整金額後再發布。');
-          return;
-        }
-        const usedThisMonth = getMonthlyEmergencyCount();
-        if (usedThisMonth >= 2) {
-          showToast('你本月的「生活急難」發布額度（2次/月）已用完，將於下月 1 號 00:00 自動重置。');
+        const check = validateEmergencyPost(amount, wishCards);
+        if (!check.ok) {
+          showToast(check.message);
           updateEmergencyBannerUI();
           return;
         }
       }
 
-      // 「毛孩圓夢」單筆上限 HK$25,000（建議直接上傳註冊獸醫診所帳單作 FPS 直付）
+      // 「毛孩圓夢」單筆上限 HK$25,000
       if (categoryKey === 'cat_pets' && amount > 25000) {
         showToast('「毛孩圓夢」每次最高申請金額為 HK$25,000，請調整金額後再發布。');
         return;
       }
 
-      const check = scanContentSafety(title + ' ' + story + ' ' + meetup, 'public');
-      if (!check.safe) { showToast(check.msg); return; }
+      const checkSafety = scanContentSafety(title + ' ' + story + ' ' + meetup, 'public');
+      if (!checkSafety.safe) { showToast(checkSafety.msg); return; }
 
       let isBoosted = false;
       if (selectedPostBoost === 'voucher') {
@@ -2753,10 +2784,8 @@ function getCurrentMonthKey() {
         isBoosted = true;
       }
 
-      if (categoryKey === 'cat_emergency') {
-        if (!Array.isArray(userState.emergencyPosts)) userState.emergencyPosts = [];
-        userState.emergencyPosts.push(new Date().toISOString());
-      }
+      const nowIso = new Date().toISOString();
+      const monthKey = getCurrentMonthKey(new Date(nowIso));
       saveUserState();
 
       const hasUploadedImg = Boolean(pendingWishImage);
@@ -2765,6 +2794,7 @@ function getCurrentMonthKey() {
         username: userState.anonMode ? 'Anonymous' : userState.name,
         categoryKey, amount, boosted: isBoosted, hasReceipt: hasUploadedImg, directFps,
         condKey, meetup, isMine: true, reserved: false, fulfilled: false,
+        monthKey, createdAt: nowIso,
         title, story,
         image: pendingWishImage || 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80',
         qas: []
