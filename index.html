@@ -263,9 +263,9 @@
           <i class="fa-solid fa-compass theme-accent-text"></i>
           <span data-i18n="nav_philosophy">理念</span>
         </button>
-        <button id="headerAuthBtn" onclick="handleHeaderAuthClick()" class="px-2.5 py-1.5 rounded-lg theme-accent-bg">
-        <span data-i18n="nav_login">登入</span>
-      </button>
+        <button id="headerAuthBtn" onclick="handleHeaderAuthClick()" class="px-2.5 py-1.5 rounded-lg theme-accent-bg text-[11px] font-bold shadow">
+          <span data-i18n="nav_login">登入</span>
+        </button>
       </div>
     </header>
 
@@ -3651,7 +3651,7 @@ function getCurrentMonthKey() {
       });
     }
 
-    ffunction applyFullLanguage() {
+    function applyFullLanguage() {
       const dict = I18N[currentLang] || I18N['zh-HK'];
       document.getElementById('langLabel').textContent = dict.label;
       document.querySelectorAll('[data-i18n]').forEach(el => {
