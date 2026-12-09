@@ -3869,8 +3869,11 @@ function getCurrentMonthKey() {
       if (typeof supabaseClient !== 'undefined' && supabaseClient) {
         try { await supabaseClient.auth.signOut(); } catch (e) {}
       }
+      userState.isLoggedIn = false;
+      userState.name = '訪客體驗伯樂';
+      saveUserState();
+      syncHeaderAuthButton(false);
       document.getElementById('settingsModal').classList.add('hidden');
-      document.getElementById('headerAuthBtn').textContent = '登入';
       showToast('已安全登出');
     }
 
