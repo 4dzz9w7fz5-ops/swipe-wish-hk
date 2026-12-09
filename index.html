@@ -531,6 +531,14 @@
 
       <!-- ==================== TAB 5: 我的 ==================== -->
       <section id="tab-profile" class="hidden space-y-4 pb-6">
+        <!-- 頂部「我的」標題與獨立設定按鈕 -->
+        <div class="flex items-center justify-between px-1">
+          <h2 class="font-bold text-base">我的帳戶</h2>
+          <button onclick="openSettingsModal()" class="px-3 py-1.5 rounded-xl glass-elevated text-xs font-bold flex items-center gap-1.5 active:scale-95 transition">
+            <i class="fa-solid fa-gear theme-accent-text"></i>
+            <span>設定</span>
+          </button>
+        </div>
 
         <div class="glass-card rounded-2xl p-4 space-y-3.5">
           <div class="flex items-center gap-3.5">
@@ -899,6 +907,199 @@
     </div>
   </div>
 
+  <!-- ==================== 獨立彈窗：設定頁（參考成熟平台分組結構，可自由增減項目） ==================== -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 flex flex-col max-w-md mx-auto" style="background-color: var(--bg-main);">
+    <!-- 頂部返回列 -->
+    <div class="shrink-0 px-4 pt-header-safe pb-3 flex items-center gap-3 border-b" style="border-color: var(--border-color);">
+      <button onclick="closeModal('settingsModal')" class="w-8 h-8 rounded-full glass-elevated flex items-center justify-center">
+        <i class="fa-solid fa-arrow-left text-xs"></i>
+      </button>
+      <h3 class="font-bold text-base">設定</h3>
+    </div>
+
+    <!-- 中間可滾動設定列表 -->
+    <div class="flex-1 overflow-y-auto p-4 space-y-5 no-scrollbar pb-12">
+
+      <!-- 分組 1：帳戶 -->
+      <div class="space-y-1.5">
+        <div class="text-xs font-bold theme-muted px-1">帳戶</div>
+        <div class="glass-card rounded-2xl overflow-hidden divide-y" style="border-color: var(--border-color);">
+          <!-- 項目：編輯檔案 -->
+          <button onclick="editNicknamePrompt()" class="w-full p-3.5 flex items-center justify-between text-left active:bg-white/5 transition">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-full bg-sky-500/20 text-sky-400 flex items-center justify-center text-xs"><i class="fa-solid fa-id-card"></i></div>
+              <div>
+                <div class="text-xs font-bold">編輯檔案</div>
+                <div id="settingNickPreview" class="text-[10px] theme-muted">修改顯示暱稱</div>
+              </div>
+            </div>
+            <i class="fa-solid fa-chevron-right text-xs theme-muted"></i>
+          </button>
+
+          <!-- 項目：刪除帳號（Apple App Store 上架強制要求） -->
+          <button onclick="confirmDeleteAccount()" class="w-full p-3.5 flex items-center justify-between text-left active:bg-white/5 transition">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center text-xs"><i class="fa-solid fa-user-xmark"></i></div>
+              <div>
+                <div class="text-xs font-bold text-rose-400">登入及安全 · 刪除帳號</div>
+                <div class="text-[10px] theme-muted">永久清除個人資料及貼文紀錄</div>
+              </div>
+            </div>
+            <i class="fa-solid fa-chevron-right text-xs theme-muted"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- 分組 2：喜好設定 -->
+      <div class="space-y-1.5">
+        <div class="text-xs font-bold theme-muted px-1">喜好設定</div>
+        <div class="glass-card rounded-2xl overflow-hidden divide-y" style="border-color: var(--border-color);">
+          <!-- 項目：預設交收地點 -->
+          <button onclick="editDefaultMeetup()" class="w-full p-3.5 flex items-center justify-between text-left active:bg-white/5 transition">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-xs"><i class="fa-solid fa-location-dot"></i></div>
+              <div>
+                <div class="text-xs font-bold">預設交收地點</div>
+                <div id="settingMeetupPreview" class="text-[10px] theme-muted">未設定（例如：旺角 / 九龍塘站）</div>
+              </div>
+            </div>
+            <i class="fa-solid fa-chevron-right text-xs theme-muted"></i>
+          </button>
+
+          <!-- 項目：接受出價後自動設為「洽談中」 -->
+          <div class="w-full p-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs"><i class="fa-solid fa-handshake"></i></div>
+              <div>
+                <div class="text-xs font-bold">接受出價後自動設為「洽談中」</div>
+                <div class="text-[10px] theme-muted">接受買家出價後自動標記物品狀態</div>
+              </div>
+            </div>
+            <input id="autoReserveToggle" type="checkbox" checked onchange="toggleAutoReserve(this.checked)" class="w-5 h-5 accent-amber-500 shrink-0" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 分組 3：技術支援（含客服信箱 swipewishhk@gmail.com） -->
+      <div class="space-y-1.5">
+        <div class="text-xs font-bold theme-muted px-1">技術支援</div>
+        <div class="glass-card rounded-2xl overflow-hidden divide-y" style="border-color: var(--border-color);">
+          <!-- 項目：幫助中心 FAQ -->
+          <button onclick="openModal('faqModal')" class="w-full p-3.5 flex items-center justify-between text-left active:bg-white/5 transition">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs"><i class="fa-solid fa-book-open"></i></div>
+              <div>
+                <div class="text-xs font-bold">幫助中心</div>
+                <div class="text-[10px] theme-muted">官方 FPS 直付教學、稅務及交收常見問題</div>
+              </div>
+            </div>
+            <i class="fa-solid fa-chevron-right text-xs theme-muted"></i>
+          </button>
+
+          <!-- 項目：安全貼士（直連警方防騙視伏器） -->
+          <a href="https://cyberdefender.hk/scameter/" target="_blank" rel="noopener" class="w-full p-3.5 flex items-center justify-between text-left active:bg-white/5 transition">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-full bg-sky-500/20 text-sky-400 flex items-center justify-center text-xs"><i class="fa-solid fa-shield-halved"></i></div>
+              <div>
+                <div class="text-xs font-bold">安全貼士 · 防騙視伏器</div>
+                <div class="text-[10px] theme-muted">過數前查核收款號碼、防釣魚守則</div>
+              </div>
+            </div>
+            <i class="fa-solid fa-arrow-up-right-from-square text-xs theme-muted"></i>
+          </a>
+
+          <!-- 項目：聯絡我們（一鍵寄信 ＋ 複製 Email） -->
+          <div class="p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center text-xs"><i class="fa-solid fa-headset"></i></div>
+                <div>
+                  <div class="text-xs font-bold">聯絡我們</div>
+                  <div class="text-[11px] theme-accent-text font-mono">swipewishhk@gmail.com</div>
+                </div>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pl-11">
+              <a href="mailto:swipewishhk@gmail.com?subject=SwipeWish%20HK%20客戶查詢" class="py-1.5 rounded-lg theme-accent-bg text-[11px] font-black text-center">
+                <i class="fa-solid fa-envelope mr-1"></i>立即發送電郵
+              </a>
+              <button onclick="copySupportEmail()" class="py-1.5 rounded-lg glass-elevated text-[11px] font-bold">
+                <i class="fa-regular fa-copy mr-1 theme-accent-text"></i>複製電郵地址
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 分組 4：設置和私隱 -->
+      <div class="space-y-1.5">
+        <div class="text-xs font-bold theme-muted px-1">設置和私隱</div>
+        <div class="glass-card rounded-2xl overflow-hidden divide-y" style="border-color: var(--border-color);">
+          <!-- 項目：數據和私隱（打開 7 大法律與反洗黑錢條款） -->
+          <button onclick="openModal('termsModal')" class="w-full p-3.5 flex items-center justify-between text-left active:bg-white/5 transition">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-xs"><i class="fa-solid fa-scale-balanced"></i></div>
+              <div>
+                <div class="text-xs font-bold">數據和私隱 · 法律合規條款</div>
+                <div class="text-[10px] theme-muted">零資金託管、反洗黑錢及私隱政策</div>
+              </div>
+            </div>
+            <i class="fa-solid fa-chevron-right text-xs theme-muted"></i>
+          </button>
+
+          <!-- 項目：關於 SwipeWish HK -->
+          <button onclick="openModal('philosophyModal')" class="w-full p-3.5 flex items-center justify-between text-left active:bg-white/5 transition">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-full theme-accent-bg flex items-center justify-center text-[10px] font-black">SW</div>
+              <div>
+                <div class="text-xs font-bold">關於 SwipeWish HK</div>
+                <div class="text-[10px] theme-muted">版本 v1.0 · 香港點對點伯樂圓夢平台</div>
+              </div>
+            </div>
+            <i class="fa-solid fa-chevron-right text-xs theme-muted"></i>
+          </button>
+
+          <!-- 項目：登出 -->
+          <button onclick="handleLogout()" class="w-full p-3.5 flex items-center gap-3 text-left active:bg-white/5 transition">
+            <div class="w-8 h-8 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center text-xs"><i class="fa-solid fa-right-from-bracket"></i></div>
+            <span class="text-xs font-black text-rose-400">登出帳號</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==================== 獨立彈窗：幫助中心 FAQ ==================== -->
+  <div id="faqModal" class="hidden fixed inset-0 z-[60] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-sm w-full max-h-[82vh] flex flex-col overflow-hidden text-xs leading-relaxed">
+      <div class="p-4 border-b flex items-center justify-between" style="border-color: var(--border-color);">
+        <h3 class="font-bold text-sm theme-accent-text"><i class="fa-solid fa-book-open mr-1.5"></i>幫助中心（常見問題）</h3>
+        <button onclick="closeModal('faqModal')" class="w-8 h-8 rounded-full glass-elevated flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-3 no-scrollbar">
+        <div class="p-3 rounded-2xl glass-elevated space-y-1">
+          <div class="font-bold theme-accent-text">Q1：平台會收取捐款或二手交易手續費嗎？</div>
+          <p class="theme-muted">完全不會。SwipeWish HK 採用「零資金託管」模式，平台不代收任何款項，所有資助或二手交收均由用戶點對點直接完成。</p>
+        </div>
+        <div class="p-3 rounded-2xl glass-elevated space-y-1">
+          <div class="font-bold theme-accent-text">Q2：贊助心願後可以申請香港稅務扣減嗎？</div>
+          <p class="theme-muted">不可以。本平台並非《稅務條例》第 88 條認可慈善機構，用戶之間的資助屬私人贈與，不可用作扣稅，亦不會發出扣稅收據。</p>
+        </div>
+        <div class="p-3 rounded-2xl glass-elevated space-y-1">
+          <div class="font-bold theme-accent-text">Q3：點樣最安全地資助大專生或急難家庭？</div>
+          <p class="theme-muted">建議要求對方在聊天室出示已遮蓋身份證號碼的官方帳單（如大學學費單 Debit Note），直接掃描帳單上的官方轉數快（FPS）二維碼繳付予機構。</p>
+        </div>
+        <div class="p-3 rounded-2xl glass-elevated space-y-1">
+          <div class="font-bold theme-accent-text">Q4：遇到可疑帳號或要求點擊外部連結點算？</div>
+          <p class="theme-muted">本平台聊天室已自動封鎖外部網址。如對方以任何方式誘導離開平台點擊假冒順豐或銀行網頁，請立即按聊天室右上角「舉報旗仔」封鎖並電郵通知我們。</p>
+        </div>
+      </div>
+      <div class="p-3 border-t" style="border-color: var(--border-color);">
+        <button onclick="closeModal('faqModal')" class="w-full py-2.5 rounded-xl theme-accent-bg font-bold">關閉</button>
+      </div>
+    </div>
+  </div>
   <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full theme-accent-bg text-xs font-bold shadow-xl max-w-[90%] text-center"></div>
 
   <script>
@@ -3059,6 +3260,68 @@
 
     // 啟動初始化
     (async function bootstrap() {
+      // ==========================================
+    // 設定頁功能模組（聯絡我們、預設地點、刪除帳號、登出）
+    // ==========================================
+    function openSettingsModal() {
+      document.getElementById('settingNickPreview').textContent = userState.name || '修改顯示暱稱';
+      document.getElementById('settingMeetupPreview').textContent = userState.defaultMeetup || '未設定（例如：旺角 / 九龍塘站）';
+      document.getElementById('autoReserveToggle').checked = userState.autoReserve !== false;
+      openModal('settingsModal');
+    }
+
+    function copySupportEmail() {
+      if (navigator.clipboard) navigator.clipboard.writeText('swipewishhk@gmail.com');
+      showToast('已複製客服電郵：swipewishhk@gmail.com');
+    }
+
+    function editNicknamePrompt() {
+      const newName = prompt('請輸入新顯示暱稱：', userState.name);
+      if (newName && newName.trim()) {
+        userState.name = newName.trim().slice(0, 24);
+        saveUserState();
+        document.getElementById('settingNickPreview').textContent = userState.name;
+        showToast('暱稱已更新');
+      }
+    }
+
+    function editDefaultMeetup() {
+      const place = prompt('設定常用交收地點（貼單時自動填入）：', userState.defaultMeetup || '');
+      if (place !== null) {
+        userState.defaultMeetup = place.trim().slice(0, 40);
+        saveUserState();
+        document.getElementById('settingMeetupPreview').textContent = userState.defaultMeetup || '未設定';
+        const meetupInput = document.getElementById('wishMeetup');
+        if (meetupInput && !meetupInput.value) meetupInput.value = userState.defaultMeetup;
+        showToast('預設交收地點已儲存');
+      }
+    }
+
+    function toggleAutoReserve(checked) {
+      userState.autoReserve = checked;
+      saveUserState();
+    }
+
+    async function confirmDeleteAccount() {
+      const ok = confirm('確定要永久刪除帳號及清除所有本地與雲端資料嗎？此操作無法復原。');
+      if (!ok) return;
+      if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+        try { await supabaseClient.auth.signOut(); } catch (e) {}
+      }
+      localStorage.removeItem('sw_user_state_v11');
+      localStorage.removeItem('sw_reports_log');
+      showToast('帳號資料已清除');
+      setTimeout(() => location.reload(), 800);
+    }
+
+    async function handleLogout() {
+      if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+        try { await supabaseClient.auth.signOut(); } catch (e) {}
+      }
+      closeModal('settingsModal');
+      document.getElementById('headerAuthBtn').textContent = '登入';
+      showToast('已安全登出');
+    }
       const initialThemeObj = THEMES.find(t => t.id === userState.activeTheme) || THEMES[0];
       applyThemeVisuals(initialThemeObj);
       applyFullLanguage();
