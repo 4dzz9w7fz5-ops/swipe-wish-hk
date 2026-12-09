@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>SwipeWish HK</title>
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="SwipeWish" />
   <link id="appleTouchIcon" rel="apple-touch-icon" sizes="512x512" href="" />
   <script>
@@ -59,7 +59,11 @@
 
     #appShell {
       position: fixed;
-      inset: 0;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 100dvh;
       display: flex;
       flex-direction: column;
       max-width: 28rem;
@@ -67,12 +71,15 @@
       z-index: 10;
     }
 
+    /* 關鍵修復：加上 min-height: 0 與 flex: 1 1 0% 確保 iOS 可順暢上下滾動 */
     #mainScrollArea {
-      flex: 1;
+      flex: 1 1 0%;
+      min-height: 0;
       overflow-y: auto;
       overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior-y: contain;
+      touch-action: pan-y;
     }
 
     #celestialStage {
@@ -140,7 +147,7 @@
     .theme-accent-text { color: var(--accent); }
     .theme-muted { color: var(--text-muted); }
 
-    .card-stack { position: relative; width: 100%; height: 430px; z-index: 1; }
+    .card-stack { position: relative; width: 100%; height: 435px; z-index: 1; }
     .swipe-card {
       position: absolute; inset: 0; border-radius: 24px;
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
@@ -209,8 +216,8 @@
     .voice-playing .voice-bar:nth-child(6) { animation-delay: 0.25s; }
     @keyframes eqBounce { from { height: 4px; } to { height: 15px; } }
 
-    .pt-safe { padding-top: max(env(safe-area-inset-top, 12px), 12px); }
-    .pb-safe { padding-bottom: max(env(safe-area-inset-bottom, 12px), 10px); }
+    .pt-header-safe { padding-top: calc(env(safe-area-inset-top, 0px) + 12px); }
+    .pb-nav-safe { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
@@ -235,11 +242,11 @@
     </div>
   </div>
 
-  <!-- 原生固定外殼（頂部鎖死、中間滾動、底部鎖死） -->
+  <!-- 原生固定外殼（頂部清晰鎖死、中間順暢滾動、底部鎖死） -->
   <div id="appShell">
 
-    <!-- 頂部固定導航列 -->
-    <header class="shrink-0 z-30 backdrop-blur-md px-4 pt-safe pb-2.5 flex items-center justify-between border-b" style="background-color: color-mix(in srgb, var(--bg-main) 88%, transparent); border-color: var(--border-color);">
+    <!-- 頂部清晰實色導航列（不再模糊或偏高） -->
+    <header class="shrink-0 z-30 px-4 pt-header-safe pb-3 flex items-center justify-between border-b" style="background-color: var(--bg-main); border-color: var(--border-color);">
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-xl theme-accent-bg flex items-center justify-center font-black text-xs tracking-wider shadow-md">SW</div>
         <div>
@@ -264,25 +271,22 @@
     </header>
 
     <!-- 中間獨立順滑滾動區 -->
-    <main id="mainScrollArea" class="px-4 pt-2.5 pb-6 no-scrollbar relative">
+    <main id="mainScrollArea" class="px-4 pt-3 pb-10 no-scrollbar relative">
 
-      <!-- ==================== TAB 1: 探索心願 & 二手櫥窗 ==================== -->
+      <!-- ==================== TAB 1: 探索心願（純滑卡） & 二手好物（獨立純網格） ==================== -->
       <section id="tab-discover" class="space-y-2.5">
-        <!-- 關鍵字搜尋欄 + 視圖模式切換（滑卡 ⇄ 雙列網格） -->
-        <div class="flex items-center gap-2">
-          <div class="flex-1 relative">
-            <i class="fa-solid fa-magnifying-glass text-xs theme-muted absolute left-3 top-1/2 -translate-y-1/2"></i>
-            <input id="exploreSearchInput" type="text" oninput="handleExploreSearch(this.value)" data-i18n-ph="ph_search" placeholder="搜尋心願、大提琴、雪櫃、港鐵交收..." class="w-full pl-8 pr-3 py-1.5 rounded-xl glass-elevated text-xs focus:outline-none" />
-          </div>
-          <button id="viewModeToggleBtn" onclick="toggleExploreViewMode()" class="px-2.5 py-1.5 rounded-xl glass-elevated text-[11px] font-bold flex items-center gap-1 shrink-0 theme-accent-text">
-            <i id="viewModeIcon" class="fa-solid fa-grip"></i>
-            <span id="viewModeText" data-i18n="view_grid">網格</span>
-          </button>
-        </div>
-
+        <!-- 分類列：心願系列 與 二手好物獨立區隔 -->
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="categoryBar"></div>
 
-        <!-- 精準篩選與價格排序列 -->
+        <!-- 僅於「二手好物」顯示：關鍵字搜尋欄 -->
+        <div id="secondhandSearchRow" class="hidden">
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass text-xs theme-muted absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="exploreSearchInput" type="text" oninput="handleExploreSearch(this.value)" data-i18n-ph="ph_search" placeholder="搜尋二手好物、繪圖板、耳機、港鐵交收..." class="w-full pl-8 pr-3 py-2 rounded-xl glass-elevated text-xs focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- 精準篩選列（價格排序僅於二手好物顯示） -->
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           <button id="filterReceiptBtn" onclick="toggleQuickFilter('receipt')" class="px-2.5 py-1 rounded-lg glass-elevated text-[10px] font-semibold flex items-center gap-1 shrink-0 transition">
             <i class="fa-solid fa-circle-check text-emerald-400"></i>
@@ -292,13 +296,13 @@
             <i class="fa-solid fa-tag theme-accent-text"></i>
             <span data-i18n="filter_budget">$1,500以下</span>
           </button>
-          <button id="sortPriceBtn" onclick="toggleQuickFilter('priceAsc')" class="px-2.5 py-1 rounded-lg glass-elevated text-[10px] font-semibold flex items-center gap-1 shrink-0 transition">
+          <button id="sortPriceBtn" onclick="toggleQuickFilter('priceAsc')" class="hidden px-2.5 py-1 rounded-lg glass-elevated text-[10px] font-semibold flex items-center gap-1 shrink-0 transition">
             <i class="fa-solid fa-arrow-up-short-wide theme-accent-text"></i>
             <span data-i18n="sort_price_asc">價格低至高</span>
           </button>
         </div>
 
-        <!-- 視圖 A：經典滑卡模式 -->
+        <!-- 視圖 A：心願專屬純滑卡模式（絕不含二手好物） -->
         <div id="swipeViewWrapper" class="space-y-2">
           <div id="cardStack" class="card-stack"></div>
 
@@ -316,17 +320,17 @@
               <i class="fa-solid fa-heart"></i>
             </button>
           </div>
-          <p class="text-center text-[11px] theme-muted" data-i18n="swipe_hint">左滑略過 · 點中間核實單據及問答 · 右滑進入1對1對話</p>
+          <p class="text-center text-[11px] theme-muted pb-2" data-i18n="swipe_hint">左滑略過 · 點中間核實單據及問答 · 右滑進入1對1對話</p>
         </div>
 
-        <!-- 視圖 B：成熟二手平台「雙列櫥窗網格模式」 -->
-        <div id="gridViewWrapper" class="hidden space-y-2.5">
+        <!-- 視圖 B：二手好物專屬「雙列櫥窗網格模式」 -->
+        <div id="gridViewWrapper" class="hidden space-y-2.5 pb-4">
           <div id="marketplaceGrid" class="grid grid-cols-2 gap-2.5"></div>
         </div>
       </section>
 
       <!-- ==================== TAB 2: 發布心願 / 二手好物 ==================== -->
-      <section id="tab-post" class="hidden space-y-4">
+      <section id="tab-post" class="hidden space-y-4 pb-6">
         <div class="glass-card rounded-2xl p-4 space-y-3.5">
           <div class="flex items-center justify-between gap-2">
             <div>
@@ -354,15 +358,14 @@
             </div>
           </div>
 
-          <!-- 二手好物專屬屬性：新舊程度 + 交收地點 -->
           <div id="secondhandFieldsRow" class="grid grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold mb-1" data-i18n="post_label_cond">物品新舊程度</label>
               <select id="wishCondition" class="w-full px-3 py-2.5 rounded-xl glass-elevated text-xs focus:outline-none">
+                <option value="cond_service" selected>官方單據 / 學費</option>
                 <option value="cond_brandnew">全新未開封</option>
-                <option value="cond_95new" selected>95% 新 · 少用</option>
+                <option value="cond_95new">95% 新 · 少用</option>
                 <option value="cond_good">85% 新 · 功能正常</option>
-                <option value="cond_service">官方單據 / 學費</option>
               </select>
             </div>
             <div>
@@ -376,7 +379,6 @@
             <textarea id="wishStory" rows="3" data-i18n-ph="ph_story" placeholder="說明真實情況或物品成色，可提供官方繳費單或原裝購買單據核實..." class="w-full px-3.5 py-2.5 rounded-xl glass-elevated text-sm focus:outline-none"></textarea>
           </div>
 
-          <!-- 上傳單據＋一鍵開啟圖文教學視窗 -->
           <div>
             <div class="flex items-center justify-between mb-1.5 gap-2">
               <label class="text-xs font-semibold" data-i18n="post_label_img">上傳單據 / 實物相片</label>
@@ -412,13 +414,13 @@
           </div>
 
           <button id="publishWishBtn" onclick="publishWish()" class="w-full py-3 rounded-xl theme-accent-bg font-bold text-sm shadow-lg active:scale-98 transition" data-i18n="post_btn">
-            立即發布至心願池
+            立即發布
           </button>
         </div>
       </section>
 
-      <!-- ==================== TAB 3: 對話（含一鍵出價 + FPS 直付卡） ==================== -->
-      <section id="tab-chat" class="hidden space-y-3">
+      <!-- ==================== TAB 3: 對話 ==================== -->
+      <section id="tab-chat" class="hidden space-y-3 pb-4">
         <div id="chatListView" class="space-y-2.5">
           <div class="flex items-center justify-between">
             <h2 class="font-bold text-base" data-i18n="chat_title">配對聊天室</h2>
@@ -427,7 +429,7 @@
           <div id="matchesContainer" class="space-y-2"></div>
         </div>
 
-        <div id="chatRoomView" class="hidden flex flex-col h-[72vh] glass-card rounded-2xl overflow-hidden">
+        <div id="chatRoomView" class="hidden flex flex-col h-[70vh] glass-card rounded-2xl overflow-hidden">
           <div class="p-3 border-b flex items-center justify-between" style="border-color: var(--border-color);">
             <div class="flex items-center gap-2 min-w-0">
               <button onclick="closeChatRoom()" class="w-8 h-8 rounded-lg glass-elevated flex items-center justify-center shrink-0">
@@ -448,7 +450,6 @@
             </div>
           </div>
 
-          <!-- 聊天室快捷動作列：一鍵出價 + 發送直付卡 -->
           <div class="px-3 py-1.5 bg-amber-500/10 text-[10px] text-amber-300 flex items-center justify-between gap-2">
             <span class="truncate" data-i18n="chat_notice">資金不經平台 · 支持一鍵出價與直付</span>
             <div class="flex items-center gap-2 shrink-0">
@@ -494,7 +495,7 @@
       </section>
 
       <!-- ==================== TAB 4: 伯樂榜 ==================== -->
-      <section id="tab-badges" class="hidden space-y-3.5">
+      <section id="tab-badges" class="hidden space-y-3.5 pb-6">
         <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl glass-elevated">
           <button onclick="switchHonorSubTab('cards')" id="subBtn-cards" class="py-2 rounded-lg text-xs font-bold theme-accent-bg" data-i18n="sub_cards">36張榮譽卡冊</button>
           <button onclick="switchHonorSubTab('leaderboard')" id="subBtn-leaderboard" class="py-2 rounded-lg text-xs font-semibold theme-muted" data-i18n="sub_lb">全港伯樂榜</button>
@@ -531,7 +532,7 @@
       </section>
 
       <!-- ==================== TAB 5: 我的 ==================== -->
-      <section id="tab-profile" class="hidden space-y-4">
+      <section id="tab-profile" class="hidden space-y-4 pb-6">
 
         <div class="glass-card rounded-2xl p-4 space-y-3.5">
           <div class="flex items-center gap-3.5">
@@ -583,7 +584,6 @@
           </div>
         </div>
 
-        <!-- 許願者 / 賣家管理後台（進行中 / 洽談中 / 已售出或圓夢） -->
         <div class="glass-card rounded-2xl p-4 space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="font-bold text-sm flex items-center gap-1.5">
@@ -595,7 +595,6 @@
           <div id="myPostedWishesList" class="space-y-2.5"></div>
         </div>
 
-        <!-- 尊尚會籍與曝光增值 -->
         <div class="glass-card rounded-2xl p-4 space-y-3">
           <h3 class="font-bold text-sm flex items-center gap-1.5">
             <i class="fa-solid fa-gem theme-accent-text"></i>
@@ -626,7 +625,6 @@
           </div>
         </div>
 
-        <!-- 透底神獸星象主題 -->
         <div class="glass-card rounded-2xl p-4 space-y-3">
           <h3 class="font-bold text-sm flex items-center gap-1.5">
             <i class="fa-solid fa-wand-sparkles theme-accent-text"></i>
@@ -635,7 +633,6 @@
           <div id="themeGrid" class="grid grid-cols-2 gap-2.5 max-h-96 overflow-y-auto pr-0.5 no-scrollbar"></div>
         </div>
 
-        <!-- 香港法律合規聲明 -->
         <div class="glass-card rounded-2xl p-4 space-y-2 text-[11px] theme-muted">
           <div class="flex items-center justify-between text-xs font-bold" style="color: var(--text-main);">
             <span><i class="fa-solid fa-scale-balanced theme-accent-text mr-1.5"></i><span data-i18n="legal_title">香港法律合規聲明與私隱政策</span></span>
@@ -649,7 +646,7 @@
     </main>
 
     <!-- 底部固定 5 分頁導航列 -->
-    <nav class="shrink-0 z-30 backdrop-blur-lg border-t px-2 pt-2 pb-safe grid grid-cols-5" style="background-color: color-mix(in srgb, var(--bg-main) 90%, transparent); border-color: var(--border-color);">
+    <nav class="shrink-0 z-30 border-t px-2 pt-2 pb-nav-safe grid grid-cols-5" style="background-color: var(--bg-main); border-color: var(--border-color);">
       <button onclick="switchTab('discover')" class="nav-btn flex flex-col items-center gap-1 theme-accent-text" data-tab="discover">
         <i class="fa-solid fa-compass text-base"></i>
         <span class="text-[10px] font-bold" data-i18n="tab_discover">探索</span>
@@ -705,7 +702,7 @@
     </div>
   </div>
 
-  <!-- ==================== 彈窗 2：卡片／商品詳情、一鍵私訊與公開 Q&A ==================== -->
+  <!-- ==================== 彈窗 2：卡片／商品詳情與公開 Q&A ==================== -->
   <div id="cardDetailModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
     <div class="glass-card rounded-3xl max-w-sm w-full max-h-[85vh] flex flex-col overflow-hidden">
       <div class="p-4 border-b flex items-center justify-between" style="border-color: var(--border-color);">
@@ -942,8 +939,7 @@
         label: '繁', tagline: '零資金託管 · 點對點伯樂圓夢平台', nav_philosophy: '理念', nav_login: '登入',
         tab_discover: '探索', tab_post: '貼單', tab_chat: '對話', tab_badges: '伯樂榜', tab_profile: '我的',
         cat_all: '全部心願', cat_tuition: '大專學費', cat_talent: '才藝進修', cat_emergency: '生活急難', cat_secondhand: '二手好物',
-        ph_search: '搜尋心願、大提琴、雪櫃、港鐵交收...',
-        view_grid: '網格', view_swipe: '滑卡',
+        ph_search: '搜尋二手好物、繪圖板、耳機、港鐵交收...',
         filter_receipt: '已附單據', filter_budget: '$1,500以下', sort_price_asc: '價格低至高',
         verified_receipt_tag: '已附單據核實', direct_fps_badge: '支援官方FPS直付',
         cond_brandnew: '全新未開封', cond_95new: '95% 新', cond_good: '85% 新', cond_service: '官方單據',
@@ -968,8 +964,8 @@
         guide_s3_title: '3. 讓伯樂最放心的「官方 FPS 直付法」',
         guide_s3_desc: '各大專院校學費單、醫院及水電煤帳單右上角均印有官方轉數快（FPS）二維碼或繳費靈編號。配對後於聊天室傳送該帳單，伯樂只需用銀行 App 一掃即可直接繳付予官方機構，資金不經個人手，配對成功率提升 3 倍！',
         guide_btn_ok: '明白，立即上傳單據',
-        boost_select_title: '選擇曝光方式', post_btn: '立即發布至心願池',
-        boost_free: '標準免費發布', boost_free_desc: '按時間順序進入心願池',
+        boost_select_title: '選擇曝光方式', post_btn: '立即發布',
+        boost_free: '標準免費發布', boost_free_desc: '按時間順序進入列表',
         boost_voucher: '使用加推券', boost_voucher_desc: '24小時精選輪播',
         boost_18: '3小時快閃', boost_18_desc: '黃金時段優先插播',
         boost_38: '24小時精選', boost_38_desc: '全天優先＋認證標籤',
@@ -1005,7 +1001,7 @@
         phil_title: 'SwipeWish HK 品牌理念', phil_quote: '「千里馬常有，而伯樂不常有；讓真實才華與迫切需要被看見。」',
         phil_p1: '在香港這座節奏急促的城市，許多有潛質的大專生、追夢音樂人以及遇到突發難關的市民，往往只差一位願意伸出援手的伯樂。',
         phil_p2: 'SwipeWish HK 致力建立高雅、透明、講求真實單據核實的點對點互助社群，不經中間抽成，並為每位熱心贊助人刻下專屬榮譽印記。',
-        phil_btn: '開始探索', detail_modal_title: '心願 / 物品詳情與核實問答', btn_ask: '提問',
+        phil_btn: '重新瀏覽', detail_modal_title: '心願 / 物品詳情與核實問答', btn_ask: '提問',
         auth_title: '登入 / 註冊 SwipeWish HK', btn_login: '登入', btn_signup: '註冊',
         legal_modal_title: '法律合規條款及收集個人資料聲明', btn_agree: '我已閱讀並同意上述條款',
         ph_title: '例如：城大護理系 Year 2 實習教材費 / 95新 iPad Air', ph_story: '說明真實情況或物品成色，可提供官方繳費單或原裝單據核實...',
@@ -1021,8 +1017,7 @@
         label: 'EN', tagline: 'Non-Custodial · P2P Patron & Wish Matching', nav_philosophy: 'Mission', nav_login: 'Sign In',
         tab_discover: 'Explore', tab_post: 'Post', tab_chat: 'Chats', tab_badges: 'Patrons', tab_profile: 'Profile',
         cat_all: 'All Wishes', cat_tuition: 'Tuition', cat_talent: 'Arts & Skills', cat_emergency: 'Urgent Aid', cat_secondhand: 'Preloved',
-        ph_search: 'Search wishes, cello, fridge, MTR meetup...',
-        view_grid: 'Grid', view_swipe: 'Swipe',
+        ph_search: 'Search preloved items, tablet, headphones, MTR...',
         filter_receipt: 'Receipt Verified', filter_budget: 'Under $1,500', sort_price_asc: 'Price: Low-High',
         verified_receipt_tag: 'Receipt Attached', direct_fps_badge: 'Official FPS Bill Pay',
         cond_brandnew: 'Brand New', cond_95new: '95% Like New', cond_good: '85% Good', cond_service: 'Official Bill',
@@ -1047,7 +1042,7 @@
         guide_s3_title: '3. Official FPS QR Direct Payment',
         guide_s3_desc: 'University tuition notes and hospital/utility bills feature official HKMA FPS QR codes. Share the bill in chat so patrons can scan and pay the institution directly—3x higher trust and zero middleman.',
         guide_btn_ok: 'Got It, Upload Now',
-        boost_select_title: 'Select Exposure Mode', post_btn: 'Publish to Wish Pool',
+        boost_select_title: 'Select Exposure Mode', post_btn: 'Publish Now',
         boost_free: 'Standard Free', boost_free_desc: 'Chronological feed entry',
         boost_voucher: 'Use Voucher', boost_voucher_desc: '24h featured rotation',
         boost_18: '3h Flash Boost', boost_18_desc: 'Peak-hour priority feed',
@@ -1084,7 +1079,7 @@
         phil_title: 'SwipeWish HK Mission', phil_quote: '"Connecting genuine talent and urgent needs directly with visionary patrons."',
         phil_p1: 'In fast-paced Hong Kong, many promising students, musicians, and residents facing sudden hurdles only need one supportive patron.',
         phil_p2: 'SwipeWish HK fosters a refined, transparent, receipt-verified P2P community with zero commission deductions.',
-        phil_btn: 'Start Exploring', detail_modal_title: 'Item / Wish Details & Verification Q&A', btn_ask: 'Ask',
+        phil_btn: 'Browse Again', detail_modal_title: 'Item / Wish Details & Verification Q&A', btn_ask: 'Ask',
         auth_title: 'Sign In / Register', btn_login: 'Sign In', btn_signup: 'Register',
         legal_modal_title: 'Legal Compliance & PICS Statement', btn_agree: 'I Have Read and Agree',
         ph_title: 'e.g., CityU Nursing Textbooks / 95% New iPad Air', ph_story: 'Describe your situation or item condition; attach invoice or receipt...',
@@ -1100,8 +1095,7 @@
         label: '简', tagline: '零资金托管 · 点对点伯乐圆梦平台', nav_philosophy: '理念', nav_login: '登录',
         tab_discover: '探索', tab_post: '发单', tab_chat: '对话', tab_badges: '伯乐榜', tab_profile: '我的',
         cat_all: '全部心愿', cat_tuition: '高校学费', cat_talent: '才艺进修', cat_emergency: '生活急难', cat_secondhand: '二手好物',
-        ph_search: '搜索心愿、大提琴、冰箱、地铁交收...',
-        view_grid: '网格', view_swipe: '滑卡',
+        ph_search: '搜索二手好物、绘图板、耳机、地铁交收...',
         filter_receipt: '已附单据', filter_budget: '$1,500以下', sort_price_asc: '价格低至高',
         verified_receipt_tag: '已附单据核实', direct_fps_badge: '支持官方FPS直付',
         cond_brandnew: '全新未开封', cond_95new: '95% 新', cond_good: '85% 新', cond_service: '官方单据',
@@ -1126,8 +1120,8 @@
         guide_s3_title: '3. 让伯乐最放心的「官方 FPS 直付法」',
         guide_s3_desc: '各高校学费单、医院及水电煤账单右上角均印有官方转数快（FPS）二维码或缴费灵编号。配对后于聊天室传送该账单，伯乐只需用银行 App 一扫即可直接缴付予官方机构，资金不经个人手，配对成功率提升 3 倍！',
         guide_btn_ok: '明白，立即上传单据',
-        boost_select_title: '选择曝光方式', post_btn: '立即发布至心愿池',
-        boost_free: '标准免费发布', boost_free_desc: '按时间顺序进入心愿池',
+        boost_select_title: '选择曝光方式', post_btn: '立即发布',
+        boost_free: '标准免费发布', boost_free_desc: '按时间顺序进入列表',
         boost_voucher: '使用加推券', boost_voucher_desc: '24小时精选轮播',
         boost_18: '3小时快闪', boost_18_desc: '黄金时段优先插播',
         boost_38: '24小时精选', boost_38_desc: '全天优先＋认证标签',
@@ -1163,7 +1157,7 @@
         phil_title: 'SwipeWish HK 品牌理念', phil_quote: '「千里马常有，而伯乐不常有；让真实才华与迫切需要被看见。」',
         phil_p1: '在香港这座节奏急促的城市，许多有潜质的大学生、追梦音乐人以及遇到突发难关的市民，往往只差一位愿意伸出援手的伯乐。',
         phil_p2: 'SwipeWish HK 致力建立高雅、透明、讲究真实单据核实的点对点互助社群，不经中间抽成，并为每位热心赞助人刻下专属荣誉印记。',
-        phil_btn: '开始探索', detail_modal_title: '心愿 / 物品详情与核实问答', btn_ask: '提问',
+        phil_btn: '重新浏览', detail_modal_title: '心愿 / 物品详情与核实问答', btn_ask: '提问',
         auth_title: '登录 / 注册 SwipeWish HK', btn_login: '登录', btn_signup: '注册',
         legal_modal_title: '法律合规条款及收集个人资料声明', btn_agree: '我已阅读并同意上述条款',
         ph_title: '例如：城大护理系 Year 2 实习教材费 / 95新 iPad Air', ph_story: '说明真实情况或物品成色，可提供官方缴费单或原装单据核实...',
@@ -1267,7 +1261,7 @@
       { id: 'z-pisces', name: { 'zh-HK': '雙魚 · 幻海雙鯤', 'en': 'Pisces · Astral Koi', 'zh-CN': '双鱼 · 幻海双鲲' }, price: 18, bg: '#0e0717', card: 'rgba(25, 14, 40, 0.56)', elev: 'rgba(38, 22, 60, 0.65)', text: '#f5f3ff', muted: '#c4b5fd', accent: '#8b5cf6', accent2: '#38bdf8', accentText: '#ffffff', beast: 'pisces' }
     ];
 
-    let userState = JSON.parse(localStorage.getItem('sw_user_state_v9')) || {
+    let userState = JSON.parse(localStorage.getItem('sw_user_state_v10')) || {
       name: '創始體驗伯樂 #8821',
       avatarUrl: '',
       isVip: false,
@@ -1288,7 +1282,7 @@
 
     let previewingThemeId = null;
     function saveUserState() {
-      localStorage.setItem('sw_user_state_v9', JSON.stringify(userState));
+      localStorage.setItem('sw_user_state_v10', JSON.stringify(userState));
       syncProfileUI();
     }
 
@@ -1511,7 +1505,7 @@
     }
 
     // ==========================================
-    // 7. 心願與二手好物卡池（滑卡 ⇄ 雙列櫥窗網格 + 搜尋排序）
+    // 7. 心願（純滑卡，不含二手）與 二手好物（獨立純網格）
     // ==========================================
     let wishCards = [
       {
@@ -1522,24 +1516,10 @@
         qas: [{ q: 'Is the invoice directly payable to the music academy?', a: 'Yes, official Tom Lee Music Academy invoice with FPS QR code!' }]
       },
       {
-        id: 'w-4', username: 'Jason · PolyU Design Grad', categoryKey: 'cat_secondhand', amount: 1280, boosted: true, hasReceipt: true, directFps: false, condKey: 'cond_95new', meetup: '紅磡 / 旺角站面交', isMine: true, reserved: false, fulfilled: false,
-        title: '95新 Wacom Intuos Pro 專業繪圖板（連原裝盒及單據）',
-        story: '畢業轉行低價半賣半送俾設計系師弟妹，機身無花痕，附原裝感壓筆及百老匯購買單據，歡迎港鐵沿線試機面交或小議出價。',
-        image: 'https://images.unsplash.com/photo-1587614382346-4ec70e388b28?auto=format&fit=crop&w=800&q=80',
-        qas: []
-      },
-      {
         id: 'w-2', username: 'Rachel · CUHK Nursing Year 3', categoryKey: 'cat_tuition', amount: 2200, boosted: false, hasReceipt: true, directFps: true, condKey: 'cond_service', meetup: '官方繳費單直付', isMine: false, reserved: false, fulfilled: false,
         title: '醫院臨床實習防滑鞋及解剖學參考書套裝',
         story: '下星期開始去威爾斯親王醫院實習，兼職補習因為要返 shift 暫停咗兩個月。歡迎師兄師姐或熱心伯樂協助，可提供學生證核實。',
         image: 'https://images.unsplash.com/photo-1532012197267-da84d127e765?auto=format&fit=crop&w=800&q=80',
-        qas: []
-      },
-      {
-        id: 'w-5', username: 'Chloe · HKU Arts Year 4', categoryKey: 'cat_secondhand', amount: 650, boosted: false, hasReceipt: true, directFps: false, condKey: 'cond_brandnew', meetup: '香港大學站 / 順豐', isMine: false, reserved: false, fulfilled: false,
-        title: '全新未開封 Sony WH-CH720N 降噪藍牙耳機（大學迎新獎品）',
-        story: '學校比賽獎品全新未拆封，平讓給需要溫書隔音的同學，附保養貼紙，可港大站交收或出價商議。',
-        image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80',
         qas: []
       },
       {
@@ -1548,30 +1528,32 @@
         story: 'Our shared apartment fridge stopped cooling suddenly and I need to store daily insulin medication safely. Happy to accept a working second-hand unit or receipt-verified help.',
         image: 'https://images.unsplash.com/photo-1584568694244-14fbdf83bd30?auto=format&fit=crop&w=800&q=80',
         qas: []
+      },
+      {
+        id: 'w-4', username: 'Jason · PolyU Design Grad', categoryKey: 'cat_secondhand', amount: 1280, boosted: true, hasReceipt: true, directFps: false, condKey: 'cond_95new', meetup: '紅磡 / 旺角站面交', isMine: true, reserved: false, fulfilled: false,
+        title: '95新 Wacom Intuos Pro 專業繪圖板（連原裝盒及單據）',
+        story: '畢業轉行低價半賣半送俾設計系師弟妹，機身無花痕，附原裝感壓筆及百老匯購買單據，歡迎港鐵沿線試機面交或小議出價。',
+        image: 'https://images.unsplash.com/photo-1587614382346-4ec70e388b28?auto=format&fit=crop&w=800&q=80',
+        qas: []
+      },
+      {
+        id: 'w-5', username: 'Chloe · HKU Arts Year 4', categoryKey: 'cat_secondhand', amount: 650, boosted: false, hasReceipt: true, directFps: false, condKey: 'cond_brandnew', meetup: '香港大學站 / 順豐', isMine: false, reserved: false, fulfilled: false,
+        title: '全新未開封 Sony WH-CH720N 降噪藍牙耳機（大學迎新獎品）',
+        story: '學校比賽獎品全新未拆封，平讓給需要溫書隔音的同學，附保養貼紙，可港大站交收或出價商議。',
+        image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80',
+        qas: []
       }
     ];
 
     let activeCategoryKey = 'cat_all';
-    let exploreViewMode = 'swipe'; // 'swipe' | 'grid'
     let searchQuery = '';
     let filterOnlyReceipt = false;
     let filterUnderBudget = false;
     let sortPriceAsc = false;
     let currentCardIndex = 0;
 
-    function toggleExploreViewMode(forceMode = null) {
-      exploreViewMode = forceMode || (exploreViewMode === 'swipe' ? 'grid' : 'swipe');
-      const isGrid = exploreViewMode === 'grid';
-      document.getElementById('swipeViewWrapper').classList.toggle('hidden', isGrid);
-      document.getElementById('gridViewWrapper').classList.toggle('hidden', !isGrid);
-      document.getElementById('viewModeIcon').className = isGrid ? 'fa-solid fa-layer-group' : 'fa-solid fa-grip';
-      document.getElementById('viewModeText').textContent = isGrid ? t('view_swipe') : t('view_grid');
-      renderExploreView();
-    }
-
     function handleExploreSearch(val) {
       searchQuery = val.trim().toLowerCase();
-      currentCardIndex = 0;
       renderExploreView();
     }
 
@@ -1583,47 +1565,67 @@
 
       document.getElementById('filterReceiptBtn').className = filterOnlyReceipt ? 'px-2.5 py-1 rounded-lg theme-accent-bg text-[10px] font-bold flex items-center gap-1 shrink-0 transition' : 'px-2.5 py-1 rounded-lg glass-elevated text-[10px] font-semibold flex items-center gap-1 shrink-0 transition';
       document.getElementById('filterBudgetBtn').className = filterUnderBudget ? 'px-2.5 py-1 rounded-lg theme-accent-bg text-[10px] font-bold flex items-center gap-1 shrink-0 transition' : 'px-2.5 py-1 rounded-lg glass-elevated text-[10px] font-semibold flex items-center gap-1 shrink-0 transition';
-      document.getElementById('sortPriceBtn').className = sortPriceAsc ? 'px-2.5 py-1 rounded-lg theme-accent-bg text-[10px] font-bold flex items-center gap-1 shrink-0 transition' : 'px-2.5 py-1 rounded-lg glass-elevated text-[10px] font-semibold flex items-center gap-1 shrink-0 transition';
+      document.getElementById('sortPriceBtn').className = `${activeCategoryKey === 'cat_secondhand' ? '' : 'hidden '}px-2.5 py-1 rounded-lg ${sortPriceAsc ? 'theme-accent-bg font-bold' : 'glass-elevated font-semibold'} text-[10px] flex items-center gap-1 shrink-0 transition`;
       renderExploreView();
     }
 
     function renderCategoryBar() {
-      const cats = ['cat_all', 'cat_secondhand', 'cat_tuition', 'cat_talent', 'cat_emergency'];
-      document.getElementById('categoryBar').innerHTML = cats.map(c => `
+      const wishCats = ['cat_all', 'cat_tuition', 'cat_talent', 'cat_emergency'];
+      const barHtml = wishCats.map(c => `
         <button onclick="filterCategory('${c}')" class="px-3 py-1.5 rounded-full text-xs whitespace-nowrap ${activeCategoryKey === c ? 'font-bold theme-accent-bg' : 'font-semibold glass-elevated'}">${t(c)}</button>
       `).join('');
 
-      const postCats = ['cat_secondhand', 'cat_tuition', 'cat_talent', 'cat_emergency'];
+      // 獨立區隔線 ＋ 二手好物專屬按鈕
+      const sepAndMarket = `
+        <span class="h-4 w-[1px] bg-white/20 shrink-0 mx-0.5"></span>
+        <button onclick="filterCategory('cat_secondhand')" class="px-3 py-1.5 rounded-full text-xs whitespace-nowrap flex items-center gap-1 ${activeCategoryKey === 'cat_secondhand' ? 'font-bold theme-accent-bg' : 'font-semibold glass-elevated border border-amber-500/40'}">
+          <i class="fa-solid fa-bag-shopping text-[10px]"></i><span>${t('cat_secondhand')}</span>
+        </button>
+      `;
+      document.getElementById('categoryBar').innerHTML = barHtml + sepAndMarket;
+
+      const postCats = ['cat_tuition', 'cat_talent', 'cat_emergency', 'cat_secondhand'];
       document.getElementById('wishCategory').innerHTML = postCats.map(c => `<option value="${c}">${t(c)}</option>`).join('');
     }
 
     function filterCategory(catKey) {
       activeCategoryKey = catKey;
       currentCardIndex = 0;
-      renderCategoryBar();
-      // 揀選「二手好物」時自動切換為雙列櫥窗網格，方便買家一覽無遺
-      if (catKey === 'cat_secondhand') {
-        toggleExploreViewMode('grid');
-      } else {
-        renderExploreView();
+      if (catKey !== 'cat_secondhand') {
+        searchQuery = '';
+        sortPriceAsc = false;
+        const searchInput = document.getElementById('exploreSearchInput');
+        if (searchInput) searchInput.value = '';
       }
+      renderCategoryBar();
+      renderExploreView();
     }
 
     function getFilteredCards() {
       let list = wishCards.filter(c => !c.fulfilled);
-      if (activeCategoryKey !== 'cat_all') list = list.filter(c => c.categoryKey === activeCategoryKey);
-      if (filterOnlyReceipt) list = list.filter(c => c.hasReceipt);
-      if (filterUnderBudget) list = list.filter(c => c.amount <= 1500);
-      if (searchQuery) {
-        list = list.filter(c =>
-          c.title.toLowerCase().includes(searchQuery) ||
-          c.story.toLowerCase().includes(searchQuery) ||
-          (c.meetup && c.meetup.toLowerCase().includes(searchQuery))
-        );
+
+      // 核心分離規則：「全部心願」絕不包含二手好物；「二手好物」只顯示二手好物
+      if (activeCategoryKey === 'cat_all') {
+        list = list.filter(c => c.categoryKey !== 'cat_secondhand');
+      } else {
+        list = list.filter(c => c.categoryKey === activeCategoryKey);
       }
 
-      if (sortPriceAsc) {
-        return [...list].sort((a, b) => a.amount - b.amount);
+      if (filterOnlyReceipt) list = list.filter(c => c.hasReceipt);
+      if (filterUnderBudget) list = list.filter(c => c.amount <= 1500);
+
+      if (activeCategoryKey === 'cat_secondhand') {
+        if (searchQuery) {
+          list = list.filter(c =>
+            c.title.toLowerCase().includes(searchQuery) ||
+            c.story.toLowerCase().includes(searchQuery) ||
+            (c.meetup && c.meetup.toLowerCase().includes(searchQuery))
+          );
+        }
+        if (sortPriceAsc) {
+          return [...list].sort((a, b) => a.amount - b.amount);
+        }
+        return list;
       }
 
       const boosted = list.filter(c => c.boosted);
@@ -1638,7 +1640,13 @@
     }
 
     function renderExploreView() {
-      if (exploreViewMode === 'grid') {
+      const isSecondhand = activeCategoryKey === 'cat_secondhand';
+      document.getElementById('swipeViewWrapper').classList.toggle('hidden', isSecondhand);
+      document.getElementById('gridViewWrapper').classList.toggle('hidden', !isSecondhand);
+      document.getElementById('secondhandSearchRow').classList.toggle('hidden', !isSecondhand);
+      document.getElementById('sortPriceBtn').classList.toggle('hidden', !isSecondhand);
+
+      if (isSecondhand) {
         renderMarketplaceGrid();
       } else {
         renderCardStack();
@@ -1663,7 +1671,7 @@
             </div>
             <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between">
               <span class="text-xs font-black text-amber-400">HK$${card.amount.toLocaleString()}</span>
-              <span class="text-[9px] px-1.5 py-0.5 rounded bg-black/65 text-white">${t(card.condKey || 'cond_service')}</span>
+              <span class="text-[9px] px-1.5 py-0.5 rounded bg-black/65 text-white">${t(card.condKey || 'cond_95new')}</span>
             </div>
           </div>
           <div class="p-2.5 flex-1 flex flex-col justify-between space-y-1.5">
@@ -1693,7 +1701,7 @@
         stack.innerHTML = `
           <div class="glass-card rounded-3xl h-full flex flex-col items-center justify-center p-6 text-center space-y-3">
             <i class="fa-solid fa-compass text-3xl theme-accent-text"></i>
-            <button onclick="currentCardIndex=0;filterOnlyReceipt=false;filterUnderBudget=false;sortPriceAsc=false;searchQuery='';document.getElementById('exploreSearchInput').value='';renderExploreView()" class="px-4 py-2 rounded-xl theme-accent-bg text-xs font-bold">${t('phil_btn')}</button>
+            <button onclick="currentCardIndex=0;filterOnlyReceipt=false;filterUnderBudget=false;renderExploreView()" class="px-4 py-2 rounded-xl theme-accent-bg text-xs font-bold">${t('phil_btn')}</button>
           </div>`;
         return;
       }
@@ -1739,31 +1747,49 @@
       attachDragHandlers();
     }
 
+    // 智能方向鎖定：上下滑動頁面時唔會卡住，左右滑動先會拖動心願卡
     function attachDragHandlers() {
       const card = document.getElementById('topSwipeCard');
       if (!card) return;
-      let startX = 0, currentX = 0, isDragging = false;
-      const onStart = (x) => { startX = x; isDragging = true; card.classList.add('dragging'); };
-      const onMove = (x) => {
+      let startX = 0, startY = 0, currentX = 0, isDragging = false, lockDir = null;
+
+      const onStart = (x, y) => {
+        startX = x; startY = y; currentX = 0; isDragging = true; lockDir = null;
+      };
+      const onMove = (x, y) => {
         if (!isDragging) return;
-        currentX = x - startX;
-        card.style.transform = `translateX(${currentX}px) rotate(${currentX * 0.05}deg)`;
+        const dx = x - startX;
+        const dy = y - startY;
+        if (!lockDir) {
+          if (Math.abs(dx) > 8 || Math.abs(dy) > 8) {
+            lockDir = Math.abs(dx) > Math.abs(dy) ? 'h' : 'v';
+            if (lockDir === 'h') card.classList.add('dragging');
+          }
+        }
+        if (lockDir === 'h') {
+          currentX = dx;
+          card.style.transform = `translateX(${currentX}px) rotate(${currentX * 0.05}deg)`;
+        }
       };
       const onEnd = () => {
         if (!isDragging) return;
         isDragging = false;
         card.classList.remove('dragging');
-        if (currentX > 95) swipeCard('right');
-        else if (currentX < -95) swipeCard('left');
-        else card.style.transform = 'translateX(0) rotate(0)';
+        if (lockDir === 'h') {
+          if (currentX > 95) swipeCard('right');
+          else if (currentX < -95) swipeCard('left');
+          else card.style.transform = 'translateX(0) rotate(0)';
+        }
         currentX = 0;
+        lockDir = null;
       };
-      card.addEventListener('touchstart', e => onStart(e.touches[0].clientX), { passive: true });
-      card.addEventListener('touchmove', e => onMove(e.touches[0].clientX), { passive: true });
+
+      card.addEventListener('touchstart', e => onStart(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+      card.addEventListener('touchmove', e => onMove(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
       card.addEventListener('touchend', onEnd);
-      card.addEventListener('mousedown', e => onStart(e.clientX));
-      window.addEventListener('mousemove', e => onMove(e.clientX));
-      window.addEventListener('mouseup', onEnd);
+      card.addEventListener('mousedown', e => onStart(e.clientX, e.clientY));
+      card.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+      card.addEventListener('mouseup', onEnd);
     }
 
     function swipeCard(dir) {
@@ -2107,9 +2133,7 @@
       renderMyPostedWishes();
 
       switchTab('discover');
-      currentCardIndex = 0;
-      if (categoryKey === 'cat_secondhand') toggleExploreViewMode('grid');
-      else renderExploreView();
+      filterCategory(categoryKey === 'cat_secondhand' ? 'cat_secondhand' : 'cat_all');
     }
 
     // ==========================================
@@ -2354,7 +2378,6 @@
       renderMatchesList();
     }
 
-    // 一鍵出價彈窗與互動回應
     function openOfferModal() {
       const m = matches.find(x => x.id === activeMatchId);
       if (!m) return;
@@ -2382,7 +2405,7 @@
     function respondOfferCard(msgIdx, decision) {
       const m = matches.find(x => x.id === activeMatchId);
       if (!m || !m.messages[msgIdx]) return;
-      m.messages[msgIdx].status = decision; // 'accepted' | 'declined'
+      m.messages[msgIdx].status = decision;
       if (decision === 'accepted') {
         const w = wishCards.find(x => x.id === m.wishId);
         if (w) {
