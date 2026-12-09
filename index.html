@@ -3588,16 +3588,66 @@ function getCurrentMonthKey() {
     }
 
     async function socialLogin(provider) {
-  if (!supabaseClient) {
-    showToast('未連接 Supabase');
-    return;
-  }
-  const { error } = await supabaseClient.auth.signInWithOAuth({
-    provider,
-    options: { redirectTo: window.location.origin }
-  });
-  if (error) showToast(error.message);
-}
+      if (!supabaseClient) {
+        showToast('未連接 Supabase');
+        return;
+      }
+      const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider,
+        options: { redirectTo: window.location.origin }
+      });
+      if (error) showToast(error.message);
+    }
+
+    function syncHeaderAuthButton(isLoggedIn) {
+      const btn = document.getElementById('headerAuthBtn');
+      if (!btn) return;
+      if (isLoggedIn) {
+        const label = (typeof userState !== 'undefined' && userState.name ? userState.name : '已登入').slice(0, 6);
+        btn.innerHTML = `<span>${label}</span>`;
+      } else {
+        const currentText = (typeof I18N !== 'undefined' && I18N[currentLang]?.nav_login) || '登入';
+        btn.innerHTML = `<span data-i18n="nav_login">${currentText}</span>`;
+      }
+    }
+
+    function handleHeaderAuthClick() {
+      const isLoggedIn = !!(typeof userState !== 'undefined' && userState && userState.name && userState.name !== '創始體驗伯樂 #8821');
+      if (isLoggedIn) {
+        showToast(`已登入：${userState.name}`);
+        return;
+      }
+      openModal('authModal');
+    }
+
+    function applySessionToUserState(session) {
+      if (!session || !session.user) return false;
+      const metaName =
+        session.user.user_metadata?.full_name ||
+        session.user.user_metadata?.name ||
+        (session.user.email ? session.user.email.split('@')[0] : '');
+      if (metaName && typeof userState !== 'undefined' && userState.name === '創始體驗伯樂 #8821') {
+        userState.name = metaName.slice(0, 24);
+        if (typeof saveUserState === 'function') saveUserState();
+      }
+      syncHeaderAuthButton(true);
+      if (typeof closeModal === 'function') closeModal('authModal');
+      return true;
+    }
+
+    if (supabaseClient) {
+      supabaseClient.auth.onAuthStateChange((event, session) => {
+        if (session && session.user) {
+          applySessionToUserState(session);
+        }
+      });
+
+      supabaseClient.auth.getSession().then(({ data }) => {
+        if (data && data.session && data.session.user) {
+          applySessionToUserState(data.session);
+        }
+      });
+    }
 
 function syncHeaderAuthButton(isLoggedIn) {
   const btn = document.getElementById('headerAuthBtn');
