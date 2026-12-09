@@ -1192,6 +1192,25 @@
     </div>
   </div>
 
+  <!-- ==================== 跟隨主題變色嘅共用輸入／確認彈窗 ==================== -->
+  <div id="themeDialogModal" class="hidden fixed inset-0 z-[9996] bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-sm w-full p-5 space-y-4">
+      <div class="space-y-1.5">
+        <h3 id="themeDialogTitle" class="font-bold text-sm theme-accent-text">提示</h3>
+        <p id="themeDialogMessage" class="text-xs leading-relaxed" style="color: var(--text-main);"></p>
+      </div>
+
+      <div id="themeDialogInputWrap" class="hidden">
+        <input id="themeDialogInput" type="text" maxlength="40" class="w-full px-3.5 py-2.5 rounded-xl glass-elevated text-xs focus:outline-none" style="color: var(--text-main);" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button id="themeDialogCancelBtn" type="button" class="py-2.5 rounded-xl glass-elevated text-xs font-bold" style="color: var(--text-main);">取消</button>
+        <button id="themeDialogConfirmBtn" type="button" class="py-2.5 rounded-xl theme-accent-bg text-xs font-black shadow">確認</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[10001] px-4 py-2 rounded-full theme-accent-bg text-xs font-bold shadow-xl max-w-[90%] text-center"></div>
 
   <script>
@@ -3475,33 +3494,118 @@ function getCurrentMonthKey() {
       showToast('已複製客服電郵：swipewishhk@gmail.com');
     }
 
-    function editNicknamePrompt() {
-      var newName = prompt('請輸入新顯示暱稱：', userState.name);
-      if (newName && newName.trim()) {
-        userState.name = newName.trim().slice(0, 24);
-        saveUserState();
-        var nickEl = document.getElementById('settingNickPreview');
-        if (nickEl) nickEl.textContent = userState.name;
-        showToast('暱稱已更新');
+   function openThemeDialog({ title, message, placeholder = '', defaultValue = '', showInput = false, confirmText = '確認', dangerConfirm = false, onConfirm }) {
+      const modal = document.getElementById('themeDialogModal');
+      const titleEl = document.getElementById('themeDialogTitle');
+      const msgEl = document.getElementById('themeDialogMessage');
+      const inputWrap = document.getElementById('themeDialogInputWrap');
+      const inputEl = document.getElementById('themeDialogInput');
+      const cancelBtn = document.getElementById('themeDialogCancelBtn');
+      const confirmBtn = document.getElementById('themeDialogConfirmBtn');
+
+      titleEl.textContent = title;
+      msgEl.textContent = message;
+
+      if (showInput) {
+        inputWrap.classList.remove('hidden');
+        inputEl.value = defaultValue;
+        inputEl.placeholder = placeholder;
+      } else {
+        inputWrap.classList.add('hidden');
+        inputEl.value = '';
+      }
+
+      confirmBtn.textContent = confirmText;
+      if (dangerConfirm) {
+        confirmBtn.className = 'py-2.5 rounded-xl bg-rose-500 text-white text-xs font-black shadow';
+      } else {
+        confirmBtn.className = 'py-2.5 rounded-xl theme-accent-bg text-xs font-black shadow';
+      }
+
+      const closeDialog = () => modal.classList.add('hidden');
+
+      cancelBtn.onclick = closeDialog;
+      confirmBtn.onclick = () => {
+        const val = showInput ? inputEl.value : true;
+        closeDialog();
+        if (typeof onConfirm === 'function') onConfirm(val);
+      };
+
+      inputEl.onkeydown = (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          confirmBtn.click();
+        }
+      };
+
+      modal.classList.remove('hidden');
+      if (showInput) {
+        setTimeout(() => { inputEl.focus(); inputEl.select(); }, 60);
       }
     }
 
+    function editNicknamePrompt() {
+      openThemeDialog({
+        title: '編輯檔案',
+        message: '請輸入新顯示暱稱：',
+        placeholder: '例如：創始體驗伯樂 #8821',
+        defaultValue: userState.name || '',
+        showInput: true,
+        confirmText: '儲存暱稱',
+        onConfirm: (newName) => {
+          if (newName && newName.trim()) {
+            userState.name = newName.trim().slice(0, 24);
+            saveUserState();
+            var nickEl = document.getElementById('settingNickPreview');
+            if (nickEl) nickEl.textContent = userState.name;
+            showToast('暱稱已更新');
+          }
+        }
+      });
+    }
+
     function editDefaultMeetup() {
-      var place = prompt('設定常用交收地點（貼單時自動填入）：', userState.defaultMeetup || '');
-      if (place !== null) {
-        userState.defaultMeetup = place.trim().slice(0, 40);
-        saveUserState();
-        var meetupEl = document.getElementById('settingMeetupPreview');
-        if (meetupEl) meetupEl.textContent = userState.defaultMeetup || '未設定';
-        var meetupInput = document.getElementById('wishMeetup');
-        if (meetupInput && !meetupInput.value) meetupInput.value = userState.defaultMeetup;
-        showToast('預設交收地點已儲存');
-      }
+      openThemeDialog({
+        title: '預設交收地點',
+        message: '設定常用交收地點（貼單時自動填入）：',
+        placeholder: '例如：旺角 / 九龍塘站',
+        defaultValue: userState.defaultMeetup || '',
+        showInput: true,
+        confirmText: '儲存地點',
+        onConfirm: (place) => {
+          userState.defaultMeetup = (place || '').trim().slice(0, 40);
+          saveUserState();
+          var meetupEl = document.getElementById('settingMeetupPreview');
+          if (meetupEl) meetupEl.textContent = userState.defaultMeetup || '未設定（例如：旺角 / 九龍塘站）';
+          var meetupInput = document.getElementById('wishMeetup');
+          if (meetupInput && !meetupInput.value) meetupInput.value = userState.defaultMeetup;
+          showToast('預設交收地點已儲存');
+        }
+      });
     }
 
     function toggleAutoReserve(checked) {
       userState.autoReserve = checked;
       saveUserState();
+    }
+
+    function confirmDeleteAccount() {
+      openThemeDialog({
+        title: '登入及安全 · 刪除帳號',
+        message: '確定要永久刪除帳號及清除所有本地與雲端資料嗎？此操作無法復原。',
+        showInput: false,
+        confirmText: '永久刪除',
+        dangerConfirm: true,
+        onConfirm: async () => {
+          if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+            try { await supabaseClient.auth.signOut(); } catch (e) {}
+          }
+          localStorage.removeItem('sw_user_state_v11');
+          localStorage.removeItem('sw_reports_log');
+          showToast('帳號資料已清除');
+          setTimeout(function() { location.reload(); }, 800);
+        }
+      });
     }
 
     async function confirmDeleteAccount() {
