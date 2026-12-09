@@ -2687,6 +2687,26 @@
       reader.readAsDataURL(file);
     }
 
+    function detectCrossCategoryEmergencyBypass(categoryKey, title = '', story = '') {
+      // 「生活急難」本身由每月 HK$6,000 額度控制，唔喺度重複攔截
+      if (categoryKey === 'cat_emergency') {
+        return { blocked: false };
+      }
+
+      const combined = `${title} ${story}`;
+      // 明顯屬於生活急難／周轉／借錢／欠債等字眼，若揀非急難分類就攔截提示
+      const bypassPattern = /(交租|租金|水電煤|電費|煤氣費|斷糧|冇飯開|急用錢|周轉|欠債|還債|卡數|追數|貴利|高利貸|借錢|貸款|醫藥費急用|住院急用|生活急難)/i;
+
+      if (bypassPattern.test(combined)) {
+        return {
+          blocked: true,
+          message: '偵測到內容涉及生活急難、交租或資金周轉，請揀選「生活急難」分類（受每月 HK$6,000 額度及 1 號重置規則約束），切勿改用其他分類發佈。'
+        };
+      }
+
+      return { blocked: false };
+    }
+
     function publishWish() {
       const truthChecked = document.getElementById('wishTruthCheckbox').checked;
       if (!truthChecked) {
@@ -2714,6 +2734,13 @@
           updateEmergencyBannerUI();
           return;
         }
+      }
+
+      // 防範「生活急難」爆額後，改揀其他分類寫急難周轉字眼偷雞出單
+      const bypassCheck = detectCrossCategoryEmergencyBypass(categoryKey, title, story);
+      if (bypassCheck.blocked) {
+        showToast(bypassCheck.message);
+        return;
       }
 
       if (categoryKey === 'cat_pets' && amount > 25000) {
