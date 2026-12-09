@@ -410,10 +410,10 @@
             <div class="grid grid-cols-2 gap-2" id="postBoostOptions"></div>
           </div>
 
-          <!-- 強制勾選：法定真實性與反洗黑錢反詐騙聲明 -->
-          <label class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/35 flex items-start gap-2.5 cursor-pointer">
+          <!-- 強制勾選：法定真實性與反洗黑錢反詐騙聲明（自動適配深淺主題文字色） -->
+          <label class="p-3 rounded-xl border flex items-start gap-2.5 cursor-pointer" style="background-color: rgba(244, 63, 94, 0.12); border-color: rgba(244, 63, 94, 0.45); color: var(--text-main);">
             <input id="wishTruthCheckbox" type="checkbox" class="mt-0.5 w-4 h-4 accent-amber-500 shrink-0" />
-            <span class="text-[11px] text-slate-200 leading-relaxed" data-i18n="post_truth_declaration">
+            <span class="text-[11px] font-medium leading-relaxed" data-i18n="post_truth_declaration">
               本人聲明所填寫資料及上傳單據全屬真實無竄改，絕非虛假交易、一單多籌或洗黑錢用途；明白欺詐及偽造文書屬香港刑事罪行，並同意平台保留紀錄配合香港警方及聯合財富情報組（JFIU）調查。
             </span>
           </label>
@@ -698,7 +698,7 @@
   </div>
 
   <!-- ==================== 彈窗 1：品牌理念 ==================== -->
-  <div id="philosophyModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="philosophyModal" class="hidden fixed inset-0 z-[9995] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card rounded-3xl max-w-sm w-full p-5 space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="font-bold text-base flex items-center gap-2">
@@ -756,7 +756,7 @@
   </div>
 
   <!-- ==================== 彈窗 4：完整香港法律合規、反洗黑錢、反詐騙與稅務條款 ==================== -->
-  <div id="termsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+  <div <div id="termsModal" class="hidden fixed inset-0 z-[9995] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card rounded-3xl max-w-sm w-full max-h-[84vh] flex flex-col overflow-hidden text-xs leading-relaxed">
       <div class="p-4 border-b flex items-center justify-between" style="border-color: var(--border-color);">
         <h3 class="font-bold text-sm" data-i18n="legal_modal_title">香港法律合規、反洗黑錢及免責聲明</h3>
@@ -1075,9 +1075,9 @@
         </div>
       </div>
 
-      <!-- 分組 4：設置和私隱 -->
+      <!-- 分組 4：私隱 -->
       <div class="space-y-1.5">
-        <div class="text-xs font-bold theme-muted px-1">設置和私隱</div>
+        <div class="text-xs font-bold theme-muted px-1">私隱</div>
         <div class="glass-card rounded-2xl overflow-hidden divide-y" style="border-color: var(--border-color);">
 
           <!-- 【項目開始：數據和私隱 · 法律條款】 -->
@@ -1150,7 +1150,39 @@
     </div>
   </div>
 
-  <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full theme-accent-bg text-xs font-bold shadow-xl max-w-[90%] text-center"></div>
+  <!-- ==================== 獨立彈窗：加推券與 VIP 增值確認視窗 ==================== -->
+  <div id="purchaseModal" class="hidden fixed inset-0 z-[9996] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-sm w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base theme-accent-text flex items-center gap-2">
+          <i class="fa-solid fa-bolt"></i>
+          <span>確認增值服務</span>
+        </h3>
+        <button type="button" onclick="closeModal('purchaseModal')" class="w-8 h-8 rounded-full glass-elevated flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-3.5 rounded-2xl tier-blackgold space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span id="purchaseItemTitle" class="text-sm font-black text-white">3小時快閃加推券</span>
+          <span id="purchaseItemPrice" class="text-base font-black text-amber-400">HK$18</span>
+        </div>
+        <p id="purchaseItemDesc" class="text-xs text-slate-300 leading-relaxed">購買後加推券數量即時 +1，可於「貼單」頁發布時抵扣使用，享高頻優先插播曝光。</p>
+      </div>
+
+      <p class="text-[11px] theme-muted leading-relaxed">
+        * 根據香港《商品説明條例》，數碼功能權益一經啟用即時交付，不具備現金價值亦不設退款（現為內測體驗模式，點擊確認即可直接領取測試）。
+      </p>
+
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button type="button" onclick="closeModal('purchaseModal')" class="py-2.5 rounded-xl glass-elevated text-xs font-bold">取消</button>
+        <button type="button" onclick="confirmPurchaseAction()" class="py-2.5 rounded-xl theme-accent-bg text-xs font-black shadow">確認領取 / 購買</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[10001] px-4 py-2 rounded-full theme-accent-bg text-xs font-bold shadow-xl max-w-[90%] text-center"></div>
 
   <script>
     // ==========================================
@@ -3199,18 +3231,50 @@
     // ==========================================
     // 13. 課金購買、登入與初始化
     // ==========================================
-    function purchaseItem(type) {
-      if (type === 'vip') {
+    let pendingPurchase = null;
+    function purchaseItem(type, price) {
+      const catalog = {
+        vip: {
+          title: '黑金尊享 VIP 會籍（月費）',
+          price: 'HK$68 / 月',
+          desc: '解鎖全套 12 款透底神獸星座主題、無限次「伯樂直達」特權及全港伯樂榜黑金流光框。'
+        },
+        boost3h: {
+          title: '3小時快閃加推券（1 張）',
+          price: 'HK$18',
+          desc: '購買後「加推券」庫存即時 +1。發布心願或二手好物時揀選「使用加推券」，即可享 3:1 高頻優先插播。'
+        },
+        boost24h: {
+          title: '24小時精選加推券（1 張）',
+          price: 'HK$38',
+          desc: '購買後「加推券」庫存即時 +1。發布時使用可享全天 24 小時優先輪播及「精選加推」金框認證。'
+        }
+      };
+      const item = catalog[type];
+      if (!item) return;
+      pendingPurchase = { type, price, title: item.title };
+      document.getElementById('purchaseItemTitle').textContent = item.title;
+      document.getElementById('purchaseItemPrice').textContent = item.price;
+      document.getElementById('purchaseItemDesc').textContent = item.desc;
+      openModal('purchaseModal');
+    }
+
+    function confirmPurchaseAction() {
+      if (!pendingPurchase) return;
+      if (pendingPurchase.type === 'vip') {
         userState.isVip = true;
         saveUserState();
         if (previewingThemeId) confirmUnlockPreviewTheme();
         else renderThemeGrid();
+        showToast('已成功開通黑金尊享 VIP 會籍！');
       } else {
-        userState.vouchers += 1;
+        userState.vouchers = (userState.vouchers || 0) + 1;
         saveUserState();
+        showToast(`已獲得「${pendingPurchase.title}」，現共有 ${userState.vouchers} 張加推券！`);
       }
+      pendingPurchase = null;
+      closeModal('purchaseModal');
     }
-
     async function handleAuth(mode) {
       const nick = document.getElementById('authNickname').value.trim();
       const email = document.getElementById('authEmail').value.trim();
