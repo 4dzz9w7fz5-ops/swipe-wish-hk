@@ -750,45 +750,13 @@
         <h3 class="font-bold text-base" data-i18n="auth_title">登入 / 註冊 SwipeWish HK</h3>
         <button onclick="closeModal('authModal')" class="w-8 h-8 rounded-full glass-elevated flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
       </div>
-
-      <!-- 切換模式：手機號碼 / 電郵 -->
-      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl glass-elevated">
-        <button type="button" id="authTabPhone" onclick="switchAuthTab('phone')" class="py-1.5 rounded-lg text-xs font-bold theme-accent-bg">手機號碼登入</button>
-        <button type="button" id="authTabEmail" onclick="switchAuthTab('email')" class="py-1.5 rounded-lg text-xs font-semibold theme-muted">電郵登入</button>
+      <input id="authNickname" type="text" data-i18n-ph="ph_nick" placeholder="暱稱" class="w-full px-3.5 py-2.5 rounded-xl glass-elevated text-xs focus:outline-none" />
+      <input id="authEmail" type="email" data-i18n-ph="ph_email" placeholder="電郵地址" class="w-full px-3.5 py-2.5 rounded-xl glass-elevated text-xs focus:outline-none" />
+      <input id="authPassword" type="password" data-i18n-ph="ph_pwd" placeholder="密碼（至少 6 位）" class="w-full px-3.5 py-2.5 rounded-xl glass-elevated text-xs focus:outline-none" />
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="handleAuth('login')" class="py-2.5 rounded-xl glass-elevated font-bold text-xs" data-i18n="btn_login">登入</button>
+        <button type="button" onclick="handleAuth('signup')" class="py-2.5 rounded-xl theme-accent-bg font-bold text-xs" data-i18n="btn_signup">註冊</button>
       </div>
-
-      <input id="authNickname" type="text" data-i18n-ph="ph_nick" placeholder="暱稱（首次登入可填寫）" class="w-full px-3.5 py-2.5 rounded-xl glass-elevated text-xs focus:outline-none" />
-
-      <!-- 手機號碼 OTP 區塊 -->
-      <div id="authPhonePanel" class="space-y-2.5">
-        <div class="flex gap-2">
-          <select id="authCountryCode" class="px-2.5 py-2.5 rounded-xl glass-elevated text-xs font-bold focus:outline-none shrink-0">
-            <option value="+852" selected>+852 HK</option>
-            <option value="+853">+853 MO</option>
-            <option value="+86">+86 CN</option>
-            <option value="+886">+886 TW</option>
-            <option value="+44">+44 UK</option>
-            <option value="+1">+1 US</option>
-          </select>
-          <input id="authPhoneInput" type="tel" inputmode="numeric" maxlength="15" placeholder="輸入手機號碼（例如：91234567）" class="flex-1 px-3.5 py-2.5 rounded-xl glass-elevated text-xs focus:outline-none min-w-0" />
-        </div>
-        <div class="flex gap-2">
-          <input id="authOtpInput" type="text" inputmode="numeric" maxlength="6" placeholder="6 位數 SMS 驗證碼" class="flex-1 px-3.5 py-2.5 rounded-xl glass-elevated text-xs tracking-widest font-mono focus:outline-none min-w-0" />
-          <button type="button" id="sendOtpBtn" onclick="sendPhoneOtp()" class="px-3 py-2.5 rounded-xl glass-elevated theme-accent-text font-bold text-xs shrink-0">發送驗證碼</button>
-        </div>
-        <button type="button" onclick="verifyPhoneOtp()" class="w-full py-2.5 rounded-xl theme-accent-bg font-bold text-xs shadow">驗證並登入</button>
-      </div>
-
-      <!-- 電郵密碼區塊 -->
-      <div id="authEmailPanel" class="hidden space-y-2.5">
-        <input id="authEmail" type="email" data-i18n-ph="ph_email" placeholder="電郵地址" class="w-full px-3.5 py-2.5 rounded-xl glass-elevated text-xs focus:outline-none" />
-        <input id="authPassword" type="password" data-i18n-ph="ph_pwd" placeholder="密碼（至少 6 位）" class="w-full px-3.5 py-2.5 rounded-xl glass-elevated text-xs focus:outline-none" />
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" onclick="handleAuth('login')" class="py-2.5 rounded-xl glass-elevated font-bold text-xs" data-i18n="btn_login">登入</button>
-          <button type="button" onclick="handleAuth('signup')" class="py-2.5 rounded-xl theme-accent-bg font-bold text-xs" data-i18n="btn_signup">註冊</button>
-        </div>
-      </div>
-
       <div class="grid grid-cols-2 gap-2 pt-1">
         <button type="button" onclick="socialLogin('apple')" class="py-2 rounded-xl bg-white text-black font-bold text-xs flex items-center justify-center gap-1"><i class="fa-brands fa-apple"></i> Apple</button>
         <button type="button" onclick="socialLogin('google')" class="py-2 rounded-xl bg-white text-slate-800 border border-slate-200 font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm">
@@ -800,6 +768,7 @@
           </svg>
           <span>Google</span>
         </button>
+      </div>
     </div>
   </div>
 
@@ -3611,91 +3580,6 @@ function getCurrentMonthKey() {
       closeModal('purchaseModal');
     }
 
-    function switchAuthTab(tab) {
-      const isPhone = tab === 'phone';
-      document.getElementById('authPhonePanel').classList.toggle('hidden', !isPhone);
-      document.getElementById('authEmailPanel').classList.toggle('hidden', isPhone);
-      document.getElementById('authTabPhone').className = isPhone ? 'py-1.5 rounded-lg text-xs font-bold theme-accent-bg' : 'py-1.5 rounded-lg text-xs font-semibold theme-muted';
-      document.getElementById('authTabEmail').className = !isPhone ? 'py-1.5 rounded-lg text-xs font-bold theme-accent-bg' : 'py-1.5 rounded-lg text-xs font-semibold theme-muted';
-    }
-
-    function getFormattedPhone() {
-      const code = document.getElementById('authCountryCode').value;
-      const raw = document.getElementById('authPhoneInput').value.replace(/\D/g, '');
-      if (!raw || raw.length < 7) return '';
-      return code + raw;
-    }
-
-    async function sendPhoneOtp() {
-      const phone = getFormattedPhone();
-      if (!phone) {
-        showToast('請輸入有效手機號碼');
-        return;
-      }
-      if (!supabaseClient) {
-        showToast('未連接 Supabase');
-        return;
-      }
-      const btn = document.getElementById('sendOtpBtn');
-      btn.disabled = true;
-      btn.textContent = '發送中...';
-
-      const { error } = await supabaseClient.auth.signInWithOtp({ phone });
-      if (error) {
-        btn.disabled = false;
-        btn.textContent = '發送驗證碼';
-        showToast(error.message);
-        return;
-      }
-
-      showToast(`驗證碼已發送至 ${phone}`);
-      let sec = 60;
-      const timer = setInterval(() => {
-        sec--;
-        if (sec <= 0) {
-          clearInterval(timer);
-          btn.disabled = false;
-          btn.textContent = '重新發送';
-        } else {
-          btn.textContent = `${sec}s`;
-        }
-      }, 1000);
-    }
-
-    async function verifyPhoneOtp() {
-      const phone = getFormattedPhone();
-      const token = document.getElementById('authOtpInput').value.replace(/\D/g, '');
-      const nick = document.getElementById('authNickname').value.trim();
-      if (!phone || token.length !== 6) {
-        showToast('請輸入手機號碼及 6 位數驗證碼');
-        return;
-      }
-      if (!supabaseClient) {
-        showToast('未連接 Supabase');
-        return;
-      }
-
-      const { data, error } = await supabaseClient.auth.verifyOtp({
-        phone,
-        token,
-        type: 'sms'
-      });
-      if (error) {
-        showToast(error.message);
-        return;
-      }
-
-      userState.isLoggedIn = true;
-      if (nick) {
-        userState.name = nick.slice(0, 24);
-      } else if (!userState.name || userState.name === '創始體驗伯樂 #8821' || userState.name === '訪客體驗伯樂') {
-        userState.name = '用戶 ' + phone.slice(-4);
-      }
-      saveUserState();
-      syncHeaderAuthButton(true);
-      closeModal('authModal');
-      showToast(`歡迎回來，${userState.name}`);
-    }
     async function handleAuth(mode) {
       const nick = document.getElementById('authNickname').value.trim();
       const email = document.getElementById('authEmail').value.trim();
