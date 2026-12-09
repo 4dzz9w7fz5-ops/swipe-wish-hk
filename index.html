@@ -3576,17 +3576,26 @@ function getCurrentMonthKey() {
       const nick = document.getElementById('authNickname').value.trim();
       const email = document.getElementById('authEmail').value.trim();
       const password = document.getElementById('authPassword').value.trim();
-      if (!email || password.length < 6) return;
+      if (!email || password.length < 6) {
+        showToast('請輸入有效電郵及至少 6 位密碼');
+        return;
+      }
       if (supabaseClient) {
         const res = mode === 'signup'
           ? await supabaseClient.auth.signUp({ email, password })
           : await supabaseClient.auth.signInWithPassword({ email, password });
         if (res.error) { showToast(res.error.message); return; }
       }
-      if (nick) userState.name = nick;
+      userState.isLoggedIn = true;
+      if (nick) {
+        userState.name = nick.slice(0, 24);
+      } else if (!userState.name || userState.name === '創始體驗伯樂 #8821' || userState.name === '訪客體驗伯樂') {
+        userState.name = email.split('@')[0].slice(0, 24);
+      }
       saveUserState();
-      document.getElementById('headerAuthBtn').textContent = userState.name.slice(0, 6);
+      syncHeaderAuthButton(true);
       closeModal('authModal');
+      showToast(`歡迎回來，${userState.name}`);
     }
 
     async function socialLogin(provider) {
@@ -3605,7 +3614,7 @@ function getCurrentMonthKey() {
       const btn = document.getElementById('headerAuthBtn');
       if (!btn) return;
       if (isLoggedIn) {
-        const label = (typeof userState !== 'undefined' && userState.name ? userState.name : '已登入').slice(0, 6);
+        const label = (userState.name || '已登入').slice(0, 6);
         btn.innerHTML = `<span>${label}</span>`;
       } else {
         const currentText = (typeof I18N !== 'undefined' && I18N[currentLang]?.nav_login) || '登入';
@@ -3614,8 +3623,7 @@ function getCurrentMonthKey() {
     }
 
     function handleHeaderAuthClick() {
-      const isLoggedIn = !!(typeof userState !== 'undefined' && userState && userState.name && userState.name !== '創始體驗伯樂 #8821');
-      if (isLoggedIn) {
+      if (userState && userState.isLoggedIn) {
         showToast(`已登入：${userState.name}`);
         return;
       }
@@ -3624,16 +3632,17 @@ function getCurrentMonthKey() {
 
     function applySessionToUserState(session) {
       if (!session || !session.user) return false;
+      userState.isLoggedIn = true;
       const metaName =
         session.user.user_metadata?.full_name ||
         session.user.user_metadata?.name ||
         (session.user.email ? session.user.email.split('@')[0] : '');
-      if (metaName && typeof userState !== 'undefined' && userState.name === '創始體驗伯樂 #8821') {
+      if (metaName && (!userState.name || userState.name === '創始體驗伯樂 #8821' || userState.name === '訪客體驗伯樂')) {
         userState.name = metaName.slice(0, 24);
-        if (typeof saveUserState === 'function') saveUserState();
       }
+      saveUserState();
       syncHeaderAuthButton(true);
-      if (typeof closeModal === 'function') closeModal('authModal');
+      closeModal('authModal');
       return true;
     }
 
@@ -3641,14 +3650,22 @@ function getCurrentMonthKey() {
       supabaseClient.auth.onAuthStateChange((event, session) => {
         if (session && session.user) {
           applySessionToUserState(session);
+        } else if (event === 'SIGNED_OUT') {
+          userState.isLoggedIn = false;
+          saveUserState();
+          syncHeaderAuthButton(false);
         }
       });
 
       supabaseClient.auth.getSession().then(({ data }) => {
         if (data && data.session && data.session.user) {
           applySessionToUserState(data.session);
+        } else {
+          syncHeaderAuthButton(!!userState.isLoggedIn);
         }
       });
+    } else {
+      syncHeaderAuthButton(!!userState.isLoggedIn);
     }
 
     function applyFullLanguage() {
