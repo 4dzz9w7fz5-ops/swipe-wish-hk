@@ -3588,8 +3588,34 @@ function getCurrentMonthKey() {
     }
 
     async function socialLogin(provider) {
-      if (supabaseClient) await supabaseClient.auth.signInWithOAuth({ provider });
+  if (!supabaseClient) {
+    showToast('未連接 Supabase');
+    return;
+  }
+  const { error } = await supabaseClient.auth.signInWithOAuth({
+    provider,
+    options: { redirectTo: window.location.origin }
+  });
+  if (error) showToast(error.message);
+}
+
+if (supabaseClient) {
+  supabaseClient.auth.onAuthStateChange((event, session) => {
+    if (session && session.user) {
+      const metaName =
+        session.user.user_metadata?.full_name ||
+        session.user.user_metadata?.name ||
+        (session.user.email ? session.user.email.split('@')[0] : '');
+      if (metaName && userState.name === '創始體驗伯樂 #8821') {
+        userState.name = metaName.slice(0, 24);
+        saveUserState();
+      }
+      const authBtn = document.getElementById('headerAuthBtn');
+      if (authBtn) authBtn.textContent = userState.name.slice(0, 6);
+      closeModal('authModal');
     }
+  });
+}
 
     function applyFullLanguage() {
       const dict = I18N[currentLang];
