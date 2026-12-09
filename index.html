@@ -3579,7 +3579,49 @@ function getCurrentMonthKey() {
       pendingPurchase = null;
       closeModal('purchaseModal');
     }
+const MONTHLY_EMERGENCY_LIMIT_HKD = 6000;
 
+function getCurrentMonthKey(date = new Date()) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  return `${y}-${m}`;
+}
+
+function getNextResetDateLabel(date = new Date()) {
+  const nextMonth = new Date(date.getFullYear(), date.getMonth() + 1, 1);
+  return `${nextMonth.getFullYear()}年${nextMonth.getMonth() + 1}月1日`;
+}
+
+function getMonthlyEmergencyUsedAmount(posts = [], date = new Date()) {
+  const currentMonth = getCurrentMonthKey(date);
+  return posts
+    .filter(item =>
+      (item.category === '生活急難' || item.type === 'emergency') &&
+      (item.monthKey === currentMonth || (item.createdAt && String(item.createdAt).startsWith(currentMonth)))
+    )
+    .reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+}
+
+function validateEmergencyPost(newAmount, existingPosts = [], date = new Date()) {
+  const amount = Number(newAmount);
+  if (!Number.isFinite(amount) || amount <= 0) {
+    return { ok: false, message: '請輸入有效金額（HKD）' };
+  }
+  const used = getMonthlyEmergencyUsedAmount(existingPosts, date);
+  if (used + amount > MONTHLY_EMERGENCY_LIMIT_HKD) {
+    const remaining = Math.max(0, MONTHLY_EMERGENCY_LIMIT_HKD - used);
+    const resetLabel = getNextResetDateLabel(date);
+    return {
+      ok: false,
+      message: `「生活急難」每月上限 HK$6,000（唔限次數，每月 1 號重置），本月剩餘額度為 HK$${remaining}（下次重置：${resetLabel}）`
+    };
+  }
+  return {
+    ok: true,
+    remainingAfter: MONTHLY_EMERGENCY_LIMIT_HKD - (used + amount),
+    resetLabel: getNextResetDateLabel(date)
+  };
+}
     async function handleAuth(mode) {
       const nick = document.getElementById('authNickname').value.trim();
       const email = document.getElementById('authEmail').value.trim();
