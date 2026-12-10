@@ -445,7 +445,8 @@
         </div>
 
         <div id="chatRoomView" class="hidden flex flex-col h-[70vh] glass-card rounded-2xl overflow-hidden">
-          <div class="p-3 border-b flex items-center justify-between" style="border-color: var(--border-color);">
+          <!-- 頂部對方資料與確認圓夢 / 舉報 -->
+          <div class="p-3 border-b flex items-center justify-between shrink-0" style="border-color: var(--border-color);">
             <div class="flex items-center gap-2 min-w-0">
               <button onclick="closeChatRoom()" class="w-8 h-8 rounded-lg glass-elevated flex items-center justify-center shrink-0">
                 <i class="fa-solid fa-chevron-left text-xs"></i>
@@ -456,7 +457,7 @@
               </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button onclick="completeWishDeal()" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[11px] font-bold">
+              <button id="completeDealBtn" onclick="completeWishDeal()" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[11px] font-bold active:scale-95 transition">
                 <i class="fa-solid fa-award mr-1"></i><span data-i18n="btn_complete">確認圓夢</span>
               </button>
               <button onclick="openReportModal()" class="w-7 h-7 rounded-lg bg-rose-500/20 text-rose-400 border border-rose-500/30 flex items-center justify-center text-xs" title="舉報違規">
@@ -465,25 +466,24 @@
             </div>
           </div>
 
-          <div class="px-3 py-1.5 bg-amber-500/10 text-[10px] text-amber-300 flex items-center justify-between gap-2">
+          <!-- 防詐騙提示與直付卡按鈕 -->
+          <div class="px-3 py-1.5 bg-amber-500/10 text-[10px] text-amber-300 flex items-center justify-between gap-2 shrink-0">
             <span class="truncate" data-i18n="chat_notice">系統已攔截外部釣魚網址 · 過數前請先核實</span>
-           <div class="flex items-center gap-2 shrink-0">
-            <button onclick="openOfferModal()" class="hidden px-2 py-0.5 rounded theme-accent-bg font-black flex items-center gap-1">
-              <i class="fa-solid fa-hand-holding-dollar"></i><span data-i18n="btn_make_offer">一鍵出價</span>
-            </button>
-            <button onclick="openModal('fpsCardModal')" class="underline font-bold flex items-center gap-1">
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="openOfferModal()" class="hidden px-2 py-0.5 rounded theme-accent-bg font-black flex items-center gap-1">
+                <i class="fa-solid fa-hand-holding-dollar"></i><span data-i18n="btn_make_offer">一鍵出價</span>
+              </button>
+              <button onclick="openModal('fpsCardModal')" class="underline font-bold flex items-center gap-1">
                 <i class="fa-solid fa-qrcode"></i><span data-i18n="btn_send_fps_card">直付卡</span>
               </button>
             </div>
           </div>
 
-          <div id="chatQuickPrompts" class="px-2.5 py-1.5 border-t flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0" style="border-color: var(--border-color);">
-            <button type="button" onclick="sendQuickPrompt(this.textContent)" class="px-2.5 py-1 rounded-full glass-elevated text-[10px] font-semibold whitespace-nowrap shrink-0 active:scale-95 transition">你好，想了解一下單據細節</button>
-            <button type="button" onclick="sendQuickPrompt(this.textContent)" class="px-2.5 py-1 rounded-full glass-elevated text-[10px] font-semibold whitespace-nowrap shrink-0 active:scale-95 transition">可否發送機構官方單據及 FPS 直付卡？</button>
-            <button type="button" onclick="sendQuickPrompt(this.textContent)" class="px-2.5 py-1 rounded-full glass-elevated text-[10px] font-semibold whitespace-nowrap shrink-0 active:scale-95 transition">已核實資料，我想支持你圓夢！</button>
-          </div>
+          <!-- 中間對話氣泡滾動區（flex-1 撐開空間，將打字列壓在最底） -->
+          <div id="chatMessagesBox" class="flex-1 min-h-0 p-3 overflow-y-auto space-y-2.5 no-scrollbar"></div>
 
-          <div id="giftDrawer" class="hidden p-3 border-t glass-elevated space-y-2" style="border-color: var(--border-color);">
+          <!-- 隱藏特效禮品抽屜 -->
+          <div id="giftDrawer" class="hidden p-3 border-t glass-elevated space-y-2 shrink-0" style="border-color: var(--border-color);">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold theme-accent-text"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i><span data-i18n="gift_drawer_title">尊尚全屏特效禮品</span></span>
               <button onclick="toggleGiftDrawer()" class="text-xs theme-muted"><i class="fa-solid fa-xmark"></i></button>
@@ -491,17 +491,25 @@
             <div class="grid grid-cols-3 gap-2" id="paidGiftsGrid"></div>
           </div>
 
-          <div class="p-2.5 border-t flex items-center gap-1.5" style="border-color: var(--border-color);">
+          <!-- 底部：快捷破冰問句列（貼在輸入框正上方） -->
+          <div id="chatQuickPrompts" class="px-2.5 py-1.5 border-t flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0" style="border-color: var(--border-color); background-color: var(--bg-main);">
+            <button type="button" onclick="sendQuickPrompt(this.textContent)" class="px-2.5 py-1 rounded-full glass-elevated text-[10px] font-semibold whitespace-nowrap shrink-0 active:scale-95 transition">你好，想了解一下單據細節</button>
+            <button type="button" onclick="sendQuickPrompt(this.textContent)" class="px-2.5 py-1 rounded-full glass-elevated text-[10px] font-semibold whitespace-nowrap shrink-0 active:scale-95 transition">可否發送機構官方單據及 FPS 直付卡？</button>
+            <button type="button" onclick="sendQuickPrompt(this.textContent)" class="px-2.5 py-1 rounded-full glass-elevated text-[10px] font-semibold whitespace-nowrap shrink-0 active:scale-95 transition">已核實資料，我想支持你圓夢！</button>
+          </div>
+
+          <!-- 最底：相片、錄音、打字輸入框、送心、發送 -->
+          <div class="p-2.5 border-t flex items-center gap-1.5 shrink-0" style="border-color: var(--border-color); background-color: var(--bg-main);">
             <label class="w-8 h-8 rounded-full glass-elevated flex items-center justify-center cursor-pointer shrink-0">
               <i class="fa-solid fa-image text-xs theme-accent-text"></i>
               <input type="file" accept="image/*" class="hidden" onchange="sendChatPhoto(event)" />
             </label>
             <button id="voiceRecordBtn" onclick="toggleVoiceRecord()" class="w-8 h-8 rounded-full glass-elevated flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-microphone text-xs text-rose-400"></i>
-          </button>
-          <button onclick="toggleGiftDrawer()" class="hidden w-8 h-8 rounded-full glass-elevated flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-gift text-xs text-amber-400"></i>
-          </button>
+              <i class="fa-solid fa-microphone text-xs text-rose-400"></i>
+            </button>
+            <button onclick="toggleGiftDrawer()" class="hidden w-8 h-8 rounded-full glass-elevated flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-gift text-xs text-amber-400"></i>
+            </button>
             <input id="chatInput" type="text" data-i18n-ph="ph_chat" placeholder="輸入訊息（禁止發送外部連結）..." onkeydown="if(event.key==='Enter') sendChatText()" class="flex-1 px-3 py-2 rounded-full glass-elevated text-xs focus:outline-none min-w-0" />
             <button onclick="triggerFreeHeart()" class="w-8 h-8 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-400 flex items-center justify-center shrink-0 active:scale-125 transition">
               <i class="fa-solid fa-heart text-xs"></i>
@@ -3327,17 +3335,50 @@
     function toggleGiftDrawer() { document.getElementById('giftDrawer').classList.toggle('hidden'); }
 
     function completeWishDeal() {
-      userState.completedCount += 1;
-      saveUserState();
-      gratitudeWallData.unshift({
-        donor: userState.anonMode ? 'Patron #8821' : userState.name,
-        titleKey: userState.equippedTitleKey,
-        wishTitle: document.getElementById('chatPeerTitle').textContent,
-        likes: 1
+      if (!activeMatchId) return;
+      const m = matches.find(x => x.id === activeMatchId);
+      if (!m) return;
+      if (m.completed) {
+        showToast('此心願已經確認圓夢！');
+        return;
+      }
+
+      openThemeDialog({
+        title: '確認圓夢達成',
+        message: `確認已核實並完成「${m.title}」嘅圓夢支持？確認後將為你累計 1 次圓夢紀錄並登上感謝牆。`,
+        showInput: false,
+        confirmText: '確認圓夢',
+        onConfirm: () => {
+          m.completed = true;
+          userState.completedCount += 1;
+          saveUserState();
+
+          const wishTitle = m.title;
+          m.messages.push({
+            sender: 'me',
+            type: 'text',
+            text: `🎉 已確認完成圓夢：「${wishTitle}」，感謝彼此信任！`
+          });
+          renderChatMessages();
+
+          const w = wishCards.find(x => x.id === m.wishId);
+          if (w) {
+            w.fulfilled = true;
+            if (typeof syncWishToCloud === 'function') syncWishToCloud(w);
+          }
+
+          gratitudeWallData.unshift({
+            donor: userState.anonMode ? 'Patron #8821' : userState.name,
+            titleKey: userState.equippedTitleKey,
+            wishTitle,
+            likes: 1
+          });
+          renderHonorCards('all');
+          renderLeaderboard();
+          renderGratitudeWall();
+          showToast('🎉 圓夢成功！累計圓夢 +1，已同步至榮譽卡冊與感謝牆');
+        }
       });
-      renderHonorCards('all');
-      renderLeaderboard();
-      renderGratitudeWall();
     }
 
     // ==========================================
