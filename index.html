@@ -4165,6 +4165,115 @@
       showToast('已安全登出');
     }
 
+    // ==========================================
+    // 聊天室雲端同步（Supabase chat_messages + Realtime）
+    // ==========================================
+    let chatRealtimeChannel = null;
+
+    function buildMsgPayload(msg) {
+      if (!msg) return {};
+      if (msg.type === 'image') return { url: msg.url || '' };
+      if (msg.type === 'voice') return { url: msg.url || '', duration: msg.duration || 3 };
+      if (msg.type === 'gift') return { giftId: msg.giftId, price: msg.price };
+      if (msg.type === 'offer_card') return { offerPrice: msg.offerPrice, meetup: msg.meetup, status: msg.status || 'pending' };
+      if (msg.type === 'fps_card') return { org: msg.org, refNo: msg.refNo, amount: msg.amount || 0 };
+      return { text: msg.text || '' };
+    }
+
+    function restoreMsgFromRow(row) {
+      const p = row.payload || {};
+      const base = { sender: row.sender || 'peer', type: row.msg_type || 'text', _cloudId: row.id };
+      if (base.type === 'image') return { ...base, url: p.url || '' };
+      if (base.type === 'voice') return { ...base, url: p.url || '', duration: p.duration || 3 };
+      if (base.type === 'gift') return { ...base, giftId: p.giftId, price: p.price };
+      if (base.type === 'offer_card') return { ...base, offerPrice: p.offerPrice, meetup: p.meetup, status: p.status || 'pending' };
+      if (base.type === 'fps_card') return { ...base, org: p.org, refNo: p.refNo, amount: p.amount || 0 };
+      return { ...base, text: p.text || '' };
+    }
+
+    async function syncChatMessageToCloud(matchObj, msg) {
+      if (!supabaseClient || !matchObj || !msg) return;
+      const msgType = msg.type || 'text';
+      const payload = buildMsgPayload(msg);
+      const { data, error } = await supabaseClient
+        .from('chat_messages')
+        .insert({
+          match_id: matchObj.id,
+          sender: msg.sender || 'me',
+          msg_type: msgType,
+          payload
+        })
+        .select()
+        .single();
+
+      if (error) {
+        console.warn('Sync chat message error:', error.message);
+        return;
+      }
+      if (data && data.id) {
+        msg._cloudId = data.id;
+      }
+    }
+
+    async function loadChatMessagesFromCloud(matchId) {
+      if (!supabaseClient || !matchId) return;
+      const m = matches.find(x => x.id === matchId);
+      if (!m) return;
+
+      const { data, error } = await supabaseClient
+        .from('chat_messages')
+        .select('*')
+        .eq('match_id', matchId)
+        .order('created_at', { ascending: true });
+
+      if (error || !Array.isArray(data)) return;
+
+      const existingIds = new Set((m.messages || []).map(x => x._cloudId).filter(Boolean));
+      const cloudMsgs = data
+        .filter(row => !existingIds.has(row.id))
+        .map(restoreMsgFromRow);
+
+      if (cloudMsgs.length > 0) {
+        m.messages = [...(m.messages || []), ...cloudMsgs];
+        if (activeMatchId === matchId) renderChatMessages();
+        renderMatchesList();
+      }
+    }
+
+    function subscribeChatRealtime(matchId) {
+      if (!supabaseClient) return;
+      if (chatRealtimeChannel) {
+        supabaseClient.removeChannel(chatRealtimeChannel);
+        chatRealtimeChannel = null;
+      }
+      if (!matchId) return;
+
+      chatRealtimeChannel = supabaseClient
+        .channel('room-' + matchId)
+        .on(
+          'postgres_changes',
+          {
+            event: 'INSERT',
+            schema: 'public',
+            table: 'chat_messages',
+            filter: `match_id=eq.${matchId}`
+          },
+          (payload) => {
+            const row = payload.new;
+            if (!row || !row.id) return;
+            const m = matches.find(x => x.id === matchId);
+            if (!m) return;
+            const alreadyExists = (m.messages || []).some(item => item._cloudId === row.id);
+            if (alreadyExists) return;
+
+            m.messages.push(restoreMsgFromRow(row));
+            if (activeMatchId === matchId) renderChatMessages();
+            renderMatchesList();
+          }
+        )
+        .subscribe();
+    }
+    
     const initialThemeObj = THEMES.find(t => t.id === userState.activeTheme) || THEMES[0];
     applyThemeVisuals(initialThemeObj);
     applyFullLanguage();
