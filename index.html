@@ -452,7 +452,12 @@
                 <i class="fa-solid fa-chevron-left text-xs"></i>
               </button>
               <div class="min-w-0">
-                <h3 id="chatPeerTitle" class="font-bold text-xs truncate">心願標題</h3>
+                <div class="flex items-center gap-1.5">
+                  <h3 id="chatPeerTitle" class="font-bold text-xs truncate">心願標題</h3>
+                  <button type="button" onclick="translateChatHeaderTitle(this)" class="px-1.5 py-0.5 rounded glass-elevated text-[9px] font-bold theme-accent-text shrink-0">
+                    <i class="fa-solid fa-language mr-0.5"></i><span data-i18n="translate_btn">中/英翻譯</span>
+                  </button>
+                </div>
                 <p id="chatPeerSub" class="text-[10px] theme-muted truncate">用戶名稱</p>
               </div>
             </div>
@@ -1634,11 +1639,20 @@
       isVip: false,
       anonMode: false,
       completedCount: 0,
+      categoryStats: {
+        cat_tuition: 0,
+        cat_talent: 0,
+        cat_emergency: 0,
+        cat_pets: 0
+      },
       vouchers: 0,
       equippedTitleKey: 'title_chief',
       activeTheme: 'obsidian-gold',
       unlockedThemes: ['obsidian-gold', 'alpine-platinum']
     };
+    if (!userState.categoryStats) {
+      userState.categoryStats = { cat_tuition: 0, cat_talent: 0, cat_emergency: 0, cat_pets: 0 };
+    }
 
     const TITLES_DICT = {
       title_chief: { 'zh-HK': '黑金首席伯樂', 'en': 'Black-Gold Chief Patron', 'zh-CN': '黑金首席伯乐' },
@@ -2474,16 +2488,17 @@
       const s = HONOR_SERIES.find(x => x.key === seriesKey);
       const tier = HONOR_TIERS[tierIdx];
       if (!s || !tier) return;
-      const unlocked = userState.completedCount >= tier.req;
+      const seriesCount = getSeriesProgressCount(seriesKey);
+      const unlocked = seriesCount >= tier.req;
       if (!unlocked) {
-        showToast(`${t('card_locked_hint')} (${userState.completedCount}/${tier.req})`);
+        showToast(`${t('card_locked_hint')} (${seriesCount}/${tier.req})`);
         return;
       }
       const displayName = userState.anonMode ? 'Patron #8821' : userState.name;
       openHonorCardModal(
         `${s.name[currentLang]} · ${tier.name[currentLang]}`,
         displayName,
-        `${userState.completedCount} ${t('stat_completed')}`,
+        `${seriesCount} ${t('stat_completed')}`,
         'OFFICIAL HONOR CARD',
         tier.hex
       );
@@ -3094,6 +3109,17 @@
       renderChatMessages();
     }
 
+    async function translateChatHeaderTitle(btnEl) {
+      const titleEl = document.getElementById('chatPeerTitle');
+      if (!titleEl) return;
+      const orig = titleEl.textContent.trim();
+      if (!orig) return;
+      btnEl.textContent = t('translating');
+      const translated = await translateTextLive(orig);
+      titleEl.textContent = translated;
+      btnEl.textContent = t('translated_tag');
+    }
+
     async function translateChatBubble(msgIdx, btnEl) {
       const m = matches.find(x => x.id === activeMatchId);
       if (!m || !m.messages[msgIdx]) return;
@@ -3135,6 +3161,23 @@
     function renderChatMessages() {
       const m = matches.find(x => x.id === activeMatchId);
       if (!m) return;
+      const confirmBarId = 'receiverConfirmBar';
+      let confirmBar = document.getElementById(confirmBarId);
+      if (!confirmBar) {
+        confirmBar = document.createElement('div');
+        confirmBar.id = confirmBarId;
+        confirmBar.className = 'px-3 py-2 bg-emerald-500/15 border-b border-emerald-500/30 flex items-center justify-between gap-2 text-[11px] shrink-0';
+        document.getElementById('chatRoomView').insertBefore(confirmBar, document.getElementById('chatMessagesBox'));
+      }
+      if (m.pendingReceiverConfirm && !m.completed) {
+        confirmBar.classList.remove('hidden');
+        confirmBar.innerHTML = `
+          <span class="text-emerald-300 font-semibold truncate">等待許願者／收款方確認收款</span>
+          <button type="button" onclick="finalizeConfirmedWish(matches.find(x => x.id === '${m.id}'))" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-black font-black text-[10px] shrink-0 active:scale-95 transition">收款方確認收款</button>
+        `;
+      } else {
+        confirmBar.classList.add('hidden');
+      }
       const box = document.getElementById('chatMessagesBox');
       box.innerHTML = m.messages.map((msg, idx) => {
         const isMe = msg.sender === 'me';
@@ -3343,6 +3386,49 @@
 
     function toggleGiftDrawer() { document.getElementById('giftDrawer').classList.toggle('hidden'); }
 
+    function finalizeConfirmedWish(matchObj) {
+      if (!matchObj || matchObj.completed) return;
+      matchObj.completed = true;
+      matchObj.pendingReceiverConfirm = false;
+
+      const w = wishCards.find(x => x.id === matchObj.wishId);
+      const catKey = (w && w.categoryKey) || 'cat_tuition';
+
+      userState.completedCount = (Number(userState.completedCount) || 0) + 1;
+      if (!userState.categoryStats) {
+        userState.categoryStats = { cat_tuition: 0, cat_talent: 0, cat_emergency: 0, cat_pets: 0 };
+      }
+      userState.categoryStats[catKey] = (Number(userState.categoryStats[catKey]) || 0) + 1;
+      saveUserState();
+
+      const wishTitle = matchObj.title;
+      matchObj.messages.push({
+        sender: 'me',
+        type: 'text',
+        text: `🎉 收款方已確認收到款項，「${wishTitle}」圓夢正式達成！`
+      });
+      renderChatMessages();
+
+      if (w) {
+        w.fulfilled = true;
+        if (typeof syncWishToCloud === 'function') syncWishToCloud(w);
+      }
+      if (typeof syncMatchDealStatusToCloud === 'function') {
+        syncMatchDealStatusToCloud(matchObj, 'confirmed');
+      }
+
+      gratitudeWallData.unshift({
+        donor: userState.anonMode ? 'Patron #8821' : userState.name,
+        titleKey: userState.equippedTitleKey,
+        wishTitle,
+        likes: 1
+      });
+      renderHonorCards('all');
+      renderLeaderboard();
+      renderGratitudeWall();
+      showToast('🎉 雙方圓夢已確認！對應分類榮譽卡進度 +1');
+    }
+
     function completeWishDeal() {
       if (!activeMatchId) return;
       const m = matches.find(x => x.id === activeMatchId);
@@ -3353,39 +3439,22 @@
       }
 
       openThemeDialog({
-        title: '確認圓夢達成',
-        message: `確認已核實並完成「${m.title}」嘅圓夢支持？確認後將為你累計 1 次圓夢紀錄並登上感謝牆。`,
+        title: '提交圓夢並待收款方確認',
+        message: `提交「${m.title}」圓夢紀錄？為免單方面刷分，需由許願者／收款方確認收到款項後先正式計雙方圓夢成功。`,
         showInput: false,
-        confirmText: '確認圓夢',
+        confirmText: '送出待確認',
         onConfirm: () => {
-          m.completed = true;
-          userState.completedCount += 1;
-          saveUserState();
-
-          const wishTitle = m.title;
+          m.pendingReceiverConfirm = true;
           m.messages.push({
             sender: 'me',
             type: 'text',
-            text: `🎉 已確認完成圓夢：「${wishTitle}」，感謝彼此信任！`
+            text: `📩 伯樂已提交「${m.title}」圓夢紀錄，請許願者／收款方核實收款並確認。`
           });
           renderChatMessages();
-
-          const w = wishCards.find(x => x.id === m.wishId);
-          if (w) {
-            w.fulfilled = true;
-            if (typeof syncWishToCloud === 'function') syncWishToCloud(w);
+          if (typeof syncMatchDealStatusToCloud === 'function') {
+            syncMatchDealStatusToCloud(m, 'pending_receiver');
           }
-
-          gratitudeWallData.unshift({
-            donor: userState.anonMode ? 'Patron #8821' : userState.name,
-            titleKey: userState.equippedTitleKey,
-            wishTitle,
-            likes: 1
-          });
-          renderHonorCards('all');
-          renderLeaderboard();
-          renderGratitudeWall();
-          showToast('🎉 圓夢成功！累計圓夢 +1，已同步至榮譽卡冊與感謝牆');
+          showToast('已送出，等待許願者／收款方確認收款');
         }
       });
     }
@@ -3397,7 +3466,7 @@
       { key: 'edu', name: { 'zh-HK': '學海明燈', 'en': 'Education Beacon', 'zh-CN': '学海明灯' }, iconClass: 'fa-graduation-cap' },
       { key: 'art', name: { 'zh-HK': '藝術伯樂', 'en': 'Arts Patron', 'zh-CN': '艺术伯乐' }, iconClass: 'fa-music' },
       { key: 'aid', name: { 'zh-HK': '雪中送炭', 'en': 'Urgent Relief', 'zh-CN': '雪中送炭' }, iconClass: 'fa-hand-holding-heart' },
-      { key: 'eco', name: { 'zh-HK': '惜物推手', 'en': 'Preloved Hero', 'zh-CN': '惜物推手' }, iconClass: 'fa-box-open' },
+      { key: 'eco', name: { 'zh-HK': '星火相傳', 'en': 'Spark Relay', 'zh-CN': '星火相传' }, iconClass: 'fa-fire' },
       { key: 'gem', name: { 'zh-HK': '點石成金', 'en': 'Golden Touch', 'zh-CN': '点石成金' }, iconClass: 'fa-gem' },
       { key: 'pet', name: { 'zh-HK': '毛孩守護', 'en': 'Pet Guardian', 'zh-CN': '毛孩守护' }, iconClass: 'fa-paw' },
       { key: 'top', name: { 'zh-HK': '全港首席', 'en': 'HK Sovereign', 'zh-CN': '全港首席' }, iconClass: 'fa-crown' }
@@ -3420,17 +3489,26 @@
       ].join('');
     }
 
+    function getSeriesProgressCount(seriesKey) {
+      const stats = userState.categoryStats || {};
+      if (seriesKey === 'edu') return Number(stats.cat_tuition) || 0;
+      if (seriesKey === 'art') return Number(stats.cat_talent) || 0;
+      if (seriesKey === 'aid') return Number(stats.cat_emergency) || 0;
+      if (seriesKey === 'pet') return Number(stats.cat_pets) || 0;
+      return Number(userState.completedCount) || 0;
+    }
+
     function renderHonorCards(seriesFilter = activeHonorSeries) {
       activeHonorSeries = seriesFilter;
       renderHonorSeriesBar();
       const grid = document.getElementById('honorCardsGrid');
-      const count = userState.completedCount;
       let totalUnlocked = 0;
       const cardsHtml = [];
 
       HONOR_SERIES.forEach(s => {
+        const seriesCount = getSeriesProgressCount(s.key);
         HONOR_TIERS.forEach((tier, tIdx) => {
-          const unlocked = count >= tier.req;
+          const unlocked = seriesCount >= tier.req;
           if (unlocked) totalUnlocked++;
           if (seriesFilter !== 'all' && s.key !== seriesFilter) return;
 
@@ -3441,7 +3519,7 @@
                   <i class="fa-solid ${s.iconClass} text-xs ${unlocked ? tier.color : 'theme-muted'}"></i>
                 </div>
                 <span class="text-[10px] font-black ${unlocked ? tier.color : 'theme-muted'} inline-flex items-center gap-1">
-                  ${unlocked ? `${tier.name[currentLang]} <i class="fa-solid fa-share-nodes text-[9px] opacity-80"></i>` : `${Math.min(count, tier.req)}/${tier.req}`}
+                  ${unlocked ? `${tier.name[currentLang]} <i class="fa-solid fa-share-nodes text-[9px] opacity-80"></i>` : `${Math.min(seriesCount, tier.req)}/${tier.req}`}
                 </span>
               </div>
               <div class="text-xs font-bold">${s.name[currentLang]} · ${tier.name[currentLang]}</div>
