@@ -1704,7 +1704,7 @@
     };
 
     let previewingThemeId = null;
-     {
+    function saveUserState() {
       localStorage.setItem('sw_user_state_v11', JSON.stringify(userState));
       syncProfileUI();
     }
@@ -3621,7 +3621,7 @@
       const reader = new FileReader();
       reader.onload = ev => {
         const m = matches.find(x => x.id === activeMatchId);
-        m.messages.push({ sender: 'me', type: 'image', url: ev.target.result });
+        m.messages.push({ senderId: getCurrentUserId(), sender: 'me', type: 'image', url: ev.target.result });
         const sentMsg = m.messages[m.messages.length - 1];
         syncChatMessageToCloud(m, sentMsg);
         renderChatMessages();
@@ -3782,8 +3782,9 @@
         showToast('請輸入有效電郵及至少 6 位密碼');
         return;
       }
+      let res = null;
       if (supabaseClient) {
-        const res = mode === 'signup'
+        res = mode === 'signup'
           ? await supabaseClient.auth.signUp({ email, password })
           : await supabaseClient.auth.signInWithPassword({ email, password });
         if (res.error) { showToast(res.error.message); return; }
