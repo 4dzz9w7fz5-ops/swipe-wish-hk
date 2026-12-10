@@ -165,6 +165,60 @@
       box-shadow: 0 0 28px rgba(245,158,11,0.6), inset 0 0 14px rgba(245,158,11,0.25);
     }
 
+    @keyframes iridescentShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .iridescent-card {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 18% 20%, rgba(244, 114, 182, 0.24), transparent 48%),
+        radial-gradient(circle at 82% 28%, rgba(56, 189, 248, 0.24), transparent 50%),
+        radial-gradient(circle at 50% 85%, rgba(167, 139, 250, 0.22), transparent 52%),
+        linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(30, 27, 75, 0.88), rgba(15, 23, 42, 0.94));
+      background-size: 160% 160%;
+      border: 1.5px solid transparent;
+      box-shadow:
+        0 0 22px rgba(168, 85, 247, 0.26),
+        0 0 36px rgba(56, 189, 248, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      animation: iridescentShift 7s ease infinite;
+    }
+
+    .iridescent-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1.5px;
+      background: linear-gradient(
+        125deg,
+        #f472b6,
+        #38bdf8,
+        #a78bfa,
+        #34d399,
+        #fbbf24,
+        #f472b6
+      );
+      background-size: 300% 300%;
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      animation: iridescentShift 5s linear infinite;
+    }
+
+    .iridescent-text {
+      background: linear-gradient(90deg, #f9a8d4, #7dd3fc, #c4b5fd, #6ee7b7, #fde68a);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: iridescentShift 4.5s linear infinite;
+    }
     .crest-pill {
       position: relative;
       overflow: hidden;
@@ -1317,7 +1371,6 @@
         boost_18: '3小時快閃', boost_18_desc: '黃金時段優先插播',
         boost_38: '24小時精選', boost_38_desc: '全天優先＋認證標籤',
         chat_title: '配對聊天室', chat_sub: '點對點直接協商 · 禁止發送外部連結', btn_complete: '確認圓夢',
-        chat_title: '配對聊天室', chat_sub: '點對點直接協商 · 禁止發送外部連結', btn_complete: '確認圓夢',
         chat_notice: '系統已攔截外部釣魚網址 · 過數前請先核實', btn_send_fps_card: '直付卡', btn_make_offer: '一鍵出價',
         qp_1: '你好，想了解一下單據細節',
         qp_2: '可否發送機構官方單據及 FPS 直付卡？',
@@ -1760,9 +1813,12 @@
       document.getElementById('profileDisplayName').textContent = userState.anonMode ? anonName : userState.name;
       const titleObj = TITLES_DICT[userState.equippedTitleKey] || TITLES_DICT.title_chief;
       document.getElementById('equippedTitleText').textContent = titleObj[currentLang];
-      document.getElementById('statCompletedCount').textContent = userState.completedCount;
-      document.getElementById('statVoucherCount').textContent = userState.vouchers;
-      document.getElementById('voucherCountText').textContent = userState.vouchers;
+      const completedEl = document.getElementById('statCompletedCount');
+      if (completedEl) completedEl.textContent = userState.completedCount;
+      const statVoucherEl = document.getElementById('statVoucherCount');
+      if (statVoucherEl) statVoucherEl.textContent = userState.vouchers;
+      const voucherTextEl = document.getElementById('voucherCountText');
+      if (voucherTextEl) voucherTextEl.textContent = userState.vouchers;
       document.getElementById('anonToggle').checked = userState.anonMode;
 
       const sel = document.getElementById('titleSelector');
@@ -2386,40 +2442,62 @@
       const ctx = canvas.getContext('2d');
 
       const bg = ctx.createLinearGradient(0, 0, 750, 1000);
-      bg.addColorStop(0, '#07090e');
-      bg.addColorStop(0.5, '#121520');
-      bg.addColorStop(1, '#1c150a');
+      bg.addColorStop(0, '#070912');
+      bg.addColorStop(0.5, '#13112b');
+      bg.addColorStop(1, '#081422');
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, 750, 1000);
 
-      ctx.strokeStyle = accentColor;
-      ctx.lineWidth = 4;
-      ctx.strokeRect(42, 42, 666, 916);
-      ctx.lineWidth = 1.2;
-      ctx.strokeRect(56, 56, 638, 888);
+      const aurora1 = ctx.createRadialGradient(180, 210, 20, 180, 210, 340);
+      aurora1.addColorStop(0, 'rgba(244, 114, 182, 0.36)');
+      aurora1.addColorStop(0.5, 'rgba(167, 139, 250, 0.16)');
+      aurora1.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = aurora1;
+      ctx.fillRect(0, 0, 750, 1000);
 
-      ctx.fillStyle = accentColor;
+      const aurora2 = ctx.createRadialGradient(570, 340, 20, 570, 340, 360);
+      aurora2.addColorStop(0, 'rgba(56, 189, 248, 0.34)');
+      aurora2.addColorStop(0.5, 'rgba(52, 211, 153, 0.14)');
+      aurora2.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = aurora2;
+      ctx.fillRect(0, 0, 750, 1000);
+
+      const rainbowGrad = ctx.createLinearGradient(42, 42, 708, 958);
+      rainbowGrad.addColorStop(0, '#f472b6');
+      rainbowGrad.addColorStop(0.25, '#38bdf8');
+      rainbowGrad.addColorStop(0.5, '#a78bfa');
+      rainbowGrad.addColorStop(0.75, '#34d399');
+      rainbowGrad.addColorStop(1, '#fbbf24');
+
+      ctx.strokeStyle = rainbowGrad;
+      ctx.lineWidth = 5;
+      ctx.strokeRect(42, 42, 666, 916);
+      ctx.strokeStyle = accentColor;
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(58, 58, 634, 884);
+
+      ctx.fillStyle = rainbowGrad;
       ctx.font = '900 32px -apple-system, BlinkMacSystemFont, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('SWIPEWISH HK', 375, 130);
 
-      ctx.fillStyle = '#94a3b8';
+      ctx.fillStyle = '#cbd5e1';
       ctx.font = '500 18px -apple-system, BlinkMacSystemFont, sans-serif';
       ctx.fillText('NON-CUSTODIAL · P2P PATRON & WISH PLATFORM', 375, 165);
 
       ctx.beginPath();
-      ctx.arc(375, 340, 95, 0, Math.PI * 2);
-      ctx.strokeStyle = accentColor;
-      ctx.lineWidth = 3;
+      ctx.arc(375, 340, 96, 0, Math.PI * 2);
+      ctx.strokeStyle = rainbowGrad;
+      ctx.lineWidth = 3.5;
       ctx.stroke();
 
-      ctx.fillStyle = accentColor;
+      ctx.fillStyle = rainbowGrad;
       ctx.font = '900 68px -apple-system, BlinkMacSystemFont, sans-serif';
       ctx.fillText('SW', 375, 362);
 
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
       ctx.fillRect(195, 480, 360, 44);
-      ctx.fillStyle = accentColor;
+      ctx.fillStyle = '#e2e8f0';
       ctx.font = '700 20px -apple-system, BlinkMacSystemFont, sans-serif';
       ctx.fillText(badgeTag, 375, 509);
 
@@ -2439,11 +2517,11 @@
       }
       ctx.fillText(line, 375, y);
 
-      ctx.fillStyle = accentColor;
+      ctx.fillStyle = rainbowGrad;
       ctx.font = '900 44px -apple-system, BlinkMacSystemFont, sans-serif';
       ctx.fillText(amountOrRank, 375, y + 85);
 
-      ctx.fillStyle = '#cbd5e1';
+      ctx.fillStyle = '#e2e8f0';
       ctx.font = '500 22px -apple-system, BlinkMacSystemFont, sans-serif';
       ctx.fillText(subLine, 375, y + 135);
 
@@ -3513,16 +3591,16 @@
           if (seriesFilter !== 'all' && s.key !== seriesFilter) return;
 
           cardsHtml.push(`
-            <div onclick="openSpecificHonorCard('${s.key}', ${tIdx})" class="p-3 rounded-2xl cursor-pointer active:scale-95 transition ${unlocked ? tier.cls : 'glass-card opacity-45'} space-y-1.5">
-              <div class="flex items-center justify-between">
-                <div class="w-7 h-7 rounded-lg glass-elevated flex items-center justify-center">
-                  <i class="fa-solid ${s.iconClass} text-xs ${unlocked ? tier.color : 'theme-muted'}"></i>
+            <div onclick="openSpecificHonorCard('${s.key}', ${tIdx})" class="p-3 rounded-2xl cursor-pointer active:scale-95 transition ${unlocked ? `iridescent-card ${tier.cls}` : 'glass-card opacity-45'} space-y-1.5">
+              <div class="flex items-center justify-between relative z-10">
+                <div class="w-7 h-7 rounded-lg bg-white/10 border border-white/15 flex items-center justify-center">
+                  <i class="fa-solid ${s.iconClass} text-xs ${unlocked ? 'text-white' : 'theme-muted'}"></i>
                 </div>
-                <span class="text-[10px] font-black ${unlocked ? tier.color : 'theme-muted'} inline-flex items-center gap-1">
-                  ${unlocked ? `${tier.name[currentLang]} <i class="fa-solid fa-share-nodes text-[9px] opacity-80"></i>` : `${Math.min(seriesCount, tier.req)}/${tier.req}`}
+                <span class="text-[10px] font-black ${unlocked ? 'iridescent-text' : 'theme-muted'} inline-flex items-center gap-1">
+                  ${unlocked ? `${tier.name[currentLang]} <i class="fa-solid fa-share-nodes text-[9px] text-sky-300"></i>` : `${Math.min(seriesCount, tier.req)}/${tier.req}`}
                 </span>
               </div>
-              <div class="text-xs font-bold">${s.name[currentLang]} · ${tier.name[currentLang]}</div>
+              <div class="text-xs font-bold relative z-10 ${unlocked ? 'text-white' : ''}">${s.name[currentLang]} · ${tier.name[currentLang]}</div>
             </div>
           `);
         });
