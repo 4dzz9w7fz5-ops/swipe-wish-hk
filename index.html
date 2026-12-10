@@ -372,7 +372,7 @@
         </button>
         <button onclick="openOnboardingGuide()" class="px-2.5 py-1.5 rounded-lg glass-elevated text-[11px] font-semibold flex items-center gap-1">
           <i class="fa-solid fa-circle-play theme-accent-text"></i>
-          <span>教學</span>
+          <span data-i18n="nav_guide">教學</span>
         </button>
         <button onclick="openModal('philosophyModal')" class="px-2.5 py-1.5 rounded-lg glass-elevated text-[11px] font-semibold flex items-center gap-1">
           <i class="fa-solid fa-compass theme-accent-text"></i>
@@ -671,10 +671,10 @@
 
       <section id="tab-profile" class="hidden space-y-4 pb-6">
         <div class="flex items-center justify-between px-1">
-          <h2 class="font-bold text-base">我的帳戶</h2>
+          <h2 class="font-bold text-base" data-i18n="profile_header_title">我的帳戶</h2>
           <button type="button" onclick="openSettingsModal()" class="px-3 py-1.5 rounded-xl glass-elevated text-xs font-bold flex items-center gap-1.5 active:scale-95 transition">
             <i class="fa-solid fa-gear theme-accent-text"></i>
-            <span>設定</span>
+            <span data-i18n="btn_settings">設定</span>
           </button>
         </div>
 
@@ -846,7 +846,7 @@
   <div id="onboardingGuideModal" class="hidden fixed inset-0 z-[9998] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass-card rounded-3xl max-w-sm w-full p-5 space-y-4">
       <div class="flex items-center justify-between">
-        <span class="px-2.5 py-1 rounded-full crest-pill text-[10px] font-black text-amber-300 tracking-wider">SWIPEWISH HK 玩法教學</span>
+        <span data-i18n="guide_header_tag" class="px-2.5 py-1 rounded-full crest-pill text-[10px] font-black text-amber-300 tracking-wider">SWIPEWISH HK 玩法教學</span>
         <button type="button" onclick="closeOnboardingGuide()" class="w-8 h-8 rounded-full glass-elevated flex items-center justify-center">
           <i class="fa-solid fa-xmark"></i>
         </button>
@@ -1109,7 +1109,7 @@
       <button type="button" onclick="document.getElementById('settingsModal').classList.add('hidden')" class="w-8 h-8 rounded-full glass-elevated flex items-center justify-center">
         <i class="fa-solid fa-arrow-left text-xs"></i>
       </button>
-      <h3 class="font-bold text-base">設定</h3>
+      <h3 class="font-bold text-base" data-i18n="btn_settings">設定</h3>
     </div>
 
     <div class="flex-1 overflow-y-auto p-4 space-y-5 no-scrollbar pb-12">
@@ -1418,11 +1418,34 @@
 
     const I18N = {
       'zh-HK': {
-        label: '繁', tagline: '零資金託管 · 點對點伯樂圓夢平台', nav_philosophy: '理念', nav_login: '登入',
+        label: '繁', tagline: '零資金託管 · 點對點伯樂圓夢平台', nav_guide: '教學', nav_philosophy: '理念', nav_login: '登入',
         tab_discover: '探索', tab_post: '貼單', tab_chat: '對話', tab_badges: '伯樂榜', tab_profile: '我的',
         cat_all: '全部心願', cat_tuition: '大專學費', cat_talent: '才藝進修', cat_emergency: '生活急難', cat_pets: '毛孩圓夢', cat_secondhand: '精選心願',
         ph_search: '搜尋心願標題、內容、地點...',
         filter_receipt: '已附單據', filter_budget: '$1,500以下', sort_price_asc: '價格低至高',
+        mode_list: '清單模式', mode_swipe: '滑卡模式',
+        empty_posts_title: '暫時未有貼文',
+        empty_posts_desc: '可以去「貼單」發佈新貼文，或者撳下面重新載入雲端資料。',
+        btn_reload_cloud: '重新載入雲端貼文',
+        empty_chats: '暫時未有配對對話，喺「探索」右滑心願即可開始對話。',
+        profile_header_title: '我的帳戶', btn_settings: '設定',
+        btn_chat: '對話', btn_delete: '刪除',
+        theme_obsidian: '黑金私人會所', theme_alpine: '瑞士雪山白金',
+        title_novice: '初露鋒芒伯樂', title_bronze: '青銅星火伯樂', title_silver: '白銀暖心伯樂',
+        title_warm: '黃金圓夢贊助人', title_edu: '白金學海明燈', title_art: '鑽石藝術推手', title_chief: '黑金首席伯樂',
+        title_locked_fmt: '{title}（未解鎖 · 需{req}次）',
+        photo_count_zoom: '{n}張 · 點圖放大', photo_zoom_single: '點圖放大', photo_count_short: '{n}張',
+        guide_header_tag: 'SWIPEWISH HK 玩法教學',
+        guide_prev: '上一步', guide_skip: '略過教學', guide_next: '下一步', guide_done: '明白，開始使用',
+        ob_s1_badge: 'STEP 1 · 零資金託管',
+        ob_s1_title: '右滑配對 · 官方 FPS 直付',
+        ob_s1_desc: '平台絕不經手任何款項。伯樂左滑略過、右滑進入 1 對 1 對話核實單據，直接掃描帳單上嘅官方轉數快（FPS）二維碼繳付予學校、醫院或機構。',
+        ob_s2_badge: 'STEP 2 · 私隱打格保護',
+        ob_s2_title: '上傳單據前 · 一鍵打格遮私隱',
+        ob_s2_desc: '許願者發單時可上傳最多 5 張單據證明，用內置「打格」畫筆塗黑香港身份證號碼、銀行戶口及住址，只需保留機構名稱及金額即可。',
+        ob_s3_badge: 'STEP 3 · 雙向確認圓夢',
+        ob_s3_title: '發出憑證卡 · 解鎖榮譽銘牌',
+        ob_s3_desc: '伯樂支付後於聊天室撳「確認圓夢」發送憑證卡，待許願者撳「確認已收妥」後，伯樂即累計圓夢次數並解鎖 42 張榮譽卡及專屬銘牌（未確認舊單前不可發新貼文）。',
         verified_receipt_tag: '已附單據核實', direct_fps_badge: '支援官方FPS直付',
         cond_brandnew: '全新未開封', cond_95new: '95% 新', cond_good: '85% 新', cond_service: '官方單據',
         status_reserved: '洽談中', btn_chat_now: '立即私訊出價',
@@ -1506,10 +1529,33 @@
         warn_contact: '公開區禁止留電話或社交帳號，請進入安全聊天室溝通。'
       },
       'en': {
-        label: 'EN', tagline: 'Non-Custodial · P2P Patron & Wish Matching', nav_philosophy: 'Mission', nav_login: 'Sign In',
+        label: 'EN', tagline: 'Non-Custodial · P2P Patron & Wish Matching', nav_guide: 'Guide', nav_philosophy: 'Mission', nav_login: 'Sign In',
         tab_discover: 'Explore', tab_post: 'Post', tab_chat: 'Chats', tab_badges: 'Patrons', tab_profile: 'Profile',
         cat_all: 'All Wishes', cat_tuition: 'Tuition', cat_talent: 'Arts & Skills', cat_emergency: 'Urgent Aid', cat_pets: 'Pet Aid', cat_secondhand: 'Featured Wishes',
         filter_receipt: 'Receipt Verified',
+        mode_list: 'List View', mode_swipe: 'Swipe View',
+        empty_posts_title: 'No Posts Yet',
+        empty_posts_desc: 'Tap Post to publish a wish, or tap below to reload from cloud.',
+        btn_reload_cloud: 'Reload Cloud Posts',
+        empty_chats: 'No matched chats yet. Swipe right on a wish in Explore to connect.',
+        profile_header_title: 'My Account', btn_settings: 'Settings',
+        btn_chat: 'Chat', btn_delete: 'Delete',
+        theme_obsidian: 'Obsidian Gold Club', theme_alpine: 'Swiss Alpine Platinum',
+        title_novice: 'Rising Patron', title_bronze: 'Bronze Spark Patron', title_silver: 'Silver Warm Patron',
+        title_warm: 'Gold Wish Supporter', title_edu: 'Platinum Scholar Beacon', title_art: 'Diamond Arts Patron', title_chief: 'Black-Gold Chief Patron',
+        title_locked_fmt: '{title} (Locked · {req} req)',
+        photo_count_zoom: '{n} Photos · Tap to Zoom', photo_zoom_single: 'Tap to Zoom', photo_count_short: '{n} Photos',
+        guide_header_tag: 'SWIPEWISH HK GUIDE',
+        guide_prev: 'Back', guide_skip: 'Skip', guide_next: 'Next', guide_done: 'Got It, Start',
+        ob_s1_badge: 'STEP 1 · NON-CUSTODIAL',
+        ob_s1_title: 'Swipe to Match · Direct FPS Bill Pay',
+        ob_s1_desc: 'The platform never holds funds. Swipe left to skip, swipe right to chat and verify receipts, then scan the official FPS QR code on the bill to pay the institution directly.',
+        ob_s2_badge: 'STEP 2 · PRIVACY MOSAIC',
+        ob_s2_title: 'Mosaic Mask Before Uploading',
+        ob_s2_desc: 'Attach up to 5 receipt photos and use the built-in Mosaic brush to mask HKID numbers, bank account numbers, and addresses—keeping only institution name and amount visible.',
+        ob_s3_badge: 'STEP 3 · TWO-WAY CONFIRMATION',
+        ob_s3_title: 'Send Proof Card · Unlock Honor Crests',
+        ob_s3_desc: 'After paying, tap Complete in chat to send a proof card. Once the wish owner confirms receipt, your fulfilled count rises and unlocks 42 Honor Cards and tier crests (new posts are paused until confirmed).',
         verified_receipt_tag: 'Receipt Attached', direct_fps_badge: 'Official FPS Bill Pay',
         cond_service: 'Official Bill',
         status_reserved: 'Reserved', btn_chat_now: 'Chat & Connect',
@@ -1542,6 +1588,9 @@
         stat_completed: 'Fulfilled', label_equipped_title: 'Honor Crest (Tier Locked)', label_anon: 'Discreet Mode', label_anon_sub: 'Hide name on board',
         theme_section_title: 'Themes',
         legal_title: 'HK Legal, AML & Tax Disclaimer', legal_read_full: 'Full Terms',
+        legal_summary_1: '1. Non-custodial & non-charity (Cap. 584, 615 & 112): Info matching only; no fund custody and no tax deduction.',
+        legal_summary_2: '2. Anti-money laundering & anti-scam (Cap. 455 & 210): No laundering, phishing links, or fake receipts; violations reported to HKPF & JFIU.',
+        preview_badge: 'Previewing', btn_exit: 'Exit',
         phil_title: 'SwipeWish HK Mission', phil_btn: 'Start Exploring',
         detail_modal_title: 'Wish Details & Verification Q&A', btn_ask: 'Ask',
         auth_title: 'Sign In / Register', btn_login: 'Sign In', btn_signup: 'Register',
@@ -1553,10 +1602,33 @@
         status_in_use: 'Active', status_owned: 'Owned', status_preview: 'Previewing'
       },
       'zh-CN': {
-        label: '简', tagline: '零资金托管 · 点对点伯乐圆梦平台', nav_philosophy: '理念', nav_login: '登录',
+        label: '简', tagline: '零资金托管 · 点对点伯乐圆梦平台', nav_guide: '教学', nav_philosophy: '理念', nav_login: '登录',
         tab_discover: '探索', tab_post: '发单', tab_chat: '对话', tab_badges: '伯乐榜', tab_profile: '我的',
         cat_all: '全部心愿', cat_tuition: '高校学费', cat_talent: '才艺进修', cat_emergency: '生活急难', cat_pets: '毛孩圆梦', cat_secondhand: '精选心愿',
         filter_receipt: '已附单据',
+        mode_list: '清单模式', mode_swipe: '滑卡模式',
+        empty_posts_title: '暂时未有贴文',
+        empty_posts_desc: '可以去「发单」发布新贴文，或者点下面重新载入云端资料。',
+        btn_reload_cloud: '重新载入云端贴文',
+        empty_chats: '暂时未有配对对话，在「探索」右滑心愿即可开始对话。',
+        profile_header_title: '我的账户', btn_settings: '设置',
+        btn_chat: '对话', btn_delete: '删除',
+        theme_obsidian: '黑金私人会所', theme_alpine: '瑞士雪山白金',
+        title_novice: '初露锋芒伯乐', title_bronze: '青铜星火伯乐', title_silver: '白银暖心伯乐',
+        title_warm: '黄金圆梦赞助人', title_edu: '白金学海明灯', title_art: '钻石艺术推手', title_chief: '黑金首席伯乐',
+        title_locked_fmt: '{title}（未解锁 · 需{req}次）',
+        photo_count_zoom: '{n}张 · 点图放大', photo_zoom_single: '点图放大', photo_count_short: '{n}张',
+        guide_header_tag: 'SWIPEWISH HK 玩法教学',
+        guide_prev: '上一步', guide_skip: '跳过教学', guide_next: '下一步', guide_done: '明白，开始使用',
+        ob_s1_badge: 'STEP 1 · 零资金托管',
+        ob_s1_title: '右滑配对 · 官方 FPS 直付',
+        ob_s1_desc: '平台绝不经手任何款项。伯乐左滑略过、右滑进入 1 对 1 对话核实单据，直接扫描账单上的官方转数快（FPS）二维码缴付予学校、医院或机构。',
+        ob_s2_badge: 'STEP 2 · 隐私打格保护',
+        ob_s2_title: '上传单据前 · 一键打格遮隐私',
+        ob_s2_desc: '许愿者发单时可上传最多 5 张单据证明，用内置「打格」画笔涂黑香港身份证号码、银行户口及住址，只需保留机构名称及金额即可。',
+        ob_s3_badge: 'STEP 3 · 双向确认圆梦',
+        ob_s3_title: '发出凭证卡 · 解锁荣誉铭牌',
+        ob_s3_desc: '伯乐支付后于聊天室点「确认圆梦」发送凭证卡，待许愿者点「确认已收妥」后，伯乐即累计圆梦次数并解锁 42 张荣誉卡及专属铭牌（未确认旧单前不可发新贴文）。',
         verified_receipt_tag: '已附单据核实', direct_fps_badge: '支持官方FPS直付',
         cond_service: '官方单据',
         status_reserved: '洽谈中', btn_chat_now: '立即私信沟通',
@@ -1589,6 +1661,9 @@
         stat_completed: '累计圆梦', label_equipped_title: '佩戴荣誉铭牌（按等级解锁）', label_anon: '低调行善', label_anon_sub: '榜单隐藏真名',
         theme_section_title: '主题',
         legal_title: '香港法律合规、反洗黑钱与税务声明', legal_read_full: '完整条款',
+        legal_summary_1: '1. 零资金托管及非慈善机构（第584、615及112章）：本平台仅提供资讯配对，绝不经手款项，用户间赠与不可扣税。',
+        legal_summary_2: '2. 反洗黑钱及反诈骗（第455及210章）：严禁洗钱、钓鱼链接及伪造单据，违规纪录将转交香港警方及 JFIU 跟进。',
+        preview_badge: '预览试戴中', btn_exit: '退出',
         phil_title: 'SwipeWish HK 品牌理念', phil_btn: '开始探索',
         detail_modal_title: '心愿详情与核实问答', btn_ask: '提问',
         auth_title: '登录 / 注册 SwipeWish HK', btn_login: '登录', btn_signup: '注册',
@@ -1640,8 +1715,8 @@
     }
 
     const THEMES = [
-      { id: 'obsidian-gold', name: { 'zh-HK': '黑金私人會所' }, price: 0, bg: '#07090e', card: 'rgba(16, 20, 32, 0.65)', elev: 'rgba(26, 33, 52, 0.72)', text: '#f8fafc', muted: '#94a3b8', accent: '#d4af37', accent2: '#f3e5ab', accentText: '#07090e', beast: 'minimal' },
-      { id: 'alpine-platinum', name: { 'zh-HK': '瑞士雪山白金' }, price: 0, bg: '#eef1f5', card: 'rgba(255, 255, 255, 0.74)', elev: 'rgba(235, 240, 246, 0.82)', text: '#0f172a', muted: '#475569', accent: '#b45309', accent2: '#d97706', accentText: '#ffffff', beast: 'minimal' }
+      { id: 'obsidian-gold', nameKey: 'theme_obsidian', price: 0, bg: '#07090e', card: 'rgba(16, 20, 32, 0.65)', elev: 'rgba(26, 33, 52, 0.72)', text: '#f8fafc', muted: '#94a3b8', accent: '#d4af37', accent2: '#f3e5ab', accentText: '#07090e', beast: 'minimal' },
+      { id: 'alpine-platinum', nameKey: 'theme_alpine', price: 0, bg: '#eef1f5', card: 'rgba(255, 255, 255, 0.74)', elev: 'rgba(235, 240, 246, 0.82)', text: '#0f172a', muted: '#475569', accent: '#b45309', accent2: '#d97706', accentText: '#ffffff', beast: 'minimal' }
     ];
     let userState = JSON.parse(localStorage.getItem('sw_user_state_v11')) || {
       name: '創始體驗伯樂 #8821',
@@ -1672,15 +1747,14 @@
       localStorage.setItem('sw_user_state_v11', JSON.stringify(userState));
     }
 
-    // 榮譽銘牌按等級門檻解鎖（與榮譽卡冊階梯一致）
     const TITLES_DICT = {
-      title_novice: { 'zh-HK': '初露鋒芒伯樂', req: 0, tierFrame: 'tier-bronze' },
-      title_bronze: { 'zh-HK': '青銅星火伯樂', req: 1, tierFrame: 'tier-bronze' },
-      title_silver: { 'zh-HK': '白銀暖心伯樂', req: 3, tierFrame: 'tier-silver' },
-      title_warm:   { 'zh-HK': '黃金圓夢贊助人', req: 10, tierFrame: 'tier-gold' },
-      title_edu:    { 'zh-HK': '白金學海明燈', req: 30, tierFrame: 'tier-platinum' },
-      title_art:    { 'zh-HK': '鑽石藝術推手', req: 50, tierFrame: 'tier-diamond' },
-      title_chief:  { 'zh-HK': '黑金首席伯樂', req: 100, tierFrame: 'tier-blackgold' }
+      title_novice: { req: 0, tierFrame: 'tier-bronze' },
+      title_bronze: { req: 1, tierFrame: 'tier-bronze' },
+      title_silver: { req: 3, tierFrame: 'tier-silver' },
+      title_warm:   { req: 10, tierFrame: 'tier-gold' },
+      title_edu:    { req: 30, tierFrame: 'tier-platinum' },
+      title_art:    { req: 50, tierFrame: 'tier-diamond' },
+      title_chief:  { req: 100, tierFrame: 'tier-blackgold' }
     };
 
     function isTitleUnlocked(titleKey) {
@@ -1728,7 +1802,7 @@
     function selectTheme(themeId) {
       const theme = THEMES.find(t => t.id === themeId);
       if (!theme) return;
-      const tName = theme.name['zh-HK'];
+      const tName = t(theme.nameKey);
       previewingThemeId = null;
       document.getElementById('themePreviewBar').classList.add('hidden');
       userState.activeTheme = theme.id;
@@ -1761,7 +1835,7 @@
               <span class="w-3.5 h-3.5 rounded-full border border-white/30" style="background:${th.accent};"></span>
               <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-black/65 text-white">${statusLabel}</span>
             </div>
-            <div class="text-xs font-bold relative z-10" style="color:${th.text};">${th.name['zh-HK']}</div>
+            <div class="text-xs font-bold relative z-10" style="color:${th.text};">${t(th.nameKey)}</div>
             <div class="absolute -bottom-4 -right-4 w-16 h-16 opacity-35 pointer-events-none">
               ${getBeastSvg(th.beast, th.accent)}
             </div>
@@ -1808,12 +1882,11 @@
     function syncProfileUI() {
       document.getElementById('profileDisplayName').textContent = userState.anonMode ? '隱世伯樂 #8821' : userState.name;
 
-      // 檢查目前佩戴嘅銘牌係咪已解鎖，未解鎖自動降回已解鎖最高等級
       if (!TITLES_DICT[userState.equippedTitleKey] || !isTitleUnlocked(userState.equippedTitleKey)) {
         userState.equippedTitleKey = getHighestUnlockedTitleKey();
       }
       const titleObj = TITLES_DICT[userState.equippedTitleKey] || TITLES_DICT.title_novice;
-      document.getElementById('equippedTitleText').textContent = titleObj['zh-HK'];
+      document.getElementById('equippedTitleText').textContent = t(userState.equippedTitleKey);
 
       const avatarFrame = document.getElementById('profileAvatarFrame');
       if (avatarFrame) {
@@ -1829,9 +1902,10 @@
       const sel = document.getElementById('titleSelector');
       sel.innerHTML = Object.keys(TITLES_DICT).map(k => {
         const unlocked = isTitleUnlocked(k);
+        const titleName = t(k);
         const label = unlocked
-          ? TITLES_DICT[k]['zh-HK']
-          : `${TITLES_DICT[k]['zh-HK']}（未解鎖 · 需${TITLES_DICT[k].req}次）`;
+          ? titleName
+          : t('title_locked_fmt').replace('{title}', titleName).replace('{req}', String(TITLES_DICT[k].req));
         return `<option value="${k}" ${userState.equippedTitleKey === k ? 'selected' : ''} ${!unlocked ? 'disabled' : ''}>${label}</option>`;
       }).join('');
 
@@ -1890,7 +1964,7 @@
             `).join('')}
             <div class="flex items-center gap-1.5 pt-1">
               <button type="button" onclick="openMyWishChat('${w.id}')" class="px-2.5 py-1.5 rounded-lg glass-card text-[10px] font-bold theme-accent-text flex items-center justify-center gap-1">
-                <i class="fa-solid fa-comment-dots"></i><span>對話</span>
+                <i class="fa-solid fa-comment-dots"></i><span>${t('btn_chat')}</span>
               </button>
               <button onclick="generateWishShareCard('${w.id}')" class="px-2.5 py-1.5 rounded-lg theme-accent-bg text-[10px] font-bold flex items-center justify-center gap-1">
                 <i class="fa-solid fa-share-nodes"></i>${t('btn_honor_card')}
@@ -1898,7 +1972,7 @@
               ${!w.fulfilled ? `<button onclick="toggleMyWishReserved('${w.id}')" class="flex-1 py-1.5 rounded-lg glass-card text-[10px] font-bold text-amber-300">${t('btn_mark_reserved')}</button>` : ''}
               ${!w.fulfilled ? `<button onclick="markMyWishFulfilled('${w.id}')" class="flex-1 py-1.5 rounded-lg glass-card text-[10px] font-bold text-emerald-400">${t('btn_mark_done')}</button>` : ''}
               <button onclick="deleteMyPostedWish('${w.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-400 text-[10px] font-bold flex items-center justify-center gap-1 active:scale-95 transition">
-                <i class="fa-solid fa-trash-can"></i><span>刪除</span>
+                <i class="fa-solid fa-trash-can"></i><span>${t('btn_delete')}</span>
               </button>
             </div>
           </div>
@@ -2212,7 +2286,7 @@
       }
       userState.equippedTitleKey = key;
       saveUserState();
-      showToast(`已佩戴銘牌：${TITLES_DICT[key]['zh-HK']}`);
+      showToast(`已佩戴銘牌：${t(key)}`);
     }
 
     function toggleAnonymousMode(checked) {
@@ -2381,7 +2455,7 @@
     function renderExploreView() {
       const isSecondhand = forceGridMode || activeCategoryKey === 'cat_secondhand';
       const modeLabel = document.getElementById('discoverModeLabel');
-      if (modeLabel) modeLabel.textContent = forceGridMode ? '滑卡模式' : '清單模式';
+      if (modeLabel) modeLabel.textContent = t(forceGridMode ? 'mode_swipe' : 'mode_list');
       document.getElementById('swipeViewWrapper').classList.toggle('hidden', isSecondhand);
       document.getElementById('gridViewWrapper').classList.toggle('hidden', !isSecondhand);
 
@@ -2396,7 +2470,7 @@
       const grid = document.getElementById('marketplaceGrid');
       const cards = getFilteredCards();
       if (cards.length === 0) {
-        grid.innerHTML = `<div class="col-span-2 glass-card rounded-2xl p-6 text-center text-xs theme-muted">暫時未有貼文，可以撳「貼單」發佈第一張</div>`;
+        grid.innerHTML = `<div class="col-span-2 glass-card rounded-2xl p-6 text-center text-xs theme-muted">${t('empty_posts_title')}</div>`;
         return;
       }
       grid.innerHTML = cards.map(card => {
@@ -2408,8 +2482,8 @@
               <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
               <div class="absolute top-2 left-2 flex flex-col gap-1">
                 ${card.reserved ? `<span class="px-1.5 py-0.5 rounded bg-amber-500 text-black text-[9px] font-black">${t('status_reserved')}</span>` : ''}
-                ${photoCount > 1 ? `<span class="px-1.5 py-0.5 rounded bg-black/75 text-amber-300 text-[9px] font-black"><i class="fa-solid fa-images mr-0.5"></i>${photoCount}張</span>` : ''}
-                ${card.hasReceipt ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/90 text-white text-[9px] font-bold"><i class="fa-solid fa-check mr-0.5"></i>單據</span>` : ''}
+                ${photoCount > 1 ? `<span class="px-1.5 py-0.5 rounded bg-black/75 text-amber-300 text-[9px] font-black"><i class="fa-solid fa-images mr-0.5"></i>${t('photo_count_short').replace('{n}', String(photoCount))}</span>` : ''}
+                ${card.hasReceipt ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/90 text-white text-[9px] font-bold"><i class="fa-solid fa-check mr-0.5"></i>${t('filter_receipt')}</span>` : ''}
               </div>
               <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between">
                 <span class="text-xs font-black text-amber-400">HK$${card.amount.toLocaleString()}</span>
@@ -2444,9 +2518,9 @@
         stack.innerHTML = `
           <div class="glass-card rounded-3xl h-full flex flex-col items-center justify-center p-6 text-center space-y-3">
             <i class="fa-solid fa-inbox text-3xl theme-accent-text"></i>
-            <div class="text-xs font-bold">暫時未有貼文</div>
-            <p class="text-[11px] theme-muted">可以去「貼單」發佈新貼文，或者撳下面重新載入雲端資料。</p>
-            <button onclick="loadWishesFromCloud()" class="px-4 py-2 rounded-xl theme-accent-bg text-xs font-bold">重新載入雲端貼文</button>
+            <div class="text-xs font-bold">${t('empty_posts_title')}</div>
+            <p class="text-[11px] theme-muted">${t('empty_posts_desc')}</p>
+            <button onclick="loadWishesFromCloud()" class="px-4 py-2 rounded-xl theme-accent-bg text-xs font-bold">${t('btn_reload_cloud')}</button>
           </div>`;
         return;
       }
@@ -2454,7 +2528,7 @@
         stack.innerHTML = `
           <div class="glass-card rounded-3xl h-full flex flex-col items-center justify-center p-6 text-center space-y-3">
             <i class="fa-solid fa-compass text-3xl theme-accent-text"></i>
-            <button onclick="currentCardIndex=0;filterOnlyReceipt=false;renderExploreView()" class="px-4 py-2 rounded-xl theme-accent-bg text-xs font-bold">重新瀏覽</button>
+            <button onclick="currentCardIndex=0;filterOnlyReceipt=false;renderExploreView()" class="px-4 py-2 rounded-xl theme-accent-bg text-xs font-bold">${t('btn_reload_cloud')}</button>
           </div>`;
         return;
       }
@@ -2463,6 +2537,9 @@
       stack.innerHTML = visibleCards.map((card, idx) => {
         const isTop = idx === visibleCards.length - 1;
         const photoCount = Array.isArray(card.images) && card.images.length > 0 ? card.images.length : 1;
+        const photoBadgeText = photoCount > 1
+          ? t('photo_count_zoom').replace('{n}', String(photoCount))
+          : t('photo_zoom_single');
         return `
           <div id="${isTop ? 'topSwipeCard' : ''}" class="swipe-card glass-card overflow-hidden flex flex-col ${card.boosted ? 'tier-gold' : ''}" style="transform: scale(${isTop ? 1 : 0.96}) translateY(${isTop ? 0 : 10}px);">
             <div class="relative h-56 w-full bg-slate-900 cursor-pointer" onclick="event.stopPropagation(); openCardPhotoGallery('${card.id}', 0)">
@@ -2470,7 +2547,7 @@
               <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent"></div>
               <div class="absolute top-3 left-3 flex items-center gap-1.5 flex-wrap max-w-[68%]">
                 <span class="px-2.5 py-1 rounded-full bg-black/70 text-white text-[10px] font-bold backdrop-blur-md">${t(card.categoryKey)}</span>
-                ${photoCount > 1 ? `<span class="px-2 py-1 rounded-full bg-black/75 text-amber-300 text-[10px] font-black backdrop-blur-md"><i class="fa-solid fa-images mr-0.5"></i>${photoCount}張 · 點圖放大</span>` : `<span class="px-2 py-1 rounded-full bg-black/65 text-white/90 text-[10px] font-bold backdrop-blur-md"><i class="fa-solid fa-magnifying-glass-plus mr-0.5"></i>點圖放大</span>`}
+                ${photoCount > 1 ? `<span class="px-2 py-1 rounded-full bg-black/75 text-amber-300 text-[10px] font-black backdrop-blur-md"><i class="fa-solid fa-images mr-0.5"></i>${photoBadgeText}</span>` : `<span class="px-2 py-1 rounded-full bg-black/65 text-white/90 text-[10px] font-bold backdrop-blur-md"><i class="fa-solid fa-magnifying-glass-plus mr-0.5"></i>${photoBadgeText}</span>`}
                 ${card.reserved ? `<span class="px-2 py-1 rounded-full bg-amber-500 text-black text-[10px] font-black">${t('status_reserved')}</span>` : ''}
                 ${card.hasReceipt ? `<span class="px-2 py-1 rounded-full bg-emerald-500/85 text-white text-[10px] font-bold backdrop-blur-md inline-flex items-center gap-1"><i class="fa-solid fa-circle-check text-[9px]"></i> ${t('verified_receipt_tag')}</span>` : ''}
                 ${card.directFps ? `<span class="px-2 py-1 rounded-full bg-amber-500/90 text-black text-[10px] font-black backdrop-blur-md inline-flex items-center gap-1"><i class="fa-solid fa-qrcode text-[9px]"></i> ${t('direct_fps_badge')}</span>` : ''}
@@ -2618,7 +2695,7 @@
           ${imgs.map((url, idx) => `
             <div class="relative shrink-0">
               <img src="${url}" onclick="openCardPhotoGallery('${card.id}', ${idx})" class="h-40 w-52 object-cover rounded-2xl cursor-pointer border border-white/10" />
-              <span class="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded bg-black/75 text-[10px] font-bold text-amber-300">${idx + 1}/${imgs.length} · 放大</span>
+              <span class="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded bg-black/75 text-[10px] font-bold text-amber-300">${idx + 1}/${imgs.length} · ${t('photo_zoom_single')}</span>
             </div>
           `).join('')}
         </div>
@@ -2877,11 +2954,11 @@
     }
 
     function generatePersonalHonorCard() {
-      const titleObj = TITLES_DICT[userState.equippedTitleKey] || TITLES_DICT.title_novice;
+      const titleName = t(userState.equippedTitleKey || 'title_novice');
       const displayName = userState.anonMode ? 'Patron #8821' : userState.name;
       const tierMap = { title_novice: 0, title_bronze: 0, title_silver: 1, title_warm: 2, title_edu: 3, title_art: 4, title_chief: 5 };
       openHonorCardModal(
-        titleObj['zh-HK'],
+        titleName,
         displayName,
         `${userState.completedCount} ${t('stat_completed')}`,
         'SWIPEWISH HONOR CARD',
@@ -2911,13 +2988,11 @@
       );
     }
 
-    // WhatsApp 選擇聯絡人／群組分享
     function shareToWhatsApp() {
       const waSelectContactUrl = `https://wa.me/?text=${encodeURIComponent(currentShareText)}`;
       window.open(waSelectContactUrl, '_blank');
     }
 
-    // Instagram 獨立分享通道（呼叫系統分享直選 Instagram 限時動態／貼文）
     async function shareToInstagram() {
       if (navigator.share && lastGeneratedCardBlob) {
         const file = new File([lastGeneratedCardBlob], 'SwipeWish_Instagram.png', { type: 'image/png' });
@@ -2939,13 +3014,11 @@
       showToast('已下載榮譽卡圖片，可於 Instagram 貼文或限時動態上載分享');
     }
 
-    // Threads 獨立分享通道（獨立跳轉 Threads 發帖通道並帶入文案）
     function shareToThreads() {
       const threadsIntentUrl = `https://www.threads.net/intent/post?text=${encodeURIComponent(currentShareText)}`;
       window.open(threadsIntentUrl, '_blank');
     }
 
-    // 儲存圖片至手機相簿（手機优先呼叫系統分享面板「儲存影像 / Save Image」，電腦則直接下載）
     async function savePosterToAlbum() {
       const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
       if (isMobile && navigator.share && lastGeneratedCardBlob) {
@@ -3798,7 +3871,7 @@
     function renderMatchesList() {
       const container = document.getElementById('matchesContainer');
       if (matches.length === 0) {
-        container.innerHTML = `<div class="glass-card rounded-2xl p-6 text-center text-xs theme-muted">暫時未有配對對話，喺「探索」右滑心願即可開始對話。</div>`;
+        container.innerHTML = `<div class="glass-card rounded-2xl p-6 text-center text-xs theme-muted">${t('empty_chats')}</div>`;
         return;
       }
       container.innerHTML = matches.map(m => {
@@ -4267,7 +4340,6 @@
 
       const myUid = getCurrentUserId();
       const donorId = proofMsg.donorId || proofMsg.senderId || (proofMsg.sender === 'me' ? myUid : '');
-      // 只有發出憑證卡嘅贊助人（伯樂）先可以累計，貼文一方（許願者）唔會累計
       if (!donorId || donorId !== myUid) return false;
 
       const relatedWish = wishCards.find(c => c.id === matchObj.wishId);
@@ -4441,7 +4513,6 @@
       target.confirmedAt = Date.now();
       saveMatchesLocal();
 
-      // 貼文一方只標記心願完成並解鎖發單權，唔會幫自己加累計圓夢
       if (w) {
         markMyWishFulfilled(w.id);
       }
@@ -4698,7 +4769,11 @@
       renderLeaderboard();
       renderGratitudeWall();
       syncProfileUI();
+      renderMatchesList();
       if (activeMatchId) renderChatMessages();
+      if (!document.getElementById('onboardingGuideModal')?.classList.contains('hidden')) {
+        renderOnboardingStep();
+      }
     }
 
     function switchTab(tabName) {
@@ -5003,6 +5078,7 @@
               m.messages[idx] = restoreMsgFromRow(row);
               saveMatchesLocal();
               if (activeMatchId === m.id) renderChatMessages();
+              scanMatchesForPatronCredits();
               updatePostLockBannerUI();
               renderMatchesList();
             }
@@ -5014,7 +5090,7 @@
     function buildMsgPayload(msg) {
       if (!msg) return {};
       if (msg.type === 'deleted') return { text: '此信息已被刪除' };
-      if (msg.type === 'fulfill_proof') return { note: msg.note || '', url: msg.url || '', status: msg.status || 'pending' };
+      if (msg.type === 'fulfill_proof') return { note: msg.note || '', url: msg.url || '', status: msg.status || 'pending', donorId: msg.donorId || msg.senderId || '', proofId: msg.proofId || '', categoryKey: msg.categoryKey || '' };
       if (msg.type === 'image') return { url: msg.url || '' };
       if (msg.type === 'voice') return { url: msg.url || '', duration: msg.duration || 3 };
       if (msg.type === 'gift') return { giftId: msg.giftId, price: msg.price };
@@ -5039,7 +5115,7 @@
         _cloudId: row.id
       };
       if (base.type === 'deleted') return { ...base, text: '此信息已被刪除' };
-      if (base.type === 'fulfill_proof') return { ...base, note: p.note || '', url: p.url || '', status: p.status || 'pending' };
+      if (base.type === 'fulfill_proof') return { ...base, note: p.note || '', url: p.url || '', status: p.status || 'pending', donorId: p.donorId || rowSenderId || '', proofId: p.proofId || row.id, categoryKey: p.categoryKey || '' };
       if (base.type === 'image') return { ...base, url: p.url || '' };
       if (base.type === 'voice') return { ...base, url: p.url || '', duration: p.duration || 3 };
       if (base.type === 'gift') return { ...base, giftId: p.giftId, price: p.price };
@@ -5111,6 +5187,7 @@
       if (changed) {
         saveMatchesLocal();
         if (activeMatchId === matchId) renderChatMessages();
+        scanMatchesForPatronCredits();
         updatePostLockBannerUI();
         renderMatchesList();
       }
@@ -5145,6 +5222,7 @@
             m.messages.push(restoreMsgFromRow(row));
             saveMatchesLocal();
             if (activeMatchId === matchId) renderChatMessages();
+            scanMatchesForPatronCredits();
             updatePostLockBannerUI();
             renderMatchesList();
           }
@@ -5167,6 +5245,7 @@
               m.messages[idx] = restoreMsgFromRow(row);
               saveMatchesLocal();
               if (activeMatchId === matchId) renderChatMessages();
+              scanMatchesForPatronCredits();
               updatePostLockBannerUI();
               renderMatchesList();
             }
@@ -5175,35 +5254,11 @@
         .subscribe();
     }
 
-    const initialThemeObj = THEMES.find(t => t.id === userState.activeTheme) || THEMES[0];
-    applyThemeVisuals(initialThemeObj);
-    applyFullLanguage();
-    loadWishesFromCloud();
-    subscribeWishesRealtime();
-    subscribeGlobalChatNotifications();
-    subscribeWishQasRealtime();
-    updateChatUnreadBadges();
-    updatePostLockBannerUI();
     const ONBOARDING_SEEN_KEY = 'sw_onboarding_seen_v1';
     const ONBOARDING_STEPS = [
-      {
-        icon: 'fa-qrcode',
-        badge: 'STEP 1 · 零資金託管',
-        title: '右滑配對 · 官方 FPS 直付',
-        desc: '平台絕不經手任何款項。伯樂左滑略過、右滑進入 1 對 1 對話核實單據，直接掃描帳單上嘅官方轉數快（FPS）二維碼繳付予學校、醫院或機構。'
-      },
-      {
-        icon: 'fa-braille',
-        badge: 'STEP 2 · 私隱打格保護',
-        title: '上傳單據前 · 一鍵打格遮私隱',
-        desc: '許願者發單時可上傳最多 5 張單據證明，用內置「打格」畫筆塗黑香港身份證號碼、銀行戶口及住址，只需保留機構名稱及金額即可。'
-      },
-      {
-        icon: 'fa-award',
-        badge: 'STEP 3 · 雙向確認圓夢',
-        title: '發出憑證卡 · 解鎖榮譽銘牌',
-        desc: '伯樂支付後於聊天室撳「確認圓夢」發送憑證卡，待許願者撳「確認已收妥」後，伯樂即累計圓夢次數並解鎖 42 張榮譽卡及專屬銘牌（未確認舊單前不可發新貼文）。'
-      }
+      { icon: 'fa-qrcode', badgeKey: 'ob_s1_badge', titleKey: 'ob_s1_title', descKey: 'ob_s1_desc' },
+      { icon: 'fa-braille', badgeKey: 'ob_s2_badge', titleKey: 'ob_s2_title', descKey: 'ob_s2_desc' },
+      { icon: 'fa-award', badgeKey: 'ob_s3_badge', titleKey: 'ob_s3_title', descKey: 'ob_s3_desc' }
     ];
     let onboardingStepIdx = 0;
 
@@ -5219,9 +5274,9 @@
         <div class="w-14 h-14 rounded-2xl theme-accent-bg flex items-center justify-center text-2xl mx-auto shadow-lg">
           <i class="fa-solid ${step.icon}"></i>
         </div>
-        <div class="text-[10px] font-black tracking-widest theme-accent-text">${step.badge}</div>
-        <h3 class="font-bold text-base">${step.title}</h3>
-        <p class="text-xs theme-muted leading-relaxed px-1">${step.desc}</p>
+        <div class="text-[10px] font-black tracking-widest theme-accent-text">${t(step.badgeKey)}</div>
+        <h3 class="font-bold text-base">${t(step.titleKey)}</h3>
+        <p class="text-xs theme-muted leading-relaxed px-1">${t(step.descKey)}</p>
       `;
 
       if (dotsEl) {
@@ -5231,10 +5286,10 @@
       }
 
       if (prevBtn) {
-        prevBtn.textContent = onboardingStepIdx === 0 ? '略過教學' : '上一步';
+        prevBtn.textContent = onboardingStepIdx === 0 ? t('guide_skip') : t('guide_prev');
       }
       if (nextBtn) {
-        nextBtn.textContent = onboardingStepIdx === ONBOARDING_STEPS.length - 1 ? '明白，開始使用' : '下一步';
+        nextBtn.textContent = onboardingStepIdx === ONBOARDING_STEPS.length - 1 ? t('guide_done') : t('guide_next');
       }
     }
 
@@ -5262,6 +5317,17 @@
       onboardingStepIdx = Math.max(0, next);
       renderOnboardingStep();
     }
+
+    const initialThemeObj = THEMES.find(t => t.id === userState.activeTheme) || THEMES[0];
+    applyThemeVisuals(initialThemeObj);
+    applyFullLanguage();
+    loadWishesFromCloud();
+    subscribeWishesRealtime();
+    subscribeGlobalChatNotifications();
+    subscribeWishQasRealtime();
+    updateChatUnreadBadges();
+    updatePostLockBannerUI();
+    scanMatchesForPatronCredits();
 
     if (!localStorage.getItem(ONBOARDING_SEEN_KEY)) {
       setTimeout(() => openOnboardingGuide(), 500);
