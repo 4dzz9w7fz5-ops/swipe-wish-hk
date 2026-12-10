@@ -2867,6 +2867,33 @@
     }
 
     const MONTHLY_EMERGENCY_LIMIT_HKD = 6000;
+    const EMERGENCY_LEDGER_KEY = 'sw_emergency_ledger_v1';
+
+    function getEmergencyLedger() {
+      try {
+        return JSON.parse(localStorage.getItem(EMERGENCY_LEDGER_KEY) || '{}') || {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function recordDeletedEmergencyAmount(item, date = new Date()) {
+      if (!item || !item.isMine || item.categoryKey !== 'cat_emergency') return;
+      const amt = Number(item.amount) || 0;
+      if (amt <= 0) return;
+      const monthKey = item.monthKey || (item.createdAt ? getCurrentMonthKey(new Date(item.createdAt)) : getCurrentMonthKey(date));
+      const ledger = getEmergencyLedger();
+      const ids = Array.isArray(ledger[monthKey + '_ids']) ? ledger[monthKey + '_ids'] : [];
+      if (item.id && ids.includes(item.id)) return;
+      if (item.id) {
+        ids.push(item.id);
+        ledger[monthKey + '_ids'] = ids;
+      }
+      ledger[monthKey] = (Number(ledger[monthKey]) || 0) + amt;
+      try {
+        localStorage.setItem(EMERGENCY_LEDGER_KEY, JSON.stringify(ledger));
+      } catch (e) {}
+    }
 
     function getCurrentMonthKey(date = new Date()) {
       const y = date.getFullYear();
@@ -2881,15 +2908,21 @@
 
     function getMonthlyEmergencyUsedAmount(posts = [], date = new Date()) {
       const currentMonth = getCurrentMonthKey(date);
-      return posts
+      const ledger = getEmergencyLedger();
+      const recordedIds = new Set(Array.isArray(ledger[currentMonth + '_ids']) ? ledger[currentMonth + '_ids'] : []);
+      const ledgerUsed = Number(ledger[currentMonth]) || 0;
+
+      const activeListUsed = posts
         .filter(item =>
           item &&
           item.isMine &&
           item.categoryKey === 'cat_emergency' &&
-          !item.fulfilled &&
+          !recordedIds.has(item.id) &&
           (item.monthKey === currentMonth || (item.createdAt && String(item.createdAt).startsWith(currentMonth)))
         )
         .reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+
+      return ledgerUsed + activeListUsed;
     }
 
     function validateEmergencyPost(newAmount, existingPosts = wishCards, date = new Date()) {
