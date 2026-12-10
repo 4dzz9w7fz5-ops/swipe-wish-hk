@@ -3220,12 +3220,11 @@
       renderChatMessages();
     }
     function sendQuickPrompt(text) {
-    if (!activeMatchId) return;
-    const m = matches.find(x => x.id === activeMatchId);
-    if (!m) return;
-    m.messages.push({ sender: 'me', type: 'text', text: text.trim() });
-    renderChatMessages();
-  }
+      const input = document.getElementById('chatInput');
+      if (!input) return;
+      input.value = text.trim();
+      input.focus();
+    }
 
     function sendChatPhoto(e) {
       const file = e.target.files[0];
