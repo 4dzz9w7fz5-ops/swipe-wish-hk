@@ -165,59 +165,121 @@
       box-shadow: 0 0 28px rgba(245,158,11,0.6), inset 0 0 14px rgba(245,158,11,0.25);
     }
 
-    @keyframes iridescentShift {
+    @keyframes tierShimmerSoft {
+      0%, 100% { filter: brightness(1) saturate(1); }
+      50% { filter: brightness(1.12) saturate(1.15); }
+    }
+
+    @keyframes tierAuraFlow {
       0% { background-position: 0% 50%; }
       50% { background-position: 100% 50%; }
       100% { background-position: 0% 50%; }
     }
 
-    .iridescent-card {
-      position: relative;
-      overflow: hidden;
-      background:
-        radial-gradient(circle at 18% 20%, rgba(244, 114, 182, 0.24), transparent 48%),
-        radial-gradient(circle at 82% 28%, rgba(56, 189, 248, 0.24), transparent 50%),
-        radial-gradient(circle at 50% 85%, rgba(167, 139, 250, 0.22), transparent 52%),
-        linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(30, 27, 75, 0.88), rgba(15, 23, 42, 0.94));
-      background-size: 160% 160%;
-      border: 1.5px solid transparent;
-      box-shadow:
-        0 0 22px rgba(168, 85, 247, 0.26),
-        0 0 36px rgba(56, 189, 248, 0.16),
-        inset 0 1px 0 rgba(255, 255, 255, 0.28);
-      animation: iridescentShift 7s ease infinite;
+    .honor-lv-bronze {
+      border: 1.5px solid #cd7f32;
+      background: linear-gradient(145deg, rgba(34, 21, 12, 0.92), rgba(68, 39, 18, 0.88));
+      box-shadow: 0 0 12px rgba(205, 127, 50, 0.25);
+      animation: tierShimmerSoft 4.5s ease-in-out infinite;
     }
 
-    .iridescent-card::before {
+    .honor-lv-silver {
+      border: 1.5px solid #cbd5e1;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(186, 230, 253, 0.16), transparent 55%),
+        linear-gradient(145deg, rgba(30, 41, 59, 0.92), rgba(71, 85, 105, 0.85));
+      box-shadow: 0 0 16px rgba(203, 213, 225, 0.35);
+      animation: tierShimmerSoft 3.8s ease-in-out infinite;
+    }
+
+    .honor-lv-gold {
+      position: relative;
+      overflow: hidden;
+      border: 1.5px solid #fbbf24;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(251, 191, 36, 0.28), transparent 50%),
+        radial-gradient(circle at 85% 75%, rgba(244, 114, 182, 0.16), transparent 55%),
+        linear-gradient(135deg, rgba(45, 30, 8, 0.92), rgba(92, 58, 12, 0.88));
+      background-size: 160% 160%;
+      box-shadow: 0 0 22px rgba(251, 191, 36, 0.45);
+      animation: tierAuraFlow 6s ease infinite;
+    }
+
+    .honor-lv-platinum {
+      position: relative;
+      overflow: hidden;
+      border: 1.5px solid transparent;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(244, 114, 182, 0.28), transparent 48%),
+        radial-gradient(circle at 80% 30%, rgba(56, 189, 248, 0.28), transparent 50%),
+        radial-gradient(circle at 50% 85%, rgba(192, 132, 252, 0.25), transparent 52%),
+        linear-gradient(135deg, rgba(23, 27, 46, 0.94), rgba(49, 46, 129, 0.88));
+      background-size: 200% 200%;
+      box-shadow: 0 0 26px rgba(168, 85, 247, 0.38), 0 0 18px rgba(56, 189, 248, 0.28);
+      animation: tierAuraFlow 4.5s ease infinite;
+    }
+
+    .honor-lv-diamond {
+      position: relative;
+      overflow: hidden;
+      border: 2px solid transparent;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.42), transparent 45%),
+        radial-gradient(circle at 85% 25%, rgba(232, 121, 249, 0.38), transparent 48%),
+        radial-gradient(circle at 50% 85%, rgba(45, 212, 191, 0.36), transparent 50%),
+        linear-gradient(135deg, rgba(9, 18, 42, 0.96), rgba(30, 27, 75, 0.92), rgba(8, 47, 73, 0.94));
+      background-size: 240% 240%;
+      box-shadow:
+        0 0 28px rgba(56, 189, 248, 0.55),
+        0 0 38px rgba(232, 121, 249, 0.32),
+        inset 0 0 16px rgba(125, 211, 252, 0.25);
+      animation: tierAuraFlow 3.2s linear infinite;
+    }
+
+    .honor-lv-blackgold {
+      position: relative;
+      overflow: hidden;
+      border: 2px solid transparent;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(251, 113, 133, 0.45), transparent 42%),
+        radial-gradient(circle at 88% 22%, rgba(34, 211, 238, 0.45), transparent 44%),
+        radial-gradient(circle at 50% 50%, rgba(168, 85, 247, 0.35), transparent 55%),
+        radial-gradient(circle at 25% 88%, rgba(250, 204, 21, 0.42), transparent 46%),
+        radial-gradient(circle at 80% 85%, rgba(52, 211, 153, 0.38), transparent 48%),
+        linear-gradient(125deg, #090714, #1e1035, #0b2239, #291509, #090714);
+      background-size: 320% 320%;
+      box-shadow:
+        0 0 34px rgba(244, 114, 182, 0.5),
+        0 0 48px rgba(56, 189, 248, 0.42),
+        0 0 24px rgba(251, 191, 36, 0.45),
+        inset 0 0 20px rgba(255, 255, 255, 0.16);
+      animation: tierAuraFlow 2.2s linear infinite;
+    }
+
+    .honor-lv-platinum::before,
+    .honor-lv-diamond::before,
+    .honor-lv-blackgold::before {
       content: "";
       position: absolute;
       inset: 0;
       border-radius: inherit;
       padding: 1.5px;
-      background: linear-gradient(
-        125deg,
-        #f472b6,
-        #38bdf8,
-        #a78bfa,
-        #34d399,
-        #fbbf24,
-        #f472b6
-      );
-      background-size: 300% 300%;
+      background: linear-gradient(120deg, #f472b6, #38bdf8, #a78bfa, #34d399, #facc15, #f472b6);
+      background-size: 320% 320%;
       -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
       -webkit-mask-composite: xor;
       mask-composite: exclude;
       pointer-events: none;
-      animation: iridescentShift 5s linear infinite;
+      animation: tierAuraFlow 2.6s linear infinite;
     }
 
-    .iridescent-text {
-      background: linear-gradient(90deg, #f9a8d4, #7dd3fc, #c4b5fd, #6ee7b7, #fde68a);
-      background-size: 220% auto;
+    .iridescent-high-text {
+      background: linear-gradient(90deg, #fda4af, #67e8f9, #d8b4fe, #6ee7b7, #fde047, #fda4af);
+      background-size: 260% auto;
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      animation: iridescentShift 4.5s linear infinite;
+      animation: tierAuraFlow 2.5s linear infinite;
     }
     .crest-pill {
       position: relative;
@@ -2435,48 +2497,73 @@
     let currentShareText = 'SwipeWish HK — 點對點伯樂圓夢平台 https://swipe-wish-hk-weld.vercel.app';
     let lastGeneratedCardBlob = null;
 
-    function openHonorCardModal(titleLine, subLine, amountOrRank, badgeTag, accentColor = '#d4af37') {
+    function openHonorCardModal(titleLine, subLine, amountOrRank, badgeTag, accentColor = '#d4af37', tierIdx = 0) {
       const canvas = document.createElement('canvas');
       canvas.width = 750;
       canvas.height = 1000;
       const ctx = canvas.getContext('2d');
 
+      // 0:青銅, 1:白銀, 2:黃金, 3:白金, 4:鑽石, 5:黑金
+      const lv = Math.max(0, Math.min(5, Number(tierIdx) || 0));
+
       const bg = ctx.createLinearGradient(0, 0, 750, 1000);
-      bg.addColorStop(0, '#070912');
-      bg.addColorStop(0.5, '#13112b');
-      bg.addColorStop(1, '#081422');
+      if (lv <= 1) {
+        bg.addColorStop(0, '#0b0e14');
+        bg.addColorStop(1, '#181c26');
+      } else if (lv === 2) {
+        bg.addColorStop(0, '#0e0c08');
+        bg.addColorStop(1, '#261b0b');
+      } else {
+        bg.addColorStop(0, '#070912');
+        bg.addColorStop(0.5, '#13112b');
+        bg.addColorStop(1, '#081422');
+      }
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, 750, 1000);
 
-      const aurora1 = ctx.createRadialGradient(180, 210, 20, 180, 210, 340);
-      aurora1.addColorStop(0, 'rgba(244, 114, 182, 0.36)');
-      aurora1.addColorStop(0.5, 'rgba(167, 139, 250, 0.16)');
-      aurora1.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.fillStyle = aurora1;
-      ctx.fillRect(0, 0, 750, 1000);
+      // 等級越高，背景彩光越濃
+      if (lv >= 2) {
+        const alpha1 = lv === 2 ? 0.14 : lv === 3 ? 0.24 : lv === 4 ? 0.34 : 0.45;
+        const aurora1 = ctx.createRadialGradient(180, 210, 20, 180, 210, 340);
+        aurora1.addColorStop(0, `rgba(244, 114, 182, ${alpha1})`);
+        aurora1.addColorStop(0.5, `rgba(167, 139, 250, ${alpha1 * 0.5})`);
+        aurora1.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = aurora1;
+        ctx.fillRect(0, 0, 750, 1000);
+      }
 
-      const aurora2 = ctx.createRadialGradient(570, 340, 20, 570, 340, 360);
-      aurora2.addColorStop(0, 'rgba(56, 189, 248, 0.34)');
-      aurora2.addColorStop(0.5, 'rgba(52, 211, 153, 0.14)');
-      aurora2.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.fillStyle = aurora2;
-      ctx.fillRect(0, 0, 750, 1000);
+      if (lv >= 3) {
+        const alpha2 = lv === 3 ? 0.22 : lv === 4 ? 0.34 : 0.46;
+        const aurora2 = ctx.createRadialGradient(570, 340, 20, 570, 340, 360);
+        aurora2.addColorStop(0, `rgba(56, 189, 248, ${alpha2})`);
+        aurora2.addColorStop(0.5, `rgba(52, 211, 153, ${alpha2 * 0.45})`);
+        aurora2.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = aurora2;
+        ctx.fillRect(0, 0, 750, 1000);
+      }
 
       const rainbowGrad = ctx.createLinearGradient(42, 42, 708, 958);
       rainbowGrad.addColorStop(0, '#f472b6');
       rainbowGrad.addColorStop(0.25, '#38bdf8');
       rainbowGrad.addColorStop(0.5, '#a78bfa');
       rainbowGrad.addColorStop(0.75, '#34d399');
-      rainbowGrad.addColorStop(1, '#fbbf24');
+      rainbowGrad.addColorStop(1, '#facc15');
 
-      ctx.strokeStyle = rainbowGrad;
-      ctx.lineWidth = 5;
+      const useRainbowFrame = lv >= 3;
+      const frameStroke = useRainbowFrame ? rainbowGrad : accentColor;
+
+      ctx.strokeStyle = frameStroke;
+      ctx.lineWidth = lv >= 4 ? 6 : lv >= 2 ? 4 : 2.5;
       ctx.strokeRect(42, 42, 666, 916);
-      ctx.strokeStyle = accentColor;
-      ctx.lineWidth = 1.4;
-      ctx.strokeRect(58, 58, 634, 884);
 
-      ctx.fillStyle = rainbowGrad;
+      // 白金／鑽石／黑金加上雙層框線
+      if (lv >= 3) {
+        ctx.strokeStyle = lv === 5 ? rainbowGrad : accentColor;
+        ctx.lineWidth = lv === 5 ? 2.5 : 1.5;
+        ctx.strokeRect(58, 58, 634, 884);
+      }
+
+      ctx.fillStyle = lv >= 2 ? rainbowGrad : accentColor;
       ctx.font = '900 32px -apple-system, BlinkMacSystemFont, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('SWIPEWISH HK', 375, 130);
@@ -2487,11 +2574,11 @@
 
       ctx.beginPath();
       ctx.arc(375, 340, 96, 0, Math.PI * 2);
-      ctx.strokeStyle = rainbowGrad;
-      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = frameStroke;
+      ctx.lineWidth = lv >= 4 ? 4.5 : 2.5;
       ctx.stroke();
 
-      ctx.fillStyle = rainbowGrad;
+      ctx.fillStyle = lv >= 2 ? rainbowGrad : accentColor;
       ctx.font = '900 68px -apple-system, BlinkMacSystemFont, sans-serif';
       ctx.fillText('SW', 375, 362);
 
@@ -2517,7 +2604,7 @@
       }
       ctx.fillText(line, 375, y);
 
-      ctx.fillStyle = rainbowGrad;
+      ctx.fillStyle = lv >= 2 ? rainbowGrad : accentColor;
       ctx.font = '900 44px -apple-system, BlinkMacSystemFont, sans-serif';
       ctx.fillText(amountOrRank, 375, y + 85);
 
@@ -2578,7 +2665,8 @@
         displayName,
         `${seriesCount} ${t('stat_completed')}`,
         'OFFICIAL HONOR CARD',
-        tier.hex
+        tier.hex,
+        tierIdx
       );
     }
 
@@ -3576,6 +3664,19 @@
       return Number(userState.completedCount) || 0;
     }
 
+    function getHonorTierStyleClass(tierIdx, unlocked) {
+      if (!unlocked) return 'glass-card opacity-45';
+      const mapByIdx = [
+        'honor-lv-bronze',
+        'honor-lv-silver',
+        'honor-lv-gold',
+        'honor-lv-platinum',
+        'honor-lv-diamond',
+        'honor-lv-blackgold'
+      ];
+      return mapByIdx[tierIdx] || 'honor-lv-bronze';
+    }
+
     function renderHonorCards(seriesFilter = activeHonorSeries) {
       activeHonorSeries = seriesFilter;
       renderHonorSeriesBar();
@@ -3590,14 +3691,21 @@
           if (unlocked) totalUnlocked++;
           if (seriesFilter !== 'all' && s.key !== seriesFilter) return;
 
+          const cardStyleCls = getHonorTierStyleClass(tIdx, unlocked);
+          const textCls = !unlocked
+            ? 'theme-muted'
+            : tIdx >= 3
+              ? 'iridescent-high-text'
+              : tier.color;
+
           cardsHtml.push(`
-            <div onclick="openSpecificHonorCard('${s.key}', ${tIdx})" class="p-3 rounded-2xl cursor-pointer active:scale-95 transition ${unlocked ? `iridescent-card ${tier.cls}` : 'glass-card opacity-45'} space-y-1.5">
+            <div onclick="openSpecificHonorCard('${s.key}', ${tIdx})" class="p-3 rounded-2xl cursor-pointer active:scale-95 transition ${cardStyleCls} space-y-1.5">
               <div class="flex items-center justify-between relative z-10">
                 <div class="w-7 h-7 rounded-lg bg-white/10 border border-white/15 flex items-center justify-center">
                   <i class="fa-solid ${s.iconClass} text-xs ${unlocked ? 'text-white' : 'theme-muted'}"></i>
                 </div>
-                <span class="text-[10px] font-black ${unlocked ? 'iridescent-text' : 'theme-muted'} inline-flex items-center gap-1">
-                  ${unlocked ? `${tier.name[currentLang]} <i class="fa-solid fa-share-nodes text-[9px] text-sky-300"></i>` : `${Math.min(seriesCount, tier.req)}/${tier.req}`}
+                <span class="text-[10px] font-black ${textCls} inline-flex items-center gap-1">
+                  ${unlocked ? `${tier.name[currentLang]} <i class="fa-solid fa-share-nodes text-[9px] opacity-85"></i>` : `${Math.min(seriesCount, tier.req)}/${tier.req}`}
                 </span>
               </div>
               <div class="text-xs font-bold relative z-10 ${unlocked ? 'text-white' : ''}">${s.name[currentLang]} · ${tier.name[currentLang]}</div>
@@ -3609,7 +3717,6 @@
       document.getElementById('unlockedBadgeCount').textContent = `${totalUnlocked}/42`;
       grid.innerHTML = cardsHtml.join('');
     }
-
     let leaderboardMode = 'weekly';
     const LEADERBOARD_DATA = {
       weekly: [
