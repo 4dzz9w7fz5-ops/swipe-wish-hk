@@ -2479,6 +2479,37 @@
       if (card) openSpecificCardDetail(card.id);
     }
 
+    let _longPressTimer = null;
+    let _longPressTriggered = false;
+
+    function startLongPressAction(actionFn) {
+      cancelLongPressAction();
+      _longPressTriggered = false;
+      _longPressTimer = setTimeout(() => {
+        _longPressTriggered = true;
+        if (navigator.vibrate) navigator.vibrate(25);
+        actionFn();
+      }, 500);
+    }
+
+    function cancelLongPressAction() {
+      if (_longPressTimer) {
+        clearTimeout(_longPressTimer);
+        _longPressTimer = null;
+      }
+    }
+
+    function promptDeletePublicQA(wishId, qIdx) {
+      openThemeDialog({
+        title: '刪除公開提問',
+        message: '確定要刪除此提問嗎？刪除後雙方均會顯示「此信息已被刪除」。',
+        showInput: false,
+        confirmText: '確認刪除',
+        dangerConfirm: true,
+        onConfirm: () => deletePublicQA(wishId, qIdx)
+      });
+    }
+
     function openSpecificCardDetail(cardId) {
       const card = wishCards.find(c => c.id === cardId);
       if (!card) return;
@@ -2529,15 +2560,15 @@
               `;
             }
             const canDeleteQa = item.askerId && item.askerId === getCurrentUserId() && isWithinThreeMinutes(item.createdAt);
+            const qaPressAttrs = canDeleteQa
+              ? `style="-webkit-touch-callout:none;user-select:none;" ontouchstart="startLongPressAction(() => promptDeletePublicQA('${card.id}', ${qIdx}))" ontouchend="cancelLongPressAction()" ontouchmove="cancelLongPressAction()" onmousedown="startLongPressAction(() => promptDeletePublicQA('${card.id}', ${qIdx}))" onmouseup="cancelLongPressAction()" onmouseleave="cancelLongPressAction()" oncontextmenu="event.preventDefault(); promptDeletePublicQA('${card.id}', ${qIdx})"`
+              : '';
             return `
-              <div class="p-2.5 rounded-xl glass-elevated space-y-1.5">
-                <div class="flex items-center justify-between gap-2">
-                  <div class="font-bold text-[11px]">Q: ${item.q}</div>
-                  ${canDeleteQa ? `<button type="button" onclick="deletePublicQA('${card.id}', ${qIdx})" class="text-[10px] text-rose-400 underline shrink-0">刪除</button>` : ''}
-                </div>
+              <div ${qaPressAttrs} class="p-2.5 rounded-xl glass-elevated space-y-1.5">
+                <div class="font-bold text-[11px]">Q: ${item.q}</div>
                 <div class="theme-accent-text text-[11px]">A: ${item.a}</div>
                 ${isOwner ? `
-                  <div class="flex gap-1 pt-1">
+                  <div class="flex gap-1 pt-1" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()">
                     <input id="detail-reply-qa-${card.id}-${qIdx}" type="text" placeholder="輸入回答（A）..." class="flex-1 px-2 py-1 rounded bg-white/10 text-white text-[11px] focus:outline-none" />
                     <button type="button" onclick="replyCardDetailQA('${card.id}', ${qIdx})" class="px-2.5 py-1 rounded theme-accent-bg text-[10px] font-bold">回答</button>
                   </div>
@@ -3801,6 +3832,17 @@
       renderChatMessages();
     }
 
+    function promptDeleteChatMessage(msgIdx) {
+      openThemeDialog({
+        title: '刪除信息',
+        message: '確定要刪除此信息嗎？刪除後雙方對話均會顯示「此信息已被刪除」。',
+        showInput: false,
+        confirmText: '確認刪除',
+        dangerConfirm: true,
+        onConfirm: () => deleteChatMessage(msgIdx)
+      });
+    }
+
     async function deleteChatMessage(msgIdx) {
       const m = matches.find(x => x.id === activeMatchId);
       if (!m || !m.messages[msgIdx]) return;
@@ -3860,27 +3902,25 @@
         const align = isMe ? 'justify-end' : 'justify-start';
         const bubbleClass = isMe ? 'theme-accent-bg font-medium' : 'glass-elevated';
         const canRecall = isMe && isWithinThreeMinutes(msg.createdAt);
-        const deleteBtnHtml = canRecall
-          ? `<button type="button" onclick="deleteChatMessage(${idx})" class="text-[10px] opacity-80 hover:opacity-100 underline inline-flex items-center gap-0.5 ml-2"><i class="fa-solid fa-trash-can"></i>刪除</button>`
+        const pressAttrs = canRecall
+          ? `style="-webkit-touch-callout:none;user-select:none;" ontouchstart="startLongPressAction(() => promptDeleteChatMessage(${idx}))" ontouchend="cancelLongPressAction()" ontouchmove="cancelLongPressAction()" onmousedown="startLongPressAction(() => promptDeleteChatMessage(${idx}))" onmouseup="cancelLongPressAction()" onmouseleave="cancelLongPressAction()" oncontextmenu="event.preventDefault(); promptDeleteChatMessage(${idx})"`
           : '';
 
         if (msg.type === 'image') {
           return `
             <div class="flex ${align}">
-              <div class="p-1.5 rounded-2xl ${bubbleClass} max-w-[75%] space-y-1">
-                <img src="${msg.url}" onclick="openPhotoLightbox(['${msg.url}'], 0)" class="rounded-xl max-h-48 object-cover cursor-pointer" />
-                ${canRecall ? `<div class="flex justify-end px-1">${deleteBtnHtml}</div>` : ''}
+              <div ${pressAttrs} class="p-1.5 rounded-2xl ${bubbleClass} max-w-[75%]">
+                <img src="${msg.url}" onclick="if(!_longPressTriggered) openPhotoLightbox(['${msg.url}'], 0); _longPressTriggered=false;" class="rounded-xl max-h-48 object-cover cursor-pointer" />
               </div>
             </div>`;
         }
         if (msg.type === 'gift') {
           const g = PAID_GIFTS.find(x => x.id === msg.giftId) || PAID_GIFTS[0];
           return `
-            <div class="flex flex-col items-center gap-1">
-              <div class="px-3.5 py-2 rounded-2xl tier-blackgold text-amber-300 text-[11px] font-bold text-center shadow inline-flex items-center gap-1.5">
+            <div class="flex justify-center">
+              <div ${pressAttrs} class="px-3.5 py-2 rounded-2xl tier-blackgold text-amber-300 text-[11px] font-bold text-center shadow inline-flex items-center gap-1.5">
                 <i class="fa-solid fa-sparkles"></i><span>${g.name['zh-HK']} (HK$${msg.price})</span>
               </div>
-              ${canRecall ? `<button type="button" onclick="deleteChatMessage(${idx})" class="text-[10px] text-rose-400 underline">刪除</button>` : ''}
             </div>`;
         }
         if (msg.type === 'offer_card') {
@@ -3890,16 +3930,13 @@
           const statusColor = isAccepted ? 'text-emerald-400' : isDeclined ? 'text-rose-400' : 'text-amber-300';
           return `
             <div class="flex ${align}">
-              <div class="p-3.5 rounded-2xl tier-blackgold max-w-[88%] space-y-2 text-xs">
+              <div ${pressAttrs} class="p-3.5 rounded-2xl tier-blackgold max-w-[88%] space-y-2 text-xs">
                 <div class="flex items-center justify-between gap-2 text-amber-400 font-black text-[11px]">
                   <span><i class="fa-solid fa-hand-holding-dollar mr-1"></i>${t('offer_card_tag')}</span>
                   <span class="text-sm text-white">HK$${msg.offerPrice.toLocaleString()}</span>
                 </div>
                 <div class="text-[11px] text-slate-300"><i class="fa-solid fa-location-dot text-amber-400 mr-1"></i>${msg.meetup}</div>
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-[10px] font-bold ${statusColor}">${statusLabel}</span>
-                  ${canRecall ? `<button type="button" onclick="deleteChatMessage(${idx})" class="text-[10px] text-rose-400 underline">刪除</button>` : ''}
-                </div>
+                <div class="text-[10px] font-bold ${statusColor}">${statusLabel}</div>
                 ${msg.status === 'pending' ? `
                   <div class="grid grid-cols-2 gap-1.5 pt-1">
                     <button onclick="respondOfferCard(${idx}, 'accepted')" class="py-1.5 rounded-lg theme-accent-bg text-[11px] font-black">${t('btn_accept_offer')}</button>
@@ -3912,7 +3949,7 @@
         if (msg.type === 'fps_card') {
           return `
             <div class="flex ${align}">
-              <div class="p-3 rounded-2xl tier-blackgold max-w-[88%] space-y-2 text-xs">
+              <div ${pressAttrs} class="p-3 rounded-2xl tier-blackgold max-w-[88%] space-y-2 text-xs">
                 <div class="flex items-center justify-between gap-2 text-amber-400 font-black text-[11px]">
                   <span><i class="fa-solid fa-qrcode mr-1"></i>${t('direct_fps_badge')}</span>
                   ${msg.amount ? `<span>HK$${msg.amount.toLocaleString()}</span>` : ''}
@@ -3922,20 +3959,18 @@
                   <span class="truncate">${msg.refNo}</span>
                   <button onclick="copyFpsRef('${msg.refNo}')" class="px-2 py-0.5 rounded theme-accent-bg text-[10px] font-black shrink-0">${t('btn_copy_ref')}</button>
                 </div>
-                ${canRecall ? `<div class="flex justify-end"><button type="button" onclick="deleteChatMessage(${idx})" class="text-[10px] text-rose-400 underline">刪除</button></div>` : ''}
               </div>
             </div>`;
         }
         return `
           <div class="flex ${align}">
-            <div class="px-3.5 py-2.5 rounded-2xl ${bubbleClass} max-w-[82%] text-xs leading-relaxed space-y-1">
+            <div ${pressAttrs} class="px-3.5 py-2.5 rounded-2xl ${bubbleClass} max-w-[82%] text-xs leading-relaxed space-y-1">
               <div>${msg.text}</div>
               <div id="msg-tr-${idx}" class="hidden pt-1 border-t border-current/20 text-[11px] opacity-95 font-semibold"></div>
-              <div class="flex items-center justify-end gap-1">
+              <div class="flex justify-end">
                 <button onclick="translateChatBubble(${idx}, this)" class="text-[10px] opacity-75 hover:opacity-100 underline inline-flex items-center gap-1">
                   <i class="fa-solid fa-language"></i>${t('translate_btn')}
                 </button>
-                ${deleteBtnHtml}
               </div>
             </div>
           </div>`;
