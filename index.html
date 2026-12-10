@@ -312,12 +312,12 @@
               <i class="fa-solid fa-xmark"></i>
             </button>
             <button onclick="openCardDetailModal()" class="w-11 h-11 rounded-full glass-elevated flex items-center justify-center theme-accent-text text-sm active:scale-90 transition">
-              <i class="fa-solid fa-file-shield"></i>
-            </button>
-            <button onclick="superWishAction()" class="hidden w-12 h-12 rounded-full glass-card flex items-center justify-center text-sky-400 text-lg active:scale-90 transition shadow-lg">
-              <i class="fa-solid fa-star"></i>
-            </button>
-            <button onclick="swipeCard('right')" class="w-14 h-14 rounded-full theme-accent-bg flex items-center justify-center text-xl active:scale-90 transition shadow-lg">
+            <i class="fa-solid fa-file-shield"></i>
+          </button>
+          <button onclick="superWishAction()" class="hidden w-12 h-12 rounded-full glass-card flex items-center justify-center text-sky-400 text-lg active:scale-90 transition shadow-lg">
+            <i class="fa-solid fa-star"></i>
+          </button>
+          <button onclick="swipeCard('right')" class="w-14 h-14 rounded-full theme-accent-bg flex items-center justify-center text-xl active:scale-90 transition shadow-lg">
               <i class="fa-solid fa-heart"></i>
             </button>
           </div>
@@ -338,9 +338,9 @@
               <h2 class="font-bold text-base" data-i18n="post_title">發佈心願單 / 二手好物</h2>
               <p class="text-[11px] theme-muted" data-i18n="post_sub">生活急難唔限次數 · 每月上限 HK$6,000（每月 1 號重置）</p>
             </div>
-            <span class="text-[11px] px-2.5 py-1 rounded-full glass-elevated theme-accent-text font-bold shrink-0">
-              <span data-i18n="voucher_label">加推券</span>: <span id="voucherCountText">1</span>
-            </span>
+            <span class="hidden text-[11px] px-2.5 py-1 rounded-full glass-elevated theme-accent-text font-bold shrink-0">
+            <span data-i18n="voucher_label">加推券</span>: <span id="voucherCountText">1</span>
+          </span>
           </div>
 
           <div>
@@ -471,11 +471,11 @@
 
           <div class="px-3 py-1.5 bg-amber-500/10 text-[10px] text-amber-300 flex items-center justify-between gap-2">
             <span class="truncate" data-i18n="chat_notice">系統已攔截外部釣魚網址 · 過數前請先核實</span>
-            <div class="flex items-center gap-2 shrink-0">
-              <button on<button onclick="openOfferModal()" class="hidden px-2 py-0.5 rounded theme-accent-bg font-black flex items-center gap-1">
-                <i class="fa-solid fa-hand-holding-dollar"></i><span data-i18n="btn_make_offer">一鍵出價</span>
-              </button>
-              <button onclick="openModal('fpsCardModal')" class="underline font-bold flex items-center gap-1">
+           <div class="flex items-center gap-2 shrink-0">
+            <button onclick="openOfferModal()" class="hidden px-2 py-0.5 rounded theme-accent-bg font-black flex items-center gap-1">
+              <i class="fa-solid fa-hand-holding-dollar"></i><span data-i18n="btn_make_offer">一鍵出價</span>
+            </button>
+            <button onclick="openModal('fpsCardModal')" class="underline font-bold flex items-center gap-1">
                 <i class="fa-solid fa-qrcode"></i><span data-i18n="btn_send_fps_card">直付卡</span>
               </button>
             </div>
@@ -497,11 +497,11 @@
               <input type="file" accept="image/*" class="hidden" onchange="sendChatPhoto(event)" />
             </label>
             <button id="voiceRecordBtn" onclick="toggleVoiceRecord()" class="w-8 h-8 rounded-full glass-elevated flex items-center justify-center shrink-0">
-              <i class="fa-solid fa-microphone text-xs text-rose-400"></i>
-            </button>
-            <button onclick="toggleGiftDrawer()" class="hidden w-8 h-8 rounded-full glass-elevated flex items-center justify-center shrink-0">
-              <i class="fa-solid fa-gift text-xs text-amber-400"></i>
-            </button>
+            <i class="fa-solid fa-microphone text-xs text-rose-400"></i>
+          </button>
+          <button onclick="toggleGiftDrawer()" class="hidden w-8 h-8 rounded-full glass-elevated flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-gift text-xs text-amber-400"></i>
+          </button>
             <input id="chatInput" type="text" data-i18n-ph="ph_chat" placeholder="輸入訊息（禁止發送外部連結）..." onkeydown="if(event.key==='Enter') sendChatText()" class="flex-1 px-3 py-2 rounded-full glass-elevated text-xs focus:outline-none min-w-0" />
             <button onclick="triggerFreeHeart()" class="w-8 h-8 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-400 flex items-center justify-center shrink-0 active:scale-125 transition">
               <i class="fa-solid fa-heart text-xs"></i>
@@ -1610,27 +1610,8 @@
     // ==========================================
     const THEMES = [
       { id: 'obsidian-gold', name: { 'zh-HK': '黑金私人會所', 'en': 'Obsidian Gold', 'zh-CN': '黑金私人会所' }, price: 0, bg: '#07090e', card: 'rgba(16, 20, 32, 0.65)', elev: 'rgba(26, 33, 52, 0.72)', text: '#f8fafc', muted: '#94a3b8', accent: '#d4af37', accent2: '#f3e5ab', accentText: '#07090e', beast: 'minimal' },
-      { id: 'alpine-platinum', name: { 'zh-HK': '瑞士雪山白金', 'en': 'Alpine Platinum', 'zh-CN': '瑞士雪山白金' }, price: 0, bg: '#eef1f5', card: 'rgba(255, 255, 255, 0.74)', elev: 'rgba(235, 240, 246, 0.82)', text: '#0f172a', muted: '#475569', accent: '#b45309', accent2: '#d97706', accentText: '#ffffff', beast: 'minimal' },
-      { id: 'fresh-sakura', name: { 'zh-HK': '京都櫻花初雪', 'en': 'Kyoto Sakura', 'zh-CN': '京都樱花初雪' }, price: 18, bg: '#fff1f5', card: 'rgba(255, 255, 255, 0.78)', elev: 'rgba(255, 228, 236, 0.85)', text: '#1e293b', muted: '#64748b', accent: '#e11d48', accent2: '#fb7185', accentText: '#ffffff', beast: 'sakura' },
-      { id: 'fresh-matcha', name: { 'zh-HK': '宇治抹茶晨露', 'en': 'Uji Matcha Dew', 'zh-CN': '宇治抹茶晨露' }, price: 18, bg: '#f0fdf4', card: 'rgba(255, 255, 255, 0.78)', elev: 'rgba(220, 252, 231, 0.85)', text: '#14532d', muted: '#4d7c5f', accent: '#059669', accent2: '#34d399', accentText: '#ffffff', beast: 'leaf' },
-      { id: 'fresh-aegean', name: { 'zh-HK': '愛琴海晴空藍', 'en': 'Aegean Breeze', 'zh-CN': '爱琴海晴空蓝' }, price: 18, bg: '#f0f9ff', card: 'rgba(255, 255, 255, 0.78)', elev: 'rgba(224, 242, 254, 0.85)', text: '#0c4a6e', muted: '#475569', accent: '#0284c7', accent2: '#38bdf8', accentText: '#ffffff', beast: 'wave' },
-      { id: 'fresh-lavender', name: { 'zh-HK': '普羅旺斯薰衣草', 'en': 'Lavender Mist', 'zh-CN': '普罗旺斯薰衣草' }, price: 18, bg: '#faf5ff', card: 'rgba(255, 255, 255, 0.78)', elev: 'rgba(243, 232, 255, 0.85)', text: '#2e1065', muted: '#6b7280', accent: '#7c3aed', accent2: '#a78bfa', accentText: '#ffffff', beast: 'sakura' },
-      { id: 'fresh-peach', name: { 'zh-HK': '日系白桃烏龍', 'en': 'White Peach Oolong', 'zh-CN': '日系白桃乌龙' }, price: 18, bg: '#fff7ed', card: 'rgba(255, 255, 255, 0.78)', elev: 'rgba(255, 237, 213, 0.85)', text: '#431407', muted: '#78716c', accent: '#ea580c', accent2: '#fb923c', accentText: '#ffffff', beast: 'minimal' },
-      { id: 'fresh-mint', name: { 'zh-HK': '海鹽薄荷氣泡', 'en': 'Sea Salt Mint', 'zh-CN': '海盐薄荷气泡' }, price: 18, bg: '#f0fdfa', card: 'rgba(255, 255, 255, 0.78)', elev: 'rgba(204, 251, 241, 0.85)', text: '#134e4a', muted: '#527977', accent: '#0d9488', accent2: '#2dd4bf', accentText: '#ffffff', beast: 'wave' },
-      { id: 'z-aries', name: { 'zh-HK': '白羊 · 烈焰神羊', 'en': 'Aries · Crimson Ram', 'zh-CN': '白羊 · 烈焰神羊' }, price: 18, bg: '#130609', card: 'rgba(30, 11, 16, 0.56)', elev: 'rgba(46, 17, 25, 0.65)', text: '#fff1f2', muted: '#fda4af', accent: '#f43f5e', accent2: '#fb923c', accentText: '#ffffff', beast: 'aries' },
-      { id: 'z-taurus', name: { 'zh-HK': '金牛 · 翡翠聖牛', 'en': 'Taurus · Jade Bull', 'zh-CN': '金牛 · 翡翠圣牛' }, price: 18, bg: '#05120d', card: 'rgba(12, 30, 22, 0.56)', elev: 'rgba(19, 46, 34, 0.65)', text: '#ecfdf5', muted: '#6ee7b7', accent: '#10b981', accent2: '#fbbf24', accentText: '#05120d', beast: 'taurus' },
-      { id: 'z-gemini', name: { 'zh-HK': '雙子 · 琥珀雙星', 'en': 'Gemini · Amber Twins', 'zh-CN': '双子 · 琥珀双星' }, price: 18, bg: '#120e04', card: 'rgba(30, 23, 8, 0.56)', elev: 'rgba(46, 35, 12, 0.65)', text: '#fefce8', muted: '#fde047', accent: '#eab308', accent2: '#38bdf8', accentText: '#120e04', beast: 'gemini' },
-      { id: 'z-cancer', name: { 'zh-HK': '巨蟹 · 月華銀潮', 'en': 'Cancer · Lunar Silver', 'zh-CN': '巨蟹 · 月华银潮' }, price: 18, bg: '#070e17', card: 'rgba(15, 26, 42, 0.56)', elev: 'rgba(23, 39, 64, 0.65)', text: '#f8fafc', muted: '#cbd5e1', accent: '#94a3b8', accent2: '#e2e8f0', accentText: '#070e17', beast: 'cancer' },
-      { id: 'z-leo', name: { 'zh-HK': '獅子 · 帝王雄獅', 'en': 'Leo · Sovereign Lion', 'zh-CN': '狮子 · 帝王雄狮' }, price: 18, bg: '#140b03', card: 'rgba(34, 20, 7, 0.56)', elev: 'rgba(52, 30, 10, 0.65)', text: '#fffbeb', muted: '#fcd34d', accent: '#f59e0b', accent2: '#fde047', accentText: '#140b03', beast: 'leo' },
-      { id: 'z-virgo', name: { 'zh-HK': '處女 · 墨玉星芒', 'en': 'Virgo · Celadon Star', 'zh-CN': '处女 · 墨玉星芒' }, price: 18, bg: '#061111', card: 'rgba(13, 30, 30, 0.56)', elev: 'rgba(20, 46, 46, 0.65)', text: '#f0fdfa', muted: '#5eead4', accent: '#14b8a6', accent2: '#cbd5e1', accentText: '#061111', beast: 'virgo' },
-      { id: 'z-libra', name: { 'zh-HK': '天秤 · 玫瑰金衡', 'en': 'Libra · Rose Scales', 'zh-CN': '天秤 · 玫瑰金衡' }, price: 18, bg: '#14070e', card: 'rgba(32, 13, 24, 0.56)', elev: 'rgba(48, 20, 36, 0.65)', text: '#fdf2f8', muted: '#f9a8d4', accent: '#ec4899', accent2: '#fcd34d', accentText: '#14070e', beast: 'libra' },
-      { id: 'z-scorpio', name: { 'zh-HK': '天蠍 · 魅影玄蠍', 'en': 'Scorpio · Phantom', 'zh-CN': '天蝎 · 魅影玄蝎' }, price: 18, bg: '#0c0514', card: 'rgba(22, 10, 36, 0.56)', elev: 'rgba(34, 16, 56, 0.65)', text: '#faf5ff', muted: '#d8b4fe', accent: '#a855f7', accent2: '#f43f5e', accentText: '#ffffff', beast: 'scorpio' },
-      { id: 'z-sagittarius', name: { 'zh-HK': '射手 · 蒼穹神箭', 'en': 'Sagittarius · Archer', 'zh-CN': '射手 · 苍穹神箭' }, price: 18, bg: '#050917', card: 'rgba(12, 20, 46, 0.56)', elev: 'rgba(18, 30, 68, 0.65)', text: '#eef2ff', muted: '#a5b4fc', accent: '#6366f1', accent2: '#fbbf24', accentText: '#ffffff', beast: 'sagittarius' },
-      { id: 'z-capricorn', name: { 'zh-HK': '摩羯 · 玄武神獸', 'en': 'Capricorn · Obsidian', 'zh-CN': '摩羯 · 玄武神兽' }, price: 18, bg: '#0b0c0e', card: 'rgba(22, 24, 29, 0.58)', elev: 'rgba(34, 37, 44, 0.68)', text: '#f4f4f5', muted: '#a1a1aa', accent: '#d4af37', accent2: '#f3e5ab', accentText: '#0b0c0e', beast: 'capricorn' },
-      { id: 'z-aquarius', name: { 'zh-HK': '水瓶 · 冰川星湧', 'en': 'Aquarius · Glacier', 'zh-CN': '水瓶 · 冰川星涌' }, price: 18, bg: '#040e14', card: 'rgba(10, 28, 38, 0.56)', elev: 'rgba(16, 42, 58, 0.65)', text: '#f0f9ff', muted: '#7dd3fc', accent: '#0ea5e9', accent2: '#38bdf8', accentText: '#040e14', beast: 'aquarius' },
-      { id: 'z-pisces', name: { 'zh-HK': '雙魚 · 幻海雙鯤', 'en': 'Pisces · Astral Koi', 'zh-CN': '双鱼 · 幻海双鲲' }, price: 18, bg: '#0e0717', card: 'rgba(25, 14, 40, 0.56)', elev: 'rgba(38, 22, 60, 0.65)', text: '#f5f3ff', muted: '#c4b5fd', accent: '#8b5cf6', accent2: '#38bdf8', accentText: '#ffffff', beast: 'pisces' }
+      { id: 'alpine-platinum', name: { 'zh-HK': '瑞士雪山白金', 'en': 'Alpine Platinum', 'zh-CN': '瑞士雪山白金' }, price: 0, bg: '#eef1f5', card: 'rgba(255, 255, 255, 0.74)', elev: 'rgba(235, 240, 246, 0.82)', text: '#0f172a', muted: '#475569', accent: '#b45309', accent2: '#d97706', accentText: '#ffffff', beast: 'minimal' }
     ];
-
     let userState = JSON.parse(localStorage.getItem('sw_user_state_v11')) || {
       name: '創始體驗伯樂 #8821',
       avatarUrl: '',
@@ -2001,7 +1982,7 @@
     // ==========================================
     let wishCards = [
       {
-        id: 'w-1', username: '梓軒 · HKBU Music Year 1', categoryKey: 'cat_talent', amount: 1450, boosted: true, hasReceipt: true, directFps: true, condKey: 'cond_service', meetup: '官方 FPS 直付', isMine: true, reserved: false, fulfilled: false,
+        id: 'w-1', username: '梓軒 · HKBU Music Year 1', categoryKey: 'cat_talent', amount: 1450, boosted: true, hasReceipt: true, directFps: true, condKey: 'cond_service', meetup: '官方 FPS 直付', isMine: false, reserved: false, fulfilled: false,
         title: 'ABRSM 八級大提琴一對一考級課程學費',
         story: '下個月考八級，差最後四堂伴奏及模擬試堂費。可提供音樂學院正式繳費單及官方 FPS 二維碼直接代繳，考完一定錄一首大提琴曲致謝贊助人。',
         image: 'https://images.unsplash.com/photo-1511192336575-5a79af67a629?auto=format&fit=crop&w=800&q=80',
@@ -2027,20 +2008,6 @@
         story: '前晚喺元朗村屋救起嚴重脫水嘅流浪唐貓，獸醫診斷急性尿道阻塞需即時導尿及留院觀察。已上傳註冊獸醫診所正式報價單，可透過診所官方 FPS 直接入數至診所戶口。',
         image: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=800&q=80',
         qas: [{ q: '請問係邊間註冊獸醫診所？可否直接入數去診所？', a: '元朗區註冊動物診所，配對後可於聊天室發送印有診所抬頭及病歷編號嘅官方 FPS 帳單直付！' }]
-      },
-      {
-        id: 'w-4', username: 'Jason · PolyU Design Grad', categoryKey: 'cat_secondhand', amount: 1280, boosted: true, hasReceipt: true, directFps: false, condKey: 'cond_95new', meetup: '紅磡 / 旺角站面交', isMine: true, reserved: false, fulfilled: false,
-        title: '95新 Wacom Intuos Pro 專業繪圖板（連原裝盒及單據）',
-        story: '畢業轉行低價半賣半送俾設計系師弟妹，機身無花痕，附原裝感壓筆及百老匯購買單據，歡迎港鐵沿線試機面交或小議出價。',
-        image: 'https://images.unsplash.com/photo-1587614382346-4ec70e388b28?auto=format&fit=crop&w=800&q=80',
-        qas: []
-      },
-      {
-        id: 'w-5', username: 'Chloe · HKU Arts Year 4', categoryKey: 'cat_secondhand', amount: 650, boosted: false, hasReceipt: true, directFps: false, condKey: 'cond_brandnew', meetup: '香港大學站 / 順豐', isMine: false, reserved: false, fulfilled: false,
-        title: '全新未開封 Sony WH-CH720N 降噪藍牙耳機（大學迎新獎品）',
-        story: '學校比賽獎品全新未拆封，平讓給需要溫書隔音的同學，附保養貼紙，可港大站交收或出價商議。',
-        image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80',
-        qas: []
       }
     ];
 
