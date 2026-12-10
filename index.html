@@ -57,6 +57,7 @@
       transition: background-color 0.4s ease, color 0.3s ease;
     }
 
+    /* 移除 100dvh，直接以 fixed 四邊貼實螢幕最底 */
     #appShell {
       position: fixed;
       top: 0;
@@ -280,7 +281,6 @@
       color: transparent;
       animation: tierAuraFlow 2.5s linear infinite;
     }
-
     .crest-pill {
       position: relative;
       overflow: hidden;
@@ -339,12 +339,14 @@
 </head>
 <body>
 
+  <!-- 底層透視星象儀與神獸圖騰 -->
   <div id="celestialStage">
     <div class="astrolabe-ring"></div>
     <div class="astrolabe-ring-inner"></div>
     <div id="beastArtLayer"></div>
   </div>
 
+  <!-- 全服至尊皇冠彈出橫額 -->
   <div id="globalServerBanner" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[10000] w-[94%] max-w-sm px-4 py-3 rounded-2xl tier-blackgold text-amber-300 shadow-2xl flex items-center gap-3">
     <div class="w-9 h-9 rounded-xl theme-accent-bg flex items-center justify-center shrink-0 shadow">
       <i class="fa-solid fa-crown text-sm"></i>
@@ -355,7 +357,10 @@
     </div>
   </div>
 
+  <!-- 原生固定外殼 -->
   <div id="appShell">
+
+    <!-- 頂部清晰實色導航列 -->
     <header class="shrink-0 z-30 px-4 pt-header-safe pb-3 flex items-center justify-between border-b" style="background-color: var(--bg-main); border-color: var(--border-color);">
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-xl theme-accent-bg flex items-center justify-center font-black text-xs tracking-wider shadow-md">SW</div>
@@ -380,10 +385,14 @@
       </div>
     </header>
 
+    <!-- 中間獨立順滑滾動區 -->
     <main id="mainScrollArea" class="px-4 pt-3 pb-10 no-scrollbar relative">
+
+      <!-- ==================== TAB 1: 探索心願（純滑卡） & 二手好物（獨立純網格） ==================== -->
       <section id="tab-discover" class="space-y-2.5">
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="categoryBar"></div>
 
+        <!-- 僅於「二手好物」顯示：關鍵字搜尋欄 -->
         <div id="secondhandSearchRow" class="hidden">
           <div class="relative">
             <i class="fa-solid fa-magnifying-glass text-xs theme-muted absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -406,6 +415,7 @@
           </button>
         </div>
 
+        <!-- 視圖 A：心願專屬純滑卡模式 -->
         <div id="swipeViewWrapper" class="space-y-2">
           <div id="cardStack" class="card-stack"></div>
 
@@ -414,23 +424,25 @@
               <i class="fa-solid fa-xmark"></i>
             </button>
             <button onclick="openCardDetailModal()" class="w-11 h-11 rounded-full glass-elevated flex items-center justify-center theme-accent-text text-sm active:scale-90 transition">
-              <i class="fa-solid fa-file-shield"></i>
-            </button>
-            <button onclick="superWishAction()" class="hidden w-12 h-12 rounded-full glass-card flex items-center justify-center text-sky-400 text-lg active:scale-90 transition shadow-lg">
-              <i class="fa-solid fa-star"></i>
-            </button>
-            <button onclick="swipeCard('right')" class="w-14 h-14 rounded-full theme-accent-bg flex items-center justify-center text-xl active:scale-90 transition shadow-lg">
+            <i class="fa-solid fa-file-shield"></i>
+          </button>
+          <button onclick="superWishAction()" class="hidden w-12 h-12 rounded-full glass-card flex items-center justify-center text-sky-400 text-lg active:scale-90 transition shadow-lg">
+            <i class="fa-solid fa-star"></i>
+          </button>
+          <button onclick="swipeCard('right')" class="w-14 h-14 rounded-full theme-accent-bg flex items-center justify-center text-xl active:scale-90 transition shadow-lg">
               <i class="fa-solid fa-heart"></i>
             </button>
           </div>
           <p class="text-center text-[11px] theme-muted pb-2" data-i18n="swipe_hint">左滑略過 · 點中間核實單據及問答 · 右滑進入1對1對話</p>
         </div>
 
+        <!-- 視圖 B：二手好物專屬雙列櫥窗網格模式 -->
         <div id="gridViewWrapper" class="hidden space-y-2.5 pb-4">
           <div id="marketplaceGrid" class="grid grid-cols-2 gap-2.5"></div>
         </div>
       </section>
 
+      <!-- ==================== TAB 2: 發佈心願 / 二手好物 ==================== -->
       <section id="tab-post" class="hidden space-y-4 pb-6">
         <div class="glass-card rounded-2xl p-4 space-y-3.5">
           <div class="flex items-center justify-between gap-2">
@@ -439,8 +451,8 @@
               <p class="text-[11px] theme-muted" data-i18n="post_sub">生活急難唔限次數 · 每月上限 HK$6,000（每月 1 號重置）</p>
             </div>
             <span class="hidden text-[11px] px-2.5 py-1 rounded-full glass-elevated theme-accent-text font-bold shrink-0">
-              <span data-i18n="voucher_label">加推券</span>: <span id="voucherCountText">0</span>
-            </span>
+            <span data-i18n="voucher_label">加推券</span>: <span id="voucherCountText">1</span>
+          </span>
           </div>
 
           <div>
@@ -459,6 +471,7 @@
             </div>
           </div>
 
+          <!-- 生活急難專屬限制與每月 1 號重置實時倒數提示框 -->
           <div id="emergencyLimitBanner" class="hidden p-3 rounded-xl border text-xs space-y-1" style="background-color: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.45); color: var(--text-main);">
             <div class="flex items-center justify-between font-bold">
               <span class="theme-accent-text"><i class="fa-solid fa-clock-rotate-left mr-1"></i>生活急難保障額度</span>
@@ -528,6 +541,7 @@
             <div class="grid grid-cols-2 gap-2" id="postBoostOptions"></div>
           </div>
 
+          <!-- 強制勾選：法定真實性與反洗黑錢反詐騙聲明 -->
           <label class="p-3 rounded-xl border flex items-start gap-2.5 cursor-pointer" style="background-color: rgba(244, 63, 94, 0.12); border-color: rgba(244, 63, 94, 0.45); color: var(--text-main);">
             <input id="wishTruthCheckbox" type="checkbox" class="mt-0.5 w-4 h-4 accent-amber-500 shrink-0" />
             <span class="text-[11px] font-medium leading-relaxed" data-i18n="post_truth_declaration">
@@ -541,6 +555,7 @@
         </div>
       </section>
 
+      <!-- ==================== TAB 3: 對話 ==================== -->
       <section id="tab-chat" class="hidden space-y-3 pb-4">
         <div id="chatListView" class="space-y-2.5">
           <div class="flex items-center justify-between">
@@ -551,6 +566,7 @@
         </div>
 
         <div id="chatRoomView" class="hidden flex flex-col h-[70vh] glass-card rounded-2xl overflow-hidden">
+          <!-- 頂部對方資料與確認圓夢 / 舉報 -->
           <div class="p-3 border-b flex items-center justify-between shrink-0" style="border-color: var(--border-color);">
             <div class="flex items-center gap-2 min-w-0">
               <button onclick="closeChatRoom()" class="w-8 h-8 rounded-lg glass-elevated flex items-center justify-center shrink-0">
@@ -576,6 +592,7 @@
             </div>
           </div>
 
+          <!-- 防詐騙提示與直付卡按鈕 -->
           <div class="px-3 py-1.5 bg-amber-500/10 text-[10px] text-amber-300 flex items-center justify-between gap-2 shrink-0">
             <span class="truncate" data-i18n="chat_notice">系統已攔截外部釣魚網址 · 過數前請先核實</span>
             <div class="flex items-center gap-2 shrink-0">
@@ -588,8 +605,10 @@
             </div>
           </div>
 
+          <!-- 中間對話氣泡滾動區（flex-1 撐開空間，將打字列壓在最底） -->
           <div id="chatMessagesBox" class="flex-1 min-h-0 p-3 overflow-y-auto space-y-2.5 no-scrollbar"></div>
 
+          <!-- 隱藏特效禮品抽屜 -->
           <div id="giftDrawer" class="hidden p-3 border-t glass-elevated space-y-2 shrink-0" style="border-color: var(--border-color);">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold theme-accent-text"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i><span data-i18n="gift_drawer_title">尊尚全屏特效禮品</span></span>
@@ -598,12 +617,14 @@
             <div class="grid grid-cols-3 gap-2" id="paidGiftsGrid"></div>
           </div>
 
+          <!-- 底部：快捷破冰問句列（貼在輸入框正上方） -->
           <div id="chatQuickPrompts" class="px-2.5 py-1.5 border-t flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0" style="border-color: var(--border-color); background-color: var(--bg-main);">
             <button type="button" onclick="sendQuickPrompt(this.textContent)" data-i18n="qp_1" class="px-2.5 py-1 rounded-full glass-elevated text-[10px] font-semibold whitespace-nowrap shrink-0 active:scale-95 transition">你好，想了解一下單據細節</button>
             <button type="button" onclick="sendQuickPrompt(this.textContent)" data-i18n="qp_2" class="px-2.5 py-1 rounded-full glass-elevated text-[10px] font-semibold whitespace-nowrap shrink-0 active:scale-95 transition">可否發送機構官方單據及 FPS 直付卡？</button>
             <button type="button" onclick="sendQuickPrompt(this.textContent)" data-i18n="qp_3" class="px-2.5 py-1 rounded-full glass-elevated text-[10px] font-semibold whitespace-nowrap shrink-0 active:scale-95 transition">已核實資料，我想支持你圓夢！</button>
           </div>
 
+          <!-- 最底：相片、錄音、打字輸入框、送心、發送 -->
           <div class="p-2.5 border-t flex items-center gap-1.5 shrink-0" style="border-color: var(--border-color); background-color: var(--bg-main);">
             <label class="w-8 h-8 rounded-full glass-elevated flex items-center justify-center cursor-pointer shrink-0">
               <i class="fa-solid fa-image text-xs theme-accent-text"></i>
@@ -626,6 +647,7 @@
         </div>
       </section>
 
+      <!-- ==================== TAB 4: 伯樂榜 ==================== -->
       <section id="tab-badges" class="hidden space-y-3.5 pb-6">
         <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl glass-elevated">
           <button onclick="switchHonorSubTab('cards')" id="subBtn-cards" class="py-2 rounded-lg text-xs font-bold theme-accent-bg" data-i18n="sub_cards">42張榮譽卡冊</button>
@@ -639,7 +661,7 @@
               <h2 class="font-bold text-sm" data-i18n="honor_book_title">六階榮譽圖鑑（42 張）</h2>
               <p class="text-[11px] theme-muted mt-0.5" data-i18n="honor_book_sub">點擊任何已解鎖榮譽卡即可生成專屬分享卡</p>
             </div>
-            <span id="unlockedBadgeCount" class="text-sm font-black theme-accent-text shrink-0">0/42</span>
+            <span id="unlockedBadgeCount" class="text-sm font-black theme-accent-text shrink-0">18/42</span>
           </div>
 
           <div class="flex gap-1.5 overflow-x-auto no-scrollbar" id="honorSeriesBar"></div>
@@ -662,6 +684,7 @@
         </div>
       </section>
 
+      <!-- ==================== TAB 5: 我的 ==================== -->
       <section id="tab-profile" class="hidden space-y-4 pb-6">
         <div class="flex items-center justify-between px-1">
           <h2 class="font-bold text-base">我的帳戶</h2>
@@ -700,8 +723,8 @@
               </div>
               <h2 id="profileDisplayName" class="font-bold text-base mt-1.5 truncate">創始體驗伯樂 #8821</h2>
               <p class="text-[11px] theme-muted">
-                <span data-i18n="stat_completed">累計圓夢</span>: <span id="statCompletedCount" class="font-bold theme-accent-text">0</span>
-              </p>
+              <span data-i18n="stat_completed">累計圓夢</span>: <span id="statCompletedCount" class="font-bold theme-accent-text">0</span>
+            </p>
             </div>
           </div>
 
@@ -731,6 +754,32 @@
           <div id="myPostedWishesList" class="space-y-2.5"></div>
         </div>
 
+        <div class="hidden glass-card rounded-2xl p-4 space-y-3">
+
+          <div class="p-3.5 rounded-xl tier-blackgold flex items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-black text-amber-300" data-i18n="vip_card_title">黑金尊享 VIP 會籍</div>
+              <p class="text-[11px] text-slate-300 mt-0.5" data-i18n="vip_card_desc">暢用全套透底神獸星座主題 · 無限次伯樂直達 · 榜單流光框</p>
+            </div>
+            <button onclick="purchaseItem('vip', 68)" id="vipBuyBtn" class="px-3.5 py-2 rounded-xl theme-accent-bg text-xs font-black shrink-0 shadow">
+              HK$68/月
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="p-3 rounded-xl glass-elevated space-y-1.5">
+              <div class="text-xs font-bold" data-i18n="boost_3h_name">3小時快閃加推券</div>
+              <p class="text-[10px] theme-muted" data-i18n="boost_3h_desc">3:1 比例高頻插播</p>
+              <button onclick="purchaseItem('boost3h', 18)" class="w-full py-1.5 rounded-lg theme-accent-bg text-xs font-bold">HK$18</button>
+            </div>
+            <div class="p-3 rounded-xl glass-elevated space-y-1.5">
+              <div class="text-xs font-bold" data-i18n="boost_24h_name">24小時精選加推券</div>
+              <p class="text-[10px] theme-muted" data-i18n="boost_24h_desc">全天優先輪播標籤</p>
+              <button onclick="purchaseItem('boost24h', 38)" class="w-full py-1.5 rounded-lg theme-accent-bg text-xs font-bold">HK$38</button>
+            </div>
+          </div>
+        </div>
+
         <div class="glass-card rounded-2xl p-4 space-y-3">
           <h3 class="font-bold text-sm flex items-center gap-1.5">
             <i class="fa-solid fa-wand-sparkles theme-accent-text"></i>
@@ -750,6 +799,7 @@
       </section>
     </main>
 
+    <!-- 底部固定 5 分頁導航列 -->
     <nav class="shrink-0 z-30 border-t px-2 pt-2 pb-nav-safe grid grid-cols-5" style="background-color: var(--bg-main); border-color: var(--border-color);">
       <button onclick="switchTab('discover')" class="nav-btn flex flex-col items-center gap-1 theme-accent-text" data-tab="discover">
         <i class="fa-solid fa-compass text-base"></i>
@@ -775,10 +825,11 @@
     </nav>
   </div>
 
+  <!-- 全屏主題預覽懸浮控制條 -->
   <div id="themePreviewBar" class="hidden fixed bottom-16 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-sm px-3.5 py-2.5 rounded-2xl tier-blackgold shadow-2xl flex items-center justify-between gap-2">
     <div class="min-w-0">
       <div class="text-[10px] text-amber-400 font-bold tracking-wider" data-i18n="preview_badge">預覽試戴中</div>
-      <div id="previewThemeTitle" class="text-xs font-bold text-white truncate">黑金私人會所</div>
+      <div id="previewThemeTitle" class="text-xs font-bold text-white truncate">白羊座</div>
     </div>
     <div class="flex items-center gap-1.5 shrink-0">
       <button onclick="cancelThemePreview()" class="px-2.5 py-1.5 rounded-xl bg-white/10 text-white text-xs font-semibold" data-i18n="btn_exit">退出</button>
@@ -786,6 +837,7 @@
     </div>
   </div>
 
+  <!-- ==================== 彈窗 1：品牌理念 ==================== -->
   <div id="philosophyModal" class="hidden fixed inset-0 z-[9995] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card rounded-3xl max-w-sm w-full p-5 space-y-4">
       <div class="flex items-center justify-between">
@@ -800,10 +852,11 @@
         <p data-i18n="phil_p1">在香港這座節奏急促的城市，許多有潛質的大專生、追夢音樂人以及遇到突發難關的市民，往往只差一位願意伸出援手的伯樂。</p>
         <p data-i18n="phil_p2">SwipeWish HK 致力建立高雅、透明、講求真實單據核實的點對點互助社群，不經中間抽成，並為每位熱心贊助人刻下專屬榮譽印記。</p>
       </div>
-      <button onclick="closeModal('philosophyModal')" class="w-full py-3 rounded-xl theme-accent-bg font-bold text-xs" data-i18n="phil_btn">收到你</button>
+      <button onclick="closeModal('philosophyModal')" class="w-full py-3 rounded-xl theme-accent-bg font-bold text-xs" data-i18n="phil_btn">開始探索</button>
     </div>
   </div>
 
+  <!-- ==================== 彈窗 2：卡片／商品詳情與公開 Q&A ==================== -->
   <div id="cardDetailModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
     <div class="glass-card rounded-3xl max-w-sm w-full max-h-[85vh] flex flex-col overflow-hidden">
       <div class="p-4 border-b flex items-center justify-between" style="border-color: var(--border-color);">
@@ -820,6 +873,7 @@
     </div>
   </div>
 
+  <!-- ==================== 彈窗 3：登入 / 註冊 ==================== -->
   <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card rounded-3xl max-w-sm w-full p-5 space-y-3.5">
       <div class="flex items-center justify-between">
@@ -833,9 +887,22 @@
         <button type="button" onclick="handleAuth('login')" class="py-2.5 rounded-xl glass-elevated font-bold text-xs" data-i18n="btn_login">登入</button>
         <button type="button" onclick="handleAuth('signup')" class="py-2.5 rounded-xl theme-accent-bg font-bold text-xs" data-i18n="btn_signup">註冊</button>
       </div>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button type="button" onclick="socialLogin('apple')" class="py-2 rounded-xl bg-white text-black font-bold text-xs flex items-center justify-center gap-1"><i class="fa-brands fa-apple"></i> Apple</button>
+        <button type="button" onclick="socialLogin('google')" class="py-2 rounded-xl bg-white text-slate-800 border border-slate-200 font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+          </svg>
+          <span>Google</span>
+        </button>
+      </div>
     </div>
   </div>
 
+  <!-- ==================== 彈窗 4：完整香港法律合規、反洗黑錢、反詐騙與稅務條款 ==================== -->
   <div id="termsModal" class="hidden fixed inset-0 z-[9995] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card rounded-3xl max-w-sm w-full max-h-[84vh] flex flex-col overflow-hidden text-xs leading-relaxed">
       <div class="p-4 border-b flex items-center justify-between" style="border-color: var(--border-color);">
@@ -843,10 +910,13 @@
         <button onclick="closeModal('termsModal')" class="w-8 h-8 rounded-full glass-elevated flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="p-4 overflow-y-auto space-y-3 no-scrollbar">
-        <p><strong>1. 平台性質與零資金託管：</strong>SwipeWish HK 僅為資訊發佈及點對點通訊技術供應商，絕不代收、託管、結算或經手任何用戶間之捐贈或二手買賣款項。</p>
-        <p><strong>2. 反洗黑錢及可疑交易舉報：</strong>嚴禁利用本平台進行虛假心願、代他人收付款項或清洗犯罪得益。違規紀錄將依法保存並配合執法機構調查。</p>
-        <p><strong>3. 反詐騙與反釣魚：</strong>嚴禁偽造單據、一單多籌、無牌放債、色情交易及發送釣魚連結。</p>
-        <p><strong>4. 非慈善機構及稅務聲明：</strong>本平台並非《稅務條例》第 88 條認可慈善機構，用戶間贈與不可用作扣稅。</p>
+        <p><strong>1. 平台性質與零資金託管（香港法例第 584 章及第 615 章）：</strong>SwipeWish HK 僅為資訊發佈及點對點通訊技術供應商，絕不代收、託管、結算或經手任何用戶間之捐贈或二手買賣款項。所有交收及資金往來均由用戶自行承擔風險並於平台以外獨立完成。</p>
+        <p><strong>2. 反洗黑錢及可疑交易舉報（香港法例第 455 章《有組織及嚴重罪行條例》第 25 及 25A 條）：</strong>嚴禁任何人士利用本平台進行自買自賣、虛假心願、代他人收付款項、借用傀儡戶口或清洗犯罪得益。其中「生活急難」類別唔限發佈次數，每月累計上限為 HK$6,000（每月 1 號 00:00 自動重置額度）；大專學費、才藝進修及二手好物須提供相應官方單據或實物核實。如本平台發現異常高頻配對或懷疑涉及洗錢活動，將即時凍結帳號、保存相關紀錄，並依法向香港<strong>聯合財富情報組（JFIU）</strong>提交可疑交易報告（STR）。</p>
+        <p><strong>3. 反詐騙、反釣魚與嚴禁違法行為（第 210 章、第 200 章、第 163 章及第 390 章）：</strong>嚴禁任何欺詐、偽造或竄改單據文書、一單多籌、無牌放債招攬、色情交易、性騷擾及發送釣魚連結。同時嚴禁任何活體動物買賣、繁育及「有償領養」（香港法例第 139B 章），「毛孩圓夢」僅限註冊獸醫診所醫療帳單直付及救助物資核實。用戶在過數前須自行核實官方帳單真偽，並建議使用香港警方「防騙視伏器（Scameter）」查核收款號碼。違規帳號將被即時永久停權，相關證據將移交香港警務處。</p>
+        <p><strong>4. 非慈善機構及稅務聲明（香港法例第 112 章《稅務條例》第 88 條）：</strong>SwipeWish HK 並非根據《稅務條例》第 88 條獲豁免繳稅之慈善機構。用戶之間透過本平台配對而進行之任何點對點資助、代繳帳單或贈與均屬私人性質，<strong>不可用作香港或任何地區之稅務扣減</strong>，本平台亦不會就任何用戶間之資助發出扣稅收據。</p>
+        <p><strong>5. 數碼服務與虛擬道具（香港法例第 362 章《商品説明條例》）：</strong>本平台銷售之 VIP 會籍、星座主題皮膚、曝光加推券及聊天室特效禮品，均屬即時交付之數碼娛樂及功能服務權益，<strong>不具備任何現金價值、不可轉讓、不可退款及不可提現</strong>。</p>
+        <p><strong>6. 收集個人資料聲明（香港法例第 486 章《個人資料（私隱）條例》）：</strong>用戶自願上傳之頭像、單據相片及通訊內容僅用於提供平台服務、安全風控審核及依法配合執法機構調查。用戶上傳單據前須自行遮蓋香港身份證號碼、銀行戶口及詳細住址，並可隨時要求查閱或刪除其個人資料。</p>
+        <p><strong>7. 跨境使用及管轄法律：</strong>本平台面向香港及全球合資格用戶提供服務；香港以外地區用戶須自行確保符合當地法例。本協議受中華人民共和國香港特別行政區法律管轄，任何爭議均受香港法院專屬司法管轄。</p>
       </div>
       <div class="p-3 border-t" style="border-color: var(--border-color);">
         <button onclick="closeModal('termsModal')" class="w-full py-2.5 rounded-xl theme-accent-bg font-bold" data-i18n="btn_agree">我已閱讀並同意上述條款</button>
@@ -854,6 +924,7 @@
     </div>
   </div>
 
+  <!-- ==================== 彈窗 5：專屬榮譽卡預覽與多平台一鍵分享 ==================== -->
   <div id="posterModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass-card rounded-3xl max-w-sm w-full p-4 space-y-3 text-center">
       <div class="flex items-center justify-between">
@@ -864,6 +935,7 @@
         <img id="generatedPosterImg" src="" class="w-full h-auto object-contain" />
       </div>
       <p class="text-[11px] theme-muted" data-i18n="honor_card_share_hint">選擇以下平台即時分享你嘅榮譽卡或心願連結</p>
+
       <div class="grid grid-cols-4 gap-2 pt-1">
         <button onclick="shareToWhatsApp()" class="py-2.5 px-1 rounded-xl bg-[#25D366]/20 border border-[#25D366]/40 text-[#25D366] flex flex-col items-center gap-1 active:scale-95 transition">
           <i class="fa-brands fa-whatsapp text-base"></i>
@@ -885,6 +957,7 @@
     </div>
   </div>
 
+  <!-- ==================== 彈窗 6：上傳文件及官方 FPS 直付教學 ==================== -->
   <div id="uploadGuideModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass-card rounded-3xl max-w-sm w-full max-h-[84vh] flex flex-col overflow-hidden text-xs leading-relaxed">
       <div class="p-4 border-b flex items-center justify-between" style="border-color: var(--border-color);">
@@ -894,37 +967,42 @@
         </h3>
         <button onclick="closeModal('uploadGuideModal')" class="w-8 h-8 rounded-full glass-elevated flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
       </div>
+
       <div class="p-4 overflow-y-auto space-y-3.5 no-scrollbar">
         <div class="p-3 rounded-2xl glass-elevated space-y-1.5">
           <div class="font-bold theme-accent-text text-xs" data-i18n="guide_s1_title">1. 各分類建議上傳證明文件</div>
           <ul class="space-y-1 text-[11px] theme-muted list-disc pl-4">
-            <li data-i18n="guide_s1_1">大專學費：大專學生證、學校官方繳費單或實習書單。</li>
-            <li data-i18n="guide_s1_2">才藝進修：音樂學院／考試局報名收據或樂器維修單。</li>
-            <li data-i18n="guide_s1_3">生活急難：公立／私家醫院覆診紙、緊急維修報價單或相關證明。</li>
-            <li data-i18n="guide_s1_4">二手好物：實物多角度相片及原裝單據。</li>
+            <li data-i18n="guide_s1_1"><strong>大專學費：</strong>大專學生證、學校官方繳費單（Debit Note）或實習書單。</li>
+            <li data-i18n="guide_s1_2"><strong>才藝進修：</strong>音樂學院／考試局（如 ABRSM）報名收據或樂器維修單。</li>
+            <li data-i18n="guide_s1_3"><strong>生活急難：</strong>公立／私家醫院覆診紙、緊急維修報價單或相關證明。</li>
+            <li data-i18n="guide_s1_4"><strong>二手好物：</strong>實物多角度相片（附手寫當日紙條防盜圖）及原裝單據。</li>
           </ul>
         </div>
+
         <div class="p-3 rounded-2xl bg-rose-500/10 border border-rose-500/30 space-y-1.5">
           <div class="font-bold text-rose-400 text-xs flex items-center gap-1">
             <i class="fa-solid fa-eye-slash"></i>
             <span data-i18n="guide_s2_title">2. 上傳前務必遮蓋 3 樣個人私隱</span>
           </div>
-          <p class="text-[11px] text-slate-200" data-i18n="guide_s2_desc">請先塗黑：① 香港身份證號碼、② 個人銀行戶口號碼、③ 詳細住址。</p>
+          <p class="text-[11px] text-slate-200" data-i18n="guide_s2_desc">請先用手機相簿畫筆塗黑：<strong>① 香港身份證號碼</strong>、<strong>② 個人銀行戶口號碼</strong>、<strong>③ 詳細住址</strong>。只需清晰保留「機構名稱、項目及金額」即可。</p>
         </div>
+
         <div class="p-3 rounded-2xl tier-blackgold space-y-1.5">
           <div class="font-bold text-amber-300 text-xs flex items-center gap-1">
             <i class="fa-solid fa-qrcode"></i>
             <span data-i18n="guide_s3_title">3. 讓伯樂最放心的「官方 FPS 直付法」</span>
           </div>
-          <p class="text-[11px] text-slate-200" data-i18n="guide_s3_desc">配對後於聊天室傳送官方帳單，伯樂可掃碼直接繳付予機構。</p>
+          <p class="text-[11px] text-slate-200" data-i18n="guide_s3_desc">各大專院校學費單、醫院及水電煤帳單右上角均印有<strong>官方轉數快（FPS）二維碼</strong>或繳費靈編號。配對後於聊天室傳送該帳單，伯樂只需用銀行 App 一掃即可直接繳付予官方機構，資金不經個人手，配對成功率提升 3 倍！</p>
         </div>
       </div>
+
       <div class="p-3 border-t" style="border-color: var(--border-color);">
         <button onclick="closeModal('uploadGuideModal')" class="w-full py-2.5 rounded-xl theme-accent-bg font-bold" data-i18n="guide_btn_ok">明白，立即上傳單據</button>
       </div>
     </div>
   </div>
 
+  <!-- ==================== 彈窗 7：聊天室一鍵發送 FPS / 官方帳單直付卡 ==================== -->
   <div id="fpsCardModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass-card rounded-3xl max-w-sm w-full p-5 space-y-3">
       <div class="flex items-center justify-between">
@@ -934,14 +1012,14 @@
         </h3>
         <button onclick="closeModal('fpsCardModal')" class="w-8 h-8 rounded-full glass-elevated flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <p class="text-[11px] theme-muted" data-i18n="fps_modal_sub">填寫官方機構繳費資料，方便伯樂一鍵複製編號或直接掃碼繳付</p>
+      <p class="text-[11px] theme-muted" data-i18n="fps_modal_sub">填寫官方機構繳費資料，方便伯樂一鍵複製編號或直接掃碼繳付（請另附官方帳單相片核對）</p>
       <div>
         <label class="block text-[11px] font-semibold mb-1" data-i18n="fps_org_label">收款機構 / 繳費方式</label>
-        <input id="fpsOrgInput" type="text" placeholder="例如：通利音樂藝術中心 (FPS 轉數快)" class="w-full px-3 py-2 rounded-xl glass-elevated text-xs focus:outline-none" />
+        <input id="fpsOrgInput" type="text" placeholder="例如：香港浸會大學 (FPS 轉數快 / PPS 商戶 9123)" class="w-full px-3 py-2 rounded-xl glass-elevated text-xs focus:outline-none" />
       </div>
       <div>
         <label class="block text-[11px] font-semibold mb-1" data-i18n="fps_ref_label">FPS 識別碼 / 帳單參考編號</label>
-        <input id="fpsRefInput" type="text" placeholder="例如：168940215" class="w-full px-3 py-2 rounded-xl glass-elevated text-xs focus:outline-none" />
+        <input id="fpsRefInput" type="text" placeholder="例如：168293048 或 學生繳費編號" class="w-full px-3 py-2 rounded-xl glass-elevated text-xs focus:outline-none" />
       </div>
       <div>
         <label class="block text-[11px] font-semibold mb-1" data-i18n="fps_amt_label">應繳金額 (HK$，上限 20,000)</label>
@@ -951,6 +1029,7 @@
     </div>
   </div>
 
+  <!-- ==================== 彈窗 8：聊天室一鍵出價（Make Offer） ==================== -->
   <div id="offerModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass-card rounded-3xl max-w-sm w-full p-5 space-y-3">
       <div class="flex items-center justify-between">
@@ -970,12 +1049,13 @@
       </div>
       <div>
         <label class="block text-[11px] font-semibold mb-1" data-i18n="offer_meetup_label">建議交收時間與地點 / 支付方式</label>
-        <input id="offerMeetupInput" type="text" placeholder="例如：今晚 19:30 旺角站 D 出口面交" class="w-full px-3 py-2 rounded-xl glass-elevated text-xs focus:outline-none" />
+        <input id="offerMeetupInput" type="text" placeholder="例如：今晚 19:30 旺角站 D 出口面交 / 即時轉數快" class="w-full px-3 py-2 rounded-xl glass-elevated text-xs focus:outline-none" />
       </div>
       <button onclick="submitMakeOffer()" class="w-full py-2.5 rounded-xl theme-accent-bg font-black text-xs shadow" data-i18n="offer_send_btn">發送正式出價卡片</button>
     </div>
   </div>
 
+  <!-- ==================== 彈窗 9：反詐騙與反洗黑錢正式舉報留證表單 ==================== -->
   <div id="reportModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass-card rounded-3xl max-w-sm w-full p-5 space-y-3.5">
       <div class="flex items-center justify-between">
@@ -1005,6 +1085,7 @@
     </div>
   </div>
 
+  <!-- ==================== 獨立彈窗：設定頁 ==================== -->
   <div id="settingsModal" class="hidden fixed inset-0 z-[9990] flex flex-col max-w-md mx-auto" style="background-color: var(--bg-main);">
     <div class="shrink-0 px-4 pt-header-safe pb-3 flex items-center gap-3 border-b" style="border-color: var(--border-color);">
       <button type="button" onclick="document.getElementById('settingsModal').classList.add('hidden')" class="w-8 h-8 rounded-full glass-elevated flex items-center justify-center">
@@ -1149,6 +1230,7 @@
     </div>
   </div>
 
+  <!-- ==================== 獨立彈窗：幫助中心 FAQ ==================== -->
   <div id="faqModal" class="hidden fixed inset-0 z-[9995] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass-card rounded-3xl max-w-sm w-full max-h-[82vh] flex flex-col overflow-hidden text-xs leading-relaxed">
       <div class="p-4 border-b flex items-center justify-between" style="border-color: var(--border-color);">
@@ -1158,11 +1240,19 @@
       <div class="p-4 overflow-y-auto space-y-3 no-scrollbar">
         <div class="p-3 rounded-2xl glass-elevated space-y-1">
           <div class="font-bold theme-accent-text">Q1：平台會收取捐款或二手交易手續費嗎？</div>
-          <p class="theme-muted">完全不會。SwipeWish HK 採用「零資金託管」模式，平台不代收任何款項。</p>
+          <p class="theme-muted">完全不會。SwipeWish HK 採用「零資金託管」模式，平台不代收任何款項，所有資助或二手交收均由用戶點對點直接完成。</p>
         </div>
         <div class="p-3 rounded-2xl glass-elevated space-y-1">
           <div class="font-bold theme-accent-text">Q2：贊助心願後可以申請香港稅務扣減嗎？</div>
-          <p class="theme-muted">不可以。本平台並非認可慈善機構，用戶間贈與不可扣稅。</p>
+          <p class="theme-muted">不可以。本平台並非《稅務條例》第 88 條認可慈善機構，用戶之間的資助屬私人贈與，不可用作扣稅，亦不會發出扣稅收據。</p>
+        </div>
+        <div class="p-3 rounded-2xl glass-elevated space-y-1">
+          <div class="font-bold theme-accent-text">Q3：點樣最安全地資助大專生或急難家庭？</div>
+          <p class="theme-muted">建議要求對方在聊天室出示已遮蓋身份證號碼的官方帳單（如大學學費單 Debit Note），直接掃描帳單上的官方轉數快（FPS）二維碼繳付予機構。</p>
+        </div>
+        <div class="p-3 rounded-2xl glass-elevated space-y-1">
+          <div class="font-bold theme-accent-text">Q4：遇到可疑帳號或要求點擊外部連結點算？</div>
+          <p class="theme-muted">本平台聊天室已自動封鎖外部網址。如對方以任何方式誘導離開平台點擊假冒順豐或銀行網頁，請立即按聊天室右上角「舉報旗仔」封鎖並電郵通知我們。</p>
         </div>
       </div>
       <div class="p-3 border-t" style="border-color: var(--border-color);">
@@ -1171,15 +1261,50 @@
     </div>
   </div>
 
+  <!-- ==================== 獨立彈窗：加推券與 VIP 增值確認視窗 ==================== -->
+  <div id="purchaseModal" class="hidden fixed inset-0 z-[9996] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-sm w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base theme-accent-text flex items-center gap-2">
+          <i class="fa-solid fa-bolt"></i>
+          <span>確認增值服務</span>
+        </h3>
+        <button type="button" onclick="closeModal('purchaseModal')" class="w-8 h-8 rounded-full glass-elevated flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-3.5 rounded-2xl tier-blackgold space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span id="purchaseItemTitle" class="text-sm font-black text-white">3小時快閃加推券</span>
+          <span id="purchaseItemPrice" class="text-base font-black text-amber-400">HK$18</span>
+        </div>
+        <p id="purchaseItemDesc" class="text-xs text-slate-300 leading-relaxed">購買後加推券數量即時 +1，可於「貼單」頁發佈時抵扣使用，享高頻優先插播曝光。</p>
+      </div>
+
+      <p class="text-[11px] theme-muted leading-relaxed">
+- 根據香港《商品説明條例》，數碼功能權益一經啟用即時交付，不具備現金價值亦不設退款（現為內測體驗模式，點擊確認即可直接領取測試）。
+      </p>
+
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button type="button" onclick="closeModal('purchaseModal')" class="py-2.5 rounded-xl glass-elevated text-xs font-bold">取消</button>
+        <button type="button" onclick="confirmPurchaseAction()" class="py-2.5 rounded-xl theme-accent-bg text-xs font-black shadow">確認領取 / 購買</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 跟隨主題變色嘅共用輸入／確認彈窗 ==================== -->
   <div id="themeDialogModal" class="hidden fixed inset-0 z-[9996] bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card rounded-3xl max-w-sm w-full p-5 space-y-4">
       <div class="space-y-1.5">
         <h3 id="themeDialogTitle" class="font-bold text-sm theme-accent-text">提示</h3>
         <p id="themeDialogMessage" class="text-xs leading-relaxed" style="color: var(--text-main);"></p>
       </div>
+
       <div id="themeDialogInputWrap" class="hidden">
         <input id="themeDialogInput" type="text" maxlength="40" class="w-full px-3.5 py-2.5 rounded-xl glass-elevated text-xs focus:outline-none" style="color: var(--text-main);" />
       </div>
+
       <div class="grid grid-cols-2 gap-2.5 pt-1">
         <button id="themeDialogCancelBtn" type="button" class="py-2.5 rounded-xl glass-elevated text-xs font-bold" style="color: var(--text-main);">取消</button>
         <button id="themeDialogConfirmBtn" type="button" class="py-2.5 rounded-xl theme-accent-bg text-xs font-black shadow">確認</button>
@@ -1187,6 +1312,7 @@
     </div>
   </div>
 
+  <!-- ==================== 獨立彈窗：頭像拖曳較位與縮放裁切 ==================== -->
   <div id="avatarCropModal" class="hidden fixed inset-0 z-[9996] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass-card rounded-3xl max-w-sm w-full p-5 space-y-4 text-center">
       <div class="flex items-center justify-between">
@@ -1198,18 +1324,22 @@
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
+
       <p class="text-[11px] theme-muted">單指拖曳移動相片位置 · 拉動下方滑桿放大縮小</p>
+
       <div class="flex justify-center py-1">
         <div id="avatarCropStage" class="relative w-64 h-64 rounded-full overflow-hidden border-2 shadow-2xl bg-slate-900 select-none" style="border-color: var(--accent); touch-action: none; cursor: grab;">
           <img id="avatarCropImg" src="" draggable="false" class="absolute max-w-none pointer-events-none" />
           <div class="absolute inset-0 rounded-full ring-1 ring-white/25 pointer-events-none"></div>
         </div>
       </div>
+
       <div class="flex items-center gap-3 px-2">
         <i class="fa-solid fa-magnifying-glass-minus text-xs theme-muted"></i>
         <input id="avatarZoomSlider" type="range" min="1" max="3" step="0.02" value="1" oninput="updateAvatarCropZoom(this.value)" class="flex-1 accent-amber-500 cursor-pointer" />
         <i class="fa-solid fa-magnifying-glass-plus text-xs theme-accent-text"></i>
       </div>
+
       <div class="grid grid-cols-2 gap-2.5 pt-1">
         <button type="button" onclick="closeAvatarCropper()" class="py-2.5 rounded-xl glass-elevated text-xs font-bold">取消</button>
         <button type="button" onclick="confirmAvatarCrop()" class="py-2.5 rounded-xl theme-accent-bg text-xs font-black shadow">確認使用</button>
@@ -1220,6 +1350,9 @@
   <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[10001] px-4 py-2 rounded-full theme-accent-bg text-xs font-bold shadow-xl max-w-[90%] text-center"></div>
 
   <script>
+    // ==========================================
+    // 1. SUPABASE 雲端連線設定
+    // ==========================================
     const SUPABASE_URL = 'https://fnhgrdaclssaiwmhtaxf.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_ZzG_jylaukAJf86gaI5lZg_RiSkLJW3';
 
@@ -1228,24 +1361,31 @@
       supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     }
 
+    // ==========================================
+    // 2. 反洗黑錢、反詐騙與反釣魚連結風控引擎
+    // ==========================================
     let violationCount = 0;
     function scanContentSafety(text, context = 'chat') {
       const clean = text.toLowerCase();
+
       const phishingUrl = /(https?:\/\/|www\.|bit\.ly|tinyurl\.com|t\.co|goo\.gl|reurl\.cc|shorturl|rb\.gy|\.xyz|\.top|\.cc\/|點擊連結收款|登入連結驗證)/i;
       if (phishingUrl.test(clean)) {
         violationCount++;
         return { safe: false, msg: t('warn_phishing') };
       }
+
       const amlScam = /(洗錢|洗黑錢|黑錢|借戶口|借户口|傀儡戶口|人頭戶|跑分|刷流水|代收轉帳|代收代付|洗白|套現|高利貸|借錢|貸款|刷單|兼職賺快錢|虛擬幣投資|保證回報|先付保證金|解凍費|手續費先過數|銀行密碼|驗證碼|otp|釣魚|usdt|殺豬盤|money launder|mule account|loan shark|crypto invest|bank password)/i;
       if (amlScam.test(clean)) {
         violationCount++;
         return { safe: false, msg: t('warn_scam') };
       }
+
       const adultHarass = /(約炮|援交|裸聊|性服務|包養|做愛|上床|胸圍|底褲|淫|色情|口交|性交易|陪睡|一晚幾錢|買春|性騷擾|發裸照|露點|sex|porn|escort|nude)/i;
       if (adultHarass.test(clean)) {
         violationCount++;
         return { safe: false, msg: t('warn_adult') };
       }
+
       if (context === 'public') {
         const contact = /(\d{8}|whatsapp|tg|telegram|ig|instagram|wechat|微信|電話|聯絡我|加我)/i;
         if (contact.test(clean)) {
@@ -1255,19 +1395,22 @@
       return { safe: true };
     }
 
+    // ==========================================
+    // 3. 全站三語字典系統 (繁 / EN / 简) + 智能雙向翻譯器
+    // ==========================================
     const I18N = {
       'zh-HK': {
         label: '繁', tagline: '零資金託管 · 點對點伯樂圓夢平台', nav_philosophy: '理念', nav_login: '登入',
         tab_discover: '探索', tab_post: '貼單', tab_chat: '對話', tab_badges: '伯樂榜', tab_profile: '我的',
         cat_all: '全部心願', cat_tuition: '大專學費', cat_talent: '才藝進修', cat_emergency: '生活急難', cat_pets: '毛孩圓夢', cat_secondhand: '二手好物',
         ph_search: '搜尋二手好物、繪圖板、耳機、港鐵交收...',
-        filter_receipt: '已附單據', sort_price_asc: '價格低至高',
+        filter_receipt: '已附單據', filter_budget: '$1,500以下', sort_price_asc: '價格低至高',
         verified_receipt_tag: '已附單據核實', direct_fps_badge: '支援官方FPS直付',
         cond_brandnew: '全新未開封', cond_95new: '95% 新', cond_good: '85% 新', cond_service: '官方單據',
         status_reserved: '洽談中', btn_chat_now: '立即私訊出價',
         swipe_hint: '左滑略過 · 點中間核實單據及問答 · 右滑進入1對1對話',
         post_title: '發佈心願單 / 二手好物', post_sub: '生活急難唔限次數 · 每月上限 HK$6,000（每月 1 號重置）',
-        voucher_label: '加推券', post_label_title: '標題', post_label_cat: '分類',
+        voucher_label: '加推券', post_label_title: '標題', post_label_cat: '分類', post_label_amt: '目標 / 轉讓金額 (HK$)',
         post_label_cond: '物品新舊程度', post_label_meetup: '交收方式 / 地點', ph_meetup: '例如：九龍塘站面交 / 順豐',
         post_label_story: '心願故事 / 物品細節與核實方式', post_label_img: '上傳單據 / 實物相片',
         btn_upload_guide: '上傳教學與遮罩範例',
@@ -1277,16 +1420,17 @@
         post_truth_declaration: '本人聲明所填寫資料及上傳單據全屬真實無竄改，絕非虛假交易、一單多籌或洗黑錢用途；明白欺詐及偽造文書屬香港刑事罪行，並同意平台保留紀錄配合香港警方及聯合財富情報組（JFIU）調查。',
         warn_truth_unchecked: '請先勾選下方「法定真實性與反洗黑錢聲明」方可發佈。',
         warn_amount_cap: '為防範洗黑錢風險，單筆心願或二手物品金額上限為 HK$20,000。',
+        warn_max_active_posts: '為防範濫發洗版，每個帳號同一時間最多只可發佈 2 個進行中貼文。',
         guide_modal_title: '單據上傳與官方 FPS 直付教學',
         guide_s1_title: '1. 各分類建議上傳證明文件',
-        guide_s1_1: '大專學費：大專學生證、學校官方繳費單或實習書單。',
-        guide_s1_2: '才藝進修：音樂學院／考試局報名收據或樂器維修單。',
+        guide_s1_1: '大專學費：大專學生證、學校官方繳費單（Debit Note）或實習書單。',
+        guide_s1_2: '才藝進修：音樂學院／考試局（如 ABRSM）報名收據或樂器維修單。',
         guide_s1_3: '生活急難：公立／私家醫院覆診紙、緊急維修報價單或相關證明。',
-        guide_s1_4: '二手好物：實物多角度相片及原裝單據。',
+        guide_s1_4: '二手好物：實物多角度相片（附手寫當日紙條防盜圖）及原裝單據。',
         guide_s2_title: '2. 上傳前務必遮蓋 3 樣個人私隱',
-        guide_s2_desc: '請先塗黑：① 香港身份證號碼、② 個人銀行戶口號碼、③ 詳細住址。',
+        guide_s2_desc: '請先用手機相簿畫筆塗黑：① 香港身份證號碼、② 個人銀行戶口號碼、③ 詳細住址。只需清晰保留「機構名稱、項目及金額」即可。',
         guide_s3_title: '3. 讓伯樂最放心的「官方 FPS 直付法」',
-        guide_s3_desc: '配對後於聊天室傳送官方帳單，伯樂可掃碼直接繳付予機構。',
+        guide_s3_desc: '各大專院校學費單、醫院及水電煤帳單右上角均印有官方轉數快（FPS）二維碼或繳費靈編號。配對後於聊天室傳送該帳單，伯樂只需用銀行 App 一掃即可直接繳付予官方機構，資金不經個人手，配對成功率提升 3 倍！',
         guide_btn_ok: '明白，立即上傳單據',
         boost_select_title: '選擇曝光方式', post_btn: '同意聲明並立即發佈',
         boost_free: '標準免費發佈', boost_free_desc: '按時間順序進入列表',
@@ -1304,7 +1448,7 @@
         btn_accept_offer: '接受出價', btn_decline_offer: '婉拒',
         offer_status_pending: '等待賣家回應', offer_status_accepted: '已接受出價 · 鎖定交收', offer_status_declined: '已婉拒此出價',
         fps_modal_title: '發送官方帳單 / FPS 直付卡',
-        fps_modal_sub: '填寫官方機構繳費資料，方便伯樂一鍵複製編號或直接掃碼繳付',
+        fps_modal_sub: '填寫官方機構繳費資料，方便伯樂一鍵複製編號或直接掃碼繳付（請另附官方帳單相片核對）',
         fps_org_label: '收款機構 / 繳費方式', fps_ref_label: 'FPS 識別碼 / 帳單參考編號', fps_amt_label: '應繳金額 (HK$，上限 20,000)',
         fps_send_btn: '發送直付卡片至聊天室', btn_copy_ref: '一鍵複製編號', ref_copied: '已複製繳費編號，過數前建議以「防騙視伏器」核對！',
         report_modal_title: '舉報違規並封鎖對方',
@@ -1322,6 +1466,8 @@
         btn_mark_reserved: '標記洽談中', btn_mark_done: '標記完成/售出', btn_reply_qa: '公開回覆',
         lb_weekly: '本週伯樂新星', lb_alltime: '歷史殿堂總榜',
         stat_completed: '累計圓夢', label_equipped_title: '佩戴榮譽銘牌', label_anon: '低調行善', label_anon_sub: '榜單隱藏真名',
+        vip_center_title: '尊尚會籍與曝光增值', vip_card_title: '黑金尊享 VIP 會籍', vip_card_desc: '暢用全套透底神獸星座主題 · 無限次伯樂直達 · 榜單流光框',
+        boost_3h_name: '3小時快閃加推券', boost_3h_desc: '3:1 比例高頻插播', boost_24h_name: '24小時精選加推券', boost_24h_desc: '全天優先輪播標籤',
         theme_section_title: '主題',
         legal_title: '香港法律合規、反洗黑錢與稅務聲明', legal_read_full: '完整條款',
         legal_summary_1: '1. 零資金託管及非慈善機構（第584、615及112章）：本平台僅提供資訊配對，絕不經手款項，用戶間贈與不可扣稅。',
@@ -1336,9 +1482,8 @@
         ph_title: '例如：城大護理系 Year 2 實習教材費 / 95新 iPad Air', ph_story: '說明真實情況或物品成色，可提供官方繳費單或原裝單據核實...',
         ph_chat: '輸入訊息（禁止發送外部連結）...', ph_qa: '公開提問核實細節...', ph_nick: '暱稱', ph_email: '電郵地址', ph_pwd: '密碼（至少 6 位）',
         translate_btn: '中/英翻譯', translating: '翻譯中...', translated_tag: '已翻譯',
-        qa_count: '公開問答', verified_hint: '點對點核實 · FPS直付',
-        status_in_use: '使用中', status_owned: '已擁有', status_preview: '試戴中',
-        scameter_tip: '過數前建議使用防騙視伏器核對',
+        badge_boosted: '精選加推', qa_count: '公開問答', verified_hint: '點對點核實 · FPS直付',
+        status_in_use: '使用中', status_owned: '已擁有', status_preview: '試戴中', status_try: '試戴',
         warn_phishing: '【防詐騙攔截】為防範釣魚網站，本平台全面禁止發送任何外部網址連結。',
         warn_adult: '系統偵測到疑似色情或性騷擾內容，已自動攔截發送。',
         warn_scam: '【反洗黑錢／防詐騙攔截】偵測到涉嫌洗錢、借戶口、非法借貸或詐騙敏感詞，已自動阻斷。',
@@ -1349,32 +1494,33 @@
         tab_discover: 'Explore', tab_post: 'Post', tab_chat: 'Chats', tab_badges: 'Patrons', tab_profile: 'Profile',
         cat_all: 'All Wishes', cat_tuition: 'Tuition', cat_talent: 'Arts & Skills', cat_emergency: 'Urgent Aid', cat_pets: 'Pet Aid', cat_secondhand: 'Preloved',
         ph_search: 'Search preloved items, tablet, headphones, MTR...',
-        filter_receipt: 'Receipt Verified', sort_price_asc: 'Price: Low-High',
+        filter_receipt: 'Receipt Verified', filter_budget: 'Under $1,500', sort_price_asc: 'Price: Low-High',
         verified_receipt_tag: 'Receipt Attached', direct_fps_badge: 'Official FPS Bill Pay',
         cond_brandnew: 'Brand New', cond_95new: '95% Like New', cond_good: '85% Good', cond_service: 'Official Bill',
         status_reserved: 'Reserved', btn_chat_now: 'Chat & Make Offer',
         swipe_hint: 'Swipe Left to Skip · Tap Center for Q&A · Swipe Right to Connect',
         post_title: 'Post a Wish / Preloved Item', post_sub: 'Urgent Aid: Unlimited posts · HK$6,000/mo cap (resets 1st)',
-        voucher_label: 'Vouchers', post_label_title: 'Title', post_label_cat: 'Category',
+        voucher_label: 'Vouchers', post_label_title: 'Title', post_label_cat: 'Category', post_label_amt: 'Target (HK$)',
         post_label_cond: 'Item Condition', post_label_meetup: 'Meetup / Delivery', ph_meetup: 'e.g., Kowloon Tong MTR / SF Express',
         post_label_story: 'Story / Condition & Verification', post_label_img: 'Upload Receipt / Item Photo',
         btn_upload_guide: 'Upload Guide & Privacy Mask',
         upload_hint: 'Tap to select or snap an official bill (mask HKID & address first)',
         direct_fps_label: 'Accept Direct Official Bill Pay (FPS / PPS)',
         direct_fps_sub: 'Share official institution QR code in chat for direct patron payment',
-        post_truth_declaration: 'I declare that all details and receipts are authentic and unaltered, and not for fraud, duplicate fundraising, or money laundering.',
+        post_truth_declaration: 'I declare that all details and receipts are authentic and unaltered, and not for fraud, duplicate fundraising, or money laundering. I understand fraud/forgery are criminal offences in HK and consent to records being shared with HK Police & JFIU.',
         warn_truth_unchecked: 'Please check the mandatory Authenticity & Anti-AML Declaration first.',
         warn_amount_cap: 'For AML compliance, the maximum amount per post is HK$20,000.',
+        warn_max_active_posts: 'Each account may have at most 2 active posts simultaneously.',
         guide_modal_title: 'Receipt Upload & Official FPS Guide',
         guide_s1_title: '1. Recommended Documents by Category',
         guide_s1_1: 'Tuition: Student ID, official university Debit Note, or clinical textbook list.',
         guide_s1_2: 'Arts & Skills: Music academy / ABRSM exam invoice or instrument repair quote.',
         guide_s1_3: 'Urgent Aid: Hospital appointment slip, urgent repair quote, or official proof.',
-        guide_s1_4: 'Preloved: Multi-angle photos & original receipt.',
+        guide_s1_4: 'Preloved: Multi-angle photos (with handwritten date note) & original receipt.',
         guide_s2_title: '2. Mask 3 Private Details Before Uploading',
-        guide_s2_desc: 'Hide: ① HKID number, ② Personal bank account number, ③ Home address.',
+        guide_s2_desc: 'Use your phone markup tool to hide: ① HKID number, ② Personal bank account number, ③ Home address. Keep only the institution name, item, and amount visible.',
         guide_s3_title: '3. Official FPS QR Direct Payment',
-        guide_s3_desc: 'Share the official bill in chat so patrons can pay the institution directly.',
+        guide_s3_desc: 'University tuition notes and hospital/utility bills feature official HKMA FPS QR codes. Share the bill in chat so patrons can scan and pay the institution directly—3x higher trust and zero middleman.',
         guide_btn_ok: 'Got It, Upload Now',
         boost_select_title: 'Select Exposure Mode', post_btn: 'Agree & Publish Now',
         boost_free: 'Standard Free', boost_free_desc: 'Chronological feed entry',
@@ -1392,7 +1538,7 @@
         btn_accept_offer: 'Accept Offer', btn_decline_offer: 'Decline',
         offer_status_pending: 'Awaiting Seller Response', offer_status_accepted: 'Offer Accepted · Meetup Locked', offer_status_declined: 'Offer Declined',
         fps_modal_title: 'Send Official Bill / FPS Direct Card',
-        fps_modal_sub: 'Enter official billing details so your patron can copy the reference ID in one tap',
+        fps_modal_sub: 'Enter official billing details so your patron can copy the reference ID in one tap (attach invoice photo to verify)',
         fps_org_label: 'Institution / Payment Method', fps_ref_label: 'FPS ID / Bill Reference No.', fps_amt_label: 'Amount (HK$, Max 20,000)',
         fps_send_btn: 'Send Direct Pay Card to Chat', btn_copy_ref: 'Copy Reference No.', ref_copied: 'Copied! Verify on HKPF Scameter before transfer.',
         report_modal_title: 'Report Violation & Block User',
@@ -1410,6 +1556,8 @@
         btn_mark_reserved: 'Mark Reserved', btn_mark_done: 'Mark Sold/Done', btn_reply_qa: 'Reply Q&A',
         lb_weekly: 'Weekly Rising Patrons', lb_alltime: 'All-Time Hall of Fame',
         stat_completed: 'Fulfilled', label_equipped_title: 'Honor Crest', label_anon: 'Discreet Mode', label_anon_sub: 'Hide name on board',
+        vip_center_title: 'Membership & Exposure', vip_card_title: 'Black-Gold VIP Membership', vip_card_desc: 'Unlock all translucent zodiac themes · Unlimited priority reach',
+        boost_3h_name: '3h Flash Voucher', boost_3h_desc: '3:1 priority interleaving', boost_24h_name: '24h Featured Voucher', boost_24h_desc: 'All-day priority badge',
         theme_section_title: 'Themes',
         legal_title: 'HK Legal, AML & Tax Disclaimer', legal_read_full: 'Full Terms',
         legal_summary_1: '1. Non-Custodial & Non-Charitable (Cap. 584/615/112): Info matching only; zero funds held; private gifts are NOT tax-deductible.',
@@ -1424,9 +1572,8 @@
         ph_title: 'e.g., CityU Nursing Textbooks / 95% New iPad Air', ph_story: 'Describe your situation or item condition; attach invoice or receipt...',
         ph_chat: 'Type a message (external URLs blocked)...', ph_qa: 'Ask a verification question...', ph_nick: 'Nickname', ph_email: 'Email', ph_pwd: 'Password (min 6 chars)',
         translate_btn: 'CN/EN Translate', translating: 'Translating...', translated_tag: 'Translated',
-        qa_count: 'Public Q&A', verified_hint: 'P2P Verified · Direct FPS',
-        status_in_use: 'Active', status_owned: 'Owned', status_preview: 'Previewing',
-        scameter_tip: 'Verify on HKPF Scameter before transfer',
+        badge_boosted: 'Featured', qa_count: 'Public Q&A', verified_hint: 'P2P Verified · Direct FPS',
+        status_in_use: 'Active', status_owned: 'Owned', status_preview: 'Previewing', status_try: 'Preview',
         warn_phishing: '[Anti-Phishing] External URLs and shortened links are strictly blocked.',
         warn_adult: 'Blocked: Adult or harassment content detected.',
         warn_scam: '[AML / Anti-Fraud] Blocked: Suspected money laundering, mule account, or scam keywords.',
@@ -1437,13 +1584,13 @@
         tab_discover: '探索', tab_post: '发单', tab_chat: '对话', tab_badges: '伯乐榜', tab_profile: '我的',
         cat_all: '全部心愿', cat_tuition: '高校学费', cat_talent: '才艺进修', cat_emergency: '生活急难', cat_pets: '毛孩圆梦', cat_secondhand: '二手好物',
         ph_search: '搜索二手好物、绘图板、耳机、地铁交收...',
-        filter_receipt: '已附单据', sort_price_asc: '价格低至高',
+        filter_receipt: '已附单据', filter_budget: '$1,500以下', sort_price_asc: '价格低至高',
         verified_receipt_tag: '已附单据核实', direct_fps_badge: '支持官方FPS直付',
         cond_brandnew: '全新未开封', cond_95new: '95% 新', cond_good: '85% 新', cond_service: '官方单据',
         status_reserved: '洽谈中', btn_chat_now: '立即私信出价',
         swipe_hint: '左滑略过 · 点中间核实单据及问答 · 右滑进入1对1对话',
         post_title: '发布心愿单 / 二手好物', post_sub: '生活急难不限次数 · 每月上限 HK$6,000（每月 1 号重置）',
-        voucher_label: '加推券', post_label_title: '标题', post_label_cat: '分类',
+        voucher_label: '加推券', post_label_title: '标题', post_label_cat: '分类', post_label_amt: '目标 / 转让金额 (HK$)',
         post_label_cond: '物品新旧程度', post_label_meetup: '交收方式 / 地点', ph_meetup: '例如：九龙塘站面交 / 顺丰',
         post_label_story: '心愿故事 / 物品细节与核实方式', post_label_img: '上传单据 / 实物照片',
         btn_upload_guide: '上传教学与遮罩范例',
@@ -1453,16 +1600,17 @@
         post_truth_declaration: '本人声明所填写资料及上传单据全属真实无篡改，绝非虚假交易、一单多筹或洗黑钱用途；明白欺诈及伪造文书属香港刑事罪行，并同意平台保留纪录配合香港警方及联合财富情报组（JFIU）调查。',
         warn_truth_unchecked: '请先勾选下方「法定真实性与反洗黑钱声明」方可发布。',
         warn_amount_cap: '为防范洗黑钱风险，单笔心愿或二手物品金额上限为 HK$20,000。',
+        warn_max_active_posts: '为防范滥发洗版，每个账号同一时间最多只可发布 2 个进行中贴文。',
         guide_modal_title: '单据上传与官方 FPS 直付教学',
         guide_s1_title: '1. 各分类建议上传证明文件',
-        guide_s1_1: '高校学费：大学学生证、学校官方缴费单或实习书单。',
-        guide_s1_2: '才艺进修：音乐学院／考试局报名收据或乐器维修单。',
+        guide_s1_1: '高校学费：大学学生证、学校官方缴费单（Debit Note）或实习书单。',
+        guide_s1_2: '才艺进修：音乐学院／考试局（如 ABRSM）报名收据或乐器维修单。',
         guide_s1_3: '生活急难：公立／私家医院复诊纸、紧急维修报价单或相关证明。',
-        guide_s1_4: '二手好物：实物多角度照片及原装单据。',
+        guide_s1_4: '二手好物：实物多角度照片（附手写当日纸条防盗图）及原装单据。',
         guide_s2_title: '2. 上传前务必遮盖 3 样个人隐私',
-        guide_s2_desc: '请先涂黑：① 身份证号码、② 个人银行户口号码、③ 详细住址。',
+        guide_s2_desc: '请先用手机相册画笔涂黑：① 身份证号码、② 个人银行户口号码、③ 详细住址。只需清晰保留「机构名称、项目及金额」即可。',
         guide_s3_title: '3. 让伯乐最放心的「官方 FPS 直付法」',
-        guide_s3_desc: '配对后于聊天室传送官方账单，伯乐可扫码直接缴付予机构。',
+        guide_s3_desc: '各高校学费单、医院及水电煤账单右上角均印有官方转数快（FPS）二维码或缴费灵编号。配对后于聊天室传送该账单，伯乐只需用银行 App 一扫即可直接缴付予官方机构，资金不经个人手，配对成功率提升 3 倍！',
         guide_btn_ok: '明白，立即上传单据',
         boost_select_title: '选择曝光方式', post_btn: '同意声明并立即发布',
         boost_free: '标准免费发布', boost_free_desc: '按时间顺序进入列表',
@@ -1480,7 +1628,7 @@
         btn_accept_offer: '接受出价', btn_decline_offer: '婉拒',
         offer_status_pending: '等待卖家回应', offer_status_accepted: '已接受出价 · 锁定交收', offer_status_declined: '已婉拒此出价',
         fps_modal_title: '发送官方账单 / FPS 直付卡',
-        fps_modal_sub: '填写官方机构缴费资料，方便伯乐一键复制编号或直接扫码缴付',
+        fps_modal_sub: '填写官方机构缴费资料，方便伯乐一键复制编号或直接扫码缴付（请另附官方账单照片核对）',
         fps_org_label: '收款机构 / 缴费方式', fps_ref_label: 'FPS 识别码 / 账单参考编号', fps_amt_label: '应缴金额 (HK$，上限 20,000)',
         fps_send_btn: '发送直付卡片至聊天室', btn_copy_ref: '一键复制编号', ref_copied: '已复制缴费编号，过数前建议用「防骗视伏器」核对！',
         report_modal_title: '举报违规并封锁对方',
@@ -1498,6 +1646,8 @@
         btn_mark_reserved: '标记洽谈中', btn_mark_done: '标记完成/售出', btn_reply_qa: '公开回复',
         lb_weekly: '本周伯乐新星', lb_alltime: '历史殿堂总榜',
         stat_completed: '累计圆梦', label_equipped_title: '佩戴荣誉铭牌', label_anon: '低调行善', label_anon_sub: '榜单隐藏真名',
+        vip_center_title: '尊尚会籍与曝光增值', vip_card_title: '黑金尊享 VIP 会籍', vip_card_desc: '畅用全套透底神兽星座主题 · 无限次伯乐直达 · 榜单流光框',
+        boost_3h_name: '3小时快闪加推券', boost_3h_desc: '3:1 比例高频插播', boost_24h_name: '24小时精选加推券', boost_24h_desc: '全天优先轮播标签',
         theme_section_title: '主题',
         legal_title: '香港法律合规、反洗黑钱与税务声明', legal_read_full: '完整条款',
         legal_summary_1: '1. 零资金托管及非慈善机构（第584、615及112章）：本平台仅提供信息配对，绝不经手款项，用户间赠与不可扣税。',
@@ -1512,9 +1662,8 @@
         ph_title: '例如：城大护理系 Year 2 实习教材费 / 95新 iPad Air', ph_story: '说明真实情况或物品成色，可提供官方缴费单或原装单据核实...',
         ph_chat: '输入消息（禁止发送外部链接）...', ph_qa: '公开提问核实细节...', ph_nick: '昵称', ph_email: '电邮地址', ph_pwd: '密码（至少 6 位）',
         translate_btn: '中/英翻译', translating: '翻译中...', translated_tag: '已翻译',
-        qa_count: '公开问答', verified_hint: '点对点核实 · FPS直付',
-        status_in_use: '使用中', status_owned: '已拥有', status_preview: '试戴中',
-        scameter_tip: '过数前建议用「防骗视伏器」核对！',
+        badge_boosted: '精选加推', qa_count: '公开问答', verified_hint: '点对点核实 · FPS直付',
+        status_in_use: '使用中', status_owned: '已拥有', status_preview: '试戴中', status_try: '试戴',
         warn_phishing: '【防诈骗拦截】为防范钓鱼网站，本平台全面禁止发送任何外部网址链接。',
         warn_adult: '系统检测到疑似色情或性骚扰内容，已自动拦截发送。',
         warn_scam: '【反洗黑钱／防诈骗拦截】检测到涉嫌洗钱、借户口、非法借贷或诈骗敏感词，已自动阻断。',
@@ -1568,24 +1717,52 @@
       return text;
     }
 
+    // ==========================================
+    // 4. 矢量神獸星象圖騰生成器
+    // ==========================================
     function getBeastSvg(type, color) {
       const common = `viewBox="0 0 200 200" fill="none" stroke="${color}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"`;
       const outerHalo = `<circle cx="100" cy="100" r="92" stroke-opacity="0.35" stroke-dasharray="4 4"/><circle cx="100" cy="100" r="78" stroke-opacity="0.5"/><polygon points="100,10 104,22 100,19 96,22" fill="${color}" stroke="none"/><polygon points="100,190 104,178 100,181 96,178" fill="${color}" stroke="none"/>`;
-      return `<svg ${common}>${outerHalo}<circle cx="100" cy="100" r="45" stroke-opacity="0.25"/><path d="M100 45 L100 155 M45 100 L155 100" stroke-opacity="0.2"/></svg>`;
+      const emblems = {
+        aries: `<path d="M100 145 L82 95 L100 72 L118 95 Z" fill="${color}" fill-opacity="0.14"/><path d="M88 85 C60 55, 32 72, 48 105 C56 120, 74 112, 72 96"/><path d="M112 85 C140 55, 168 72, 152 105 C144 120, 126 112, 128 96"/><circle cx="100" cy="52" r="5" fill="${color}"/>`,
+        taurus: `<path d="M62 55 C55 85, 78 98, 100 98 C122 98, 145 85, 138 55" stroke-width="2.2"/><path d="M78 95 L100 148 L122 95 Z" fill="${color}" fill-opacity="0.14"/><circle cx="100" cy="115" r="14"/>`,
+        gemini: `<path d="M75 55 L75 145 M125 55 L125 145" stroke-width="2.2"/><path d="M55 58 Q100 72 145 58 M55 142 Q100 128 145 142"/><path d="M75 100 L100 75 L125 100 L100 125 Z" fill="${color}" fill-opacity="0.15"/>`,
+        cancer: `<path d="M65 88 A22 22 0 1 1 105 88" stroke-width="2"/><path d="M135 112 A22 22 0 1 1 95 112" stroke-width="2"/><circle cx="84" cy="88" r="7" fill="${color}" fill-opacity="0.25"/><circle cx="116" cy="112" r="7" fill="${color}" fill-opacity="0.25"/>`,
+        leo: `<circle cx="100" cy="95" r="28" fill="${color}" fill-opacity="0.14"/><polygon points="100,48 110,64 126,54 120,72 80,72 74,54 90,64" fill="${color}" fill-opacity="0.32"/><path d="M100 123 C128 123, 142 145, 122 158 C110 165, 102 152, 112 145"/>`,
+        virgo: `<path d="M68 65 L68 130 M92 65 L92 130 M116 65 L116 135 C116 150, 136 148, 136 125 C136 105, 116 112, 142 145"/><polygon points="100,42 104,52 114,52 106,58 109,68 100,62 91,68 94,58 86,52 96,52" fill="${color}" fill-opacity="0.25"/>`,
+        libra: `<path d="M52 132 L148 132 M58 116 L84 116 A16 16 0 0 1 116 116 L142 116" stroke-width="2"/><polygon points="100,56 124,96 76,96" fill="${color}" fill-opacity="0.16"/>`,
+        scorpio: `<path d="M64 65 L64 128 M88 65 L88 128 M112 65 L112 132 C112 146, 130 146, 138 134 L148 124 M140 122 L150 122 L148 132" stroke-width="2"/><circle cx="100" cy="48" r="4" fill="${color}"/>`,
+        sagittarius: `<path d="M62 138 L138 62 M112 62 L138 62 L138 88" stroke-width="2.2"/><path d="M74 92 L108 126" stroke-width="1.8"/><path d="M65 75 Q100 100 125 135" stroke-dasharray="3 3"/>`,
+        capricorn: `<path d="M62 65 L88 128 L112 78 C126 78, 138 92, 132 108 C126 122, 110 116, 116 104 C122 92, 144 102, 138 132 C134 148, 114 152, 104 142" stroke-width="2"/>`,
+        aquarius: `<path d="M54 84 L70 72 L86 84 L102 72 L118 84 L134 72 L148 84" stroke-width="2"/><path d="M54 114 L70 102 L86 114 L102 102 L118 114 L134 102 L148 114" stroke-width="2"/>`,
+        pisces: `<path d="M68 58 C92 85, 92 115, 68 142 M132 58 C108 85, 108 115, 132 142 M56 100 L144 100" stroke-width="2"/><circle cx="100" cy="100" r="10" fill="${color}" fill-opacity="0.22"/>`,
+        sakura: `<circle cx="100" cy="100" r="10" fill="${color}" fill-opacity="0.25"/><path d="M100 86 C86 56, 114 56, 100 86 M113 95 C143 81, 143 109, 113 95 M108 111 C132 135, 108 151, 100 114 M92 111 C68 135, 92 151, 100 114 M87 95 C57 81, 57 109, 87 95" stroke-width="1.8"/>`,
+        leaf: `<path d="M65 135 C65 85, 105 60, 145 55 C140 95, 115 135, 65 135 Z" fill="${color}" fill-opacity="0.14" stroke-width="2"/><path d="M55 145 L135 65 M95 105 L120 102 M110 90 L108 68 M82 118 L108 116" stroke-width="1.6"/>`,
+        wave: `<path d="M45 92 Q72 72, 100 92 T155 92 M45 112 Q72 92, 100 112 T155 112 M58 130 Q80 116, 100 130 T142 130" stroke-width="2.2"/><circle cx="132" cy="64" r="10" fill="${color}" fill-opacity="0.2"/>`,
+        minimal: `<circle cx="100" cy="100" r="45" stroke-opacity="0.25"/><path d="M100 45 L100 155 M45 100 L155 100" stroke-opacity="0.2"/>`
+      };
+      return `<svg ${common}>${outerHalo}${emblems[type] || emblems.minimal}</svg>`;
     }
 
+    // ==========================================
+    // 5. 透底神獸星象主題
+    // ==========================================
     const THEMES = [
       { id: 'obsidian-gold', name: { 'zh-HK': '黑金私人會所', 'en': 'Obsidian Gold', 'zh-CN': '黑金私人会所' }, price: 0, bg: '#07090e', card: 'rgba(16, 20, 32, 0.65)', elev: 'rgba(26, 33, 52, 0.72)', text: '#f8fafc', muted: '#94a3b8', accent: '#d4af37', accent2: '#f3e5ab', accentText: '#07090e', beast: 'minimal' },
       { id: 'alpine-platinum', name: { 'zh-HK': '瑞士雪山白金', 'en': 'Alpine Platinum', 'zh-CN': '瑞士雪山白金' }, price: 0, bg: '#eef1f5', card: 'rgba(255, 255, 255, 0.74)', elev: 'rgba(235, 240, 246, 0.82)', text: '#0f172a', muted: '#475569', accent: '#b45309', accent2: '#d97706', accentText: '#ffffff', beast: 'minimal' }
     ];
-
     let userState = JSON.parse(localStorage.getItem('sw_user_state_v11')) || {
       name: '創始體驗伯樂 #8821',
       avatarUrl: '',
       isVip: false,
       anonMode: false,
       completedCount: 0,
-      categoryStats: { cat_tuition: 0, cat_talent: 0, cat_emergency: 0, cat_pets: 0 },
+      categoryStats: {
+        cat_tuition: 0,
+        cat_talent: 0,
+        cat_emergency: 0,
+        cat_pets: 0
+      },
       vouchers: 0,
       equippedTitleKey: 'title_chief',
       activeTheme: 'obsidian-gold',
@@ -1693,6 +1870,9 @@
       }).join('');
     }
 
+    // ==========================================
+    // 6. 個人資料與我發佈的心願 / 二手管理後台
+    // ==========================================
     function syncProfileUI() {
       const anonName = currentLang === 'en' ? 'Discreet Patron #8821' : currentLang === 'zh-CN' ? '隐世黑金伯乐 #8821' : '隱世黑金伯樂 #8821';
       document.getElementById('profileDisplayName').textContent = userState.anonMode ? anonName : userState.name;
@@ -1700,6 +1880,8 @@
       document.getElementById('equippedTitleText').textContent = titleObj[currentLang];
       const completedEl = document.getElementById('statCompletedCount');
       if (completedEl) completedEl.textContent = userState.completedCount;
+      const statVoucherEl = document.getElementById('statVoucherCount');
+      if (statVoucherEl) statVoucherEl.textContent = userState.vouchers;
       const voucherTextEl = document.getElementById('voucherCountText');
       if (voucherTextEl) voucherTextEl.textContent = userState.vouchers;
       document.getElementById('anonToggle').checked = userState.anonMode;
@@ -1720,6 +1902,7 @@
 
       if (userState.isVip) {
         document.getElementById('vipStatusBadge').classList.remove('hidden');
+        document.getElementById('vipBuyBtn').textContent = 'VIP';
       }
       renderMyPostedWishes();
     }
@@ -1745,6 +1928,16 @@
               <span>${t(w.categoryKey)} · HK$${w.amount.toLocaleString()}</span>
               <span>${t('qa_count')}: ${w.qas.length}</span>
             </div>
+            ${w.qas.map((qa, qIdx) => `
+              <div class="p-2 rounded-lg bg-black/25 space-y-1 text-[10px]">
+                <div class="font-semibold">Q: ${qa.q}</div>
+                <div class="theme-accent-text">A: ${qa.a}</div>
+                <div class="flex gap-1 pt-0.5">
+                  <input id="reply-qa-${w.id}-${qIdx}" type="text" placeholder="輸入公開回覆..." class="flex-1 px-2 py-1 rounded bg-white/10 text-white focus:outline-none" />
+                  <button onclick="replyMyWishQA('${w.id}', ${qIdx})" class="px-2 py-1 rounded theme-accent-bg font-bold">${t('btn_reply_qa')}</button>
+                </div>
+              </div>
+            `).join('')}
             <div class="flex items-center gap-1.5 pt-1">
               <button onclick="generateWishShareCard('${w.id}')" class="px-2.5 py-1.5 rounded-lg theme-accent-bg text-[10px] font-bold flex items-center justify-center gap-1">
                 <i class="fa-solid fa-share-nodes"></i>${t('btn_honor_card')}
@@ -1760,6 +1953,21 @@
       }).join('');
     }
 
+    function replyMyWishQA(wishId, qIdx) {
+      const input = document.getElementById(`reply-qa-${wishId}-${qIdx}`);
+      if (!input) return;
+      const val = input.value.trim();
+      if (!val) return;
+      const check = scanContentSafety(val, 'public');
+      if (!check.safe) { showToast(check.msg); return; }
+      const w = wishCards.find(x => x.id === wishId);
+      if (w && w.qas[qIdx]) {
+        w.qas[qIdx].a = val;
+        renderMyPostedWishes();
+        renderExploreView();
+      }
+    }
+
     function toggleMyWishReserved(wishId) {
       const w = wishCards.find(x => x.id === wishId);
       if (w) {
@@ -1767,18 +1975,6 @@
         syncWishToCloud(w);
         renderMyPostedWishes();
         renderExploreView();
-      }
-    }
-
-    function markMyWishFulfilled(wishId) {
-      const w = wishCards.find(x => x.id === wishId);
-      if (w) {
-        w.fulfilled = true;
-        w.reserved = false;
-        syncWishToCloud(w);
-        renderMyPostedWishes();
-        renderExploreView();
-        showToast('已標記為完成');
       }
     }
 
@@ -1809,7 +2005,15 @@
       });
     }
 
-    let cropImgEl = null, cropBaseScale = 1, cropZoom = 1, cropOffsetX = 0, cropOffsetY = 0, cropDragging = false, cropStartX = 0, cropStartY = 0, cropHandlersBound = false;
+    let cropImgEl = null;
+    let cropBaseScale = 1;
+    let cropZoom = 1;
+    let cropOffsetX = 0;
+    let cropOffsetY = 0;
+    let cropDragging = false;
+    let cropStartX = 0;
+    let cropStartY = 0;
+    let cropHandlersBound = false;
 
     function clampAndRenderAvatarCrop() {
       if (!cropImgEl || !cropImgEl.naturalWidth) return;
@@ -1819,12 +2023,17 @@
       const rh = cropImgEl.naturalHeight * scale;
       const maxX = Math.max(0, (rw - VP) / 2);
       const maxY = Math.max(0, (rh - VP) / 2);
+
       cropOffsetX = Math.min(maxX, Math.max(-maxX, cropOffsetX));
       cropOffsetY = Math.min(maxY, Math.max(-maxY, cropOffsetY));
+
+      const left = (VP - rw) / 2 + cropOffsetX;
+      const top = (VP - rh) / 2 + cropOffsetY;
+
       cropImgEl.style.width = rw + 'px';
       cropImgEl.style.height = rh + 'px';
-      cropImgEl.style.left = ((VP - rw) / 2 + cropOffsetX) + 'px';
-      cropImgEl.style.top = ((VP - rh) / 2 + cropOffsetY) + 'px';
+      cropImgEl.style.left = left + 'px';
+      cropImgEl.style.top = top + 'px';
     }
 
     function updateAvatarCropZoom(val) {
@@ -1837,30 +2046,53 @@
       const stage = document.getElementById('avatarCropStage');
       if (!stage) return;
       cropHandlersBound = true;
-      const onStart = (x, y) => { cropDragging = true; cropStartX = x - cropOffsetX; cropStartY = y - cropOffsetY; };
-      const onMove = (x, y) => { if (!cropDragging) return; cropOffsetX = x - cropStartX; cropOffsetY = y - cropStartY; clampAndRenderAvatarCrop(); };
-      const onEnd = () => { cropDragging = false; };
-      stage.addEventListener('touchstart', e => { if (e.touches.length === 1) onStart(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-      stage.addEventListener('touchmove', e => { if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+
+      const onStart = (x, y) => {
+        cropDragging = true;
+        cropStartX = x - cropOffsetX;
+        cropStartY = y - cropOffsetY;
+      };
+      const onMove = (x, y) => {
+        if (!cropDragging) return;
+        cropOffsetX = x - cropStartX;
+        cropOffsetY = y - cropStartY;
+        clampAndRenderAvatarCrop();
+      };
+      const onEnd = () => {
+        cropDragging = false;
+      };
+
+      stage.addEventListener('touchstart', e => {
+        if (e.touches.length === 1) onStart(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      stage.addEventListener('touchmove', e => {
+        if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
       stage.addEventListener('touchend', onEnd);
+
       stage.addEventListener('mousedown', e => onStart(e.clientX, e.clientY));
       window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
       window.addEventListener('mouseup', onEnd);
     }
 
-    function closeAvatarCropper() { document.getElementById('avatarCropModal').classList.add('hidden'); }
+    function closeAvatarCropper() {
+      document.getElementById('avatarCropModal').classList.add('hidden');
+    }
 
     function uploadCustomAvatar(e) {
       const file = e.target.files[0];
       e.target.value = '';
       if (!file) return;
+
       const reader = new FileReader();
       reader.onload = (ev) => {
         cropImgEl = document.getElementById('avatarCropImg');
         cropImgEl.onload = () => {
           const VP = 256;
           cropBaseScale = Math.max(VP / cropImgEl.naturalWidth, VP / cropImgEl.naturalHeight);
-          cropZoom = 1.2; cropOffsetX = 0; cropOffsetY = 0;
+          cropZoom = 1.2;
+          cropOffsetX = 0;
+          cropOffsetY = 0;
           const slider = document.getElementById('avatarZoomSlider');
           if (slider) slider.value = '1.2';
           bindAvatarCropStageEvents();
@@ -1874,23 +2106,53 @@
 
     function confirmAvatarCrop() {
       if (!cropImgEl || !cropImgEl.naturalWidth) return;
-      const VP = 256, OUT = 360, ratio = OUT / VP;
+      const VP = 256;
+      const OUT = 360;
+      const ratio = OUT / VP;
+
       const scale = cropBaseScale * cropZoom;
-      const rw = cropImgEl.naturalWidth * scale, rh = cropImgEl.naturalHeight * scale;
-      const left = (VP - rw) / 2 + cropOffsetX, top = (VP - rh) / 2 + cropOffsetY;
+      const rw = cropImgEl.naturalWidth * scale;
+      const rh = cropImgEl.naturalHeight * scale;
+      const left = (VP - rw) / 2 + cropOffsetX;
+      const top = (VP - rh) / 2 + cropOffsetY;
+
       const canvas = document.createElement('canvas');
-      canvas.width = OUT; canvas.height = OUT;
-      canvas.getContext('2d').drawImage(cropImgEl, left * ratio, top * ratio, rw * ratio, rh * ratio);
-      userState.avatarUrl = canvas.toDataURL('image/jpeg', 0.88);
+      canvas.width = OUT;
+      canvas.height = OUT;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(cropImgEl, left * ratio, top * ratio, rw * ratio, rh * ratio);
+
+      const croppedDataUrl = canvas.toDataURL('image/jpeg', 0.88);
+      userState.avatarUrl = croppedDataUrl;
       saveUserState();
       closeAvatarCropper();
       showToast('頭像已更新');
+
+      if (supabaseClient) {
+        canvas.toBlob(async (blob) => {
+          if (blob) {
+            try {
+              await supabaseClient.storage.from('card-images').upload(`avatar_${Date.now()}.jpg`, blob);
+            } catch (err) {}
+          }
+        }, 'image/jpeg', 0.88);
+      }
     }
 
-    function changeEquippedTitle(key) { userState.equippedTitleKey = key; saveUserState(); }
-    function toggleAnonymousMode(checked) { userState.anonMode = checked; saveUserState(); renderLeaderboard(); }
+    function changeEquippedTitle(key) {
+      userState.equippedTitleKey = key;
+      saveUserState();
+    }
 
-    // 清走寫死嘅假 Demo 貼文，改由 Supabase wishes 表載入與同步
+    function toggleAnonymousMode(checked) {
+      userState.anonMode = checked;
+      saveUserState();
+      renderLeaderboard();
+    }
+
+    // ==========================================
+    // 7. 心願（純滑卡，不含二手）與 二手好物（獨立純網格）—— 已清假 Demo 並接通 Supabase wishes 表
+    // ==========================================
     let wishCards = [];
     let wishesRealtimeChannel = null;
 
@@ -1900,11 +2162,10 @@
     let sortPriceAsc = false;
     let currentCardIndex = 0;
     let forceGridMode = false;
-
-    function toggleSwipeOrListMode() {
-      forceGridMode = !forceGridMode;
-      renderExploreView();
-    }
+  function toggleSwipeOrListMode() {
+    forceGridMode = !forceGridMode;
+    renderExploreView();
+  }
 
     function handleExploreSearch(val) {
       searchQuery = val.trim().toLowerCase();
@@ -1915,6 +2176,7 @@
       if (type === 'receipt') filterOnlyReceipt = !filterOnlyReceipt;
       if (type === 'priceAsc') sortPriceAsc = !sortPriceAsc;
       currentCardIndex = 0;
+
       document.getElementById('filterReceiptBtn').className = filterOnlyReceipt ? 'px-2.5 py-1 rounded-lg theme-accent-bg text-[10px] font-bold flex items-center gap-1 shrink-0 transition' : 'px-2.5 py-1 rounded-lg glass-elevated text-[10px] font-semibold flex items-center gap-1 shrink-0 transition';
       document.getElementById('sortPriceBtn').className = `${activeCategoryKey === 'cat_secondhand' ? '' : 'hidden '}px-2.5 py-1 rounded-lg ${sortPriceAsc ? 'theme-accent-bg font-bold' : 'glass-elevated font-semibold'} text-[10px] flex items-center gap-1 shrink-0 transition`;
       renderExploreView();
@@ -1922,11 +2184,13 @@
 
     function renderCategoryBar() {
       const wishCats = ['cat_all', 'cat_tuition', 'cat_talent', 'cat_emergency', 'cat_pets'];
-      document.getElementById('categoryBar').innerHTML = wishCats.map(c => `
+      const barHtml = wishCats.map(c => `
         <button onclick="filterCategory('${c}')" class="px-3 py-1.5 rounded-full text-xs whitespace-nowrap ${activeCategoryKey === c ? 'font-bold theme-accent-bg' : 'font-semibold glass-elevated'}">${t(c)}</button>
       `).join('');
 
-      const postCats = ['cat_tuition', 'cat_talent', 'cat_emergency', 'cat_pets'];
+      document.getElementById('categoryBar').innerHTML = barHtml;
+
+    const postCats = ['cat_tuition', 'cat_talent', 'cat_emergency', 'cat_pets'];
       const catSel = document.getElementById('wishCategory');
       if (catSel) {
         catSel.innerHTML = postCats.map(c => `<option value="${c}">${t(c)}</option>`).join('');
@@ -1949,14 +2213,38 @@
 
     function getFilteredCards() {
       let list = wishCards.filter(c => !c.fulfilled);
+
       if (activeCategoryKey === 'cat_all') {
         list = list.filter(c => c.categoryKey !== 'cat_secondhand');
       } else {
         list = list.filter(c => c.categoryKey === activeCategoryKey);
       }
+
       if (filterOnlyReceipt) list = list.filter(c => c.hasReceipt);
-      if (sortPriceAsc) return [...list].sort((a, b) => a.amount - b.amount);
-      return list;
+
+      if (activeCategoryKey === 'cat_secondhand') {
+        if (searchQuery) {
+          list = list.filter(c =>
+            c.title.toLowerCase().includes(searchQuery) ||
+            c.story.toLowerCase().includes(searchQuery) ||
+            (c.meetup && c.meetup.toLowerCase().includes(searchQuery))
+          );
+        }
+        if (sortPriceAsc) {
+          return [...list].sort((a, b) => a.amount - b.amount);
+        }
+        return list;
+      }
+
+      const boosted = list.filter(c => c.boosted);
+      const normal = list.filter(c => !c.boosted);
+      const merged = [];
+      let bIdx = 0, nIdx = 0;
+      while (bIdx < boosted.length || nIdx < normal.length) {
+        if (bIdx < boosted.length) merged.push(boosted[bIdx++]);
+        for (let i = 0; i < 3 && nIdx < normal.length; i++) merged.push(normal[nIdx++]);
+      }
+      return merged;
     }
 
     function renderExploreView() {
@@ -1967,15 +2255,19 @@
       document.getElementById('gridViewWrapper').classList.toggle('hidden', !isSecondhand);
       document.getElementById('secondhandSearchRow').classList.toggle('hidden', !isSecondhand);
       document.getElementById('sortPriceBtn').classList.toggle('hidden', !isSecondhand);
-      if (isSecondhand) renderMarketplaceGrid();
-      else renderCardStack();
+
+      if (isSecondhand) {
+        renderMarketplaceGrid();
+      } else {
+        renderCardStack();
+      }
     }
 
     function renderMarketplaceGrid() {
       const grid = document.getElementById('marketplaceGrid');
       const cards = getFilteredCards();
       if (cards.length === 0) {
-        grid.innerHTML = `<div class="col-span-2 glass-card rounded-2xl p-6 text-center text-xs theme-muted">暫時未有相關貼文，你可以撳「貼單」發佈第一張</div>`;
+        grid.innerHTML = `<div class="col-span-2 glass-card rounded-2xl p-6 text-center text-xs theme-muted">暫時未有貼文，可以撳「貼單」發佈第一張</div>`;
         return;
       }
       grid.innerHTML = cards.map(card => `
@@ -1983,6 +2275,10 @@
           <div class="relative h-32 w-full bg-slate-900">
             <img src="${card.image}" class="w-full h-full object-cover" />
             <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+            <div class="absolute top-2 left-2 flex flex-col gap-1">
+              ${card.reserved ? `<span class="px-1.5 py-0.5 rounded bg-amber-500 text-black text-[9px] font-black">${t('status_reserved')}</span>` : ''}
+              ${card.hasReceipt ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/90 text-white text-[9px] font-bold"><i class="fa-solid fa-check mr-0.5"></i>單據</span>` : ''}
+            </div>
             <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between">
               <span class="text-xs font-black text-amber-400">HK$${card.amount.toLocaleString()}</span>
               <span class="text-[9px] px-1.5 py-0.5 rounded bg-black/65 text-white">${t(card.condKey || 'cond_95new')}</span>
@@ -1994,6 +2290,18 @@
           </div>
         </div>
       `).join('');
+    }
+
+    async function translateWishCard(cardId, btnEl) {
+      const card = wishCards.find(c => c.id === cardId);
+      if (!card) return;
+      btnEl.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1"></i>${t('translating')}`;
+      const [trTitle, trStory] = await Promise.all([translateTextLive(card.title), translateTextLive(card.story)]);
+      const titleEl = document.getElementById(`card-title-${cardId}`);
+      const storyEl = document.getElementById(`card-story-${cardId}`);
+      if (titleEl) titleEl.textContent = trTitle;
+      if (storyEl) storyEl.textContent = trStory;
+      btnEl.innerHTML = `<i class="fa-solid fa-check mr-1"></i>${t('translated_tag')}`;
     }
 
     function renderCardStack() {
@@ -2028,6 +2336,7 @@
               <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent"></div>
               <div class="absolute top-3 left-3 flex items-center gap-1.5 flex-wrap max-w-[68%]">
                 <span class="px-2.5 py-1 rounded-full bg-black/70 text-white text-[10px] font-bold backdrop-blur-md">${t(card.categoryKey)}</span>
+                ${card.reserved ? `<span class="px-2 py-1 rounded-full bg-amber-500 text-black text-[10px] font-black">${t('status_reserved')}</span>` : ''}
                 ${card.hasReceipt ? `<span class="px-2 py-1 rounded-full bg-emerald-500/85 text-white text-[10px] font-bold backdrop-blur-md inline-flex items-center gap-1"><i class="fa-solid fa-circle-check text-[9px]"></i> ${t('verified_receipt_tag')}</span>` : ''}
                 ${card.directFps ? `<span class="px-2 py-1 rounded-full bg-amber-500/90 text-black text-[10px] font-black backdrop-blur-md inline-flex items-center gap-1"><i class="fa-solid fa-qrcode text-[9px]"></i> ${t('direct_fps_badge')}</span>` : ''}
               </div>
@@ -2035,12 +2344,17 @@
                 HK$ ${card.amount.toLocaleString()}
               </div>
               <div class="absolute bottom-3 left-4 right-4 text-white">
-                <p class="text-[11px] text-amber-300 font-semibold truncate">${card.username}</p>
-                <h3 class="font-bold text-base leading-snug line-clamp-2 mt-0.5">${card.title}</h3>
+                <div class="flex items-center justify-between gap-2">
+                  <p class="text-[11px] text-amber-300 font-semibold truncate">${card.username}</p>
+                  <button onclick="event.stopPropagation(); translateWishCard('${card.id}', this)" class="px-2 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-[10px] font-bold backdrop-blur-md shrink-0">
+                    <i class="fa-solid fa-language mr-1"></i>${t('translate_btn')}
+                  </button>
+                </div>
+                <h3 id="card-title-${card.id}" class="font-bold text-base leading-snug line-clamp-2 mt-0.5">${card.title}</h3>
               </div>
             </div>
             <div class="p-4 flex-1 flex flex-col justify-between">
-              <p class="text-xs leading-relaxed line-clamp-4 theme-muted">${card.story}</p>
+              <p id="card-story-${card.id}" class="text-xs leading-relaxed line-clamp-4 theme-muted">${card.story}</p>
               <div class="flex items-center justify-between pt-2 border-t text-[11px]" style="border-color: var(--border-color);">
                 <span class="theme-accent-text font-semibold"><i class="fa-solid fa-location-dot mr-1"></i>${card.meetup || t('verified_hint')}</span>
                 <button type="button" onclick="event.stopPropagation(); openCardDetailModal()" class="theme-accent-text underline font-semibold">${t('qa_count')} (${card.qas.length})</button>
@@ -2057,13 +2371,19 @@
       const card = document.getElementById('topSwipeCard');
       if (!card) return;
       let startX = 0, startY = 0, currentX = 0, isDragging = false, lockDir = null;
-      const onStart = (x, y) => { startX = x; startY = y; currentX = 0; isDragging = true; lockDir = null; };
+
+      const onStart = (x, y) => {
+        startX = x; startY = y; currentX = 0; isDragging = true; lockDir = null;
+      };
       const onMove = (x, y) => {
         if (!isDragging) return;
-        const dx = x - startX, dy = y - startY;
-        if (!lockDir && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
-          lockDir = Math.abs(dx) > Math.abs(dy) ? 'h' : 'v';
-          if (lockDir === 'h') card.classList.add('dragging');
+        const dx = x - startX;
+        const dy = y - startY;
+        if (!lockDir) {
+          if (Math.abs(dx) > 8 || Math.abs(dy) > 8) {
+            lockDir = Math.abs(dx) > Math.abs(dy) ? 'h' : 'v';
+            if (lockDir === 'h') card.classList.add('dragging');
+          }
         }
         if (lockDir === 'h') {
           currentX = dx;
@@ -2079,8 +2399,10 @@
           else if (currentX < -95) swipeCard('left');
           else card.style.transform = 'translateX(0) rotate(0)';
         }
-        currentX = 0; lockDir = null;
+        currentX = 0;
+        lockDir = null;
       };
+
       card.addEventListener('touchstart', e => onStart(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
       card.addEventListener('touchmove', e => onMove(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
       card.addEventListener('touchend', onEnd);
@@ -2105,7 +2427,13 @@
       }, 240);
     }
 
-    function superWishAction() { swipeCard('right'); }
+    function superWishAction() {
+      if (!userState.isVip) {
+        showToast('VIP (HK$68/mo)');
+        return;
+      }
+      swipeCard('right');
+    }
 
     let inspectingCardId = null;
     function openCardDetailModal() {
@@ -2124,13 +2452,35 @@
           <span class="font-bold theme-accent-text">${card.username}</span>
           <span class="font-black text-sm">HK$${card.amount.toLocaleString()}</span>
         </div>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="px-2 py-0.5 rounded glass-elevated text-[10px] font-bold">${t(card.condKey || 'cond_service')}</span>
+          ${card.meetup ? `<span class="px-2 py-0.5 rounded glass-elevated text-[10px] font-bold"><i class="fa-solid fa-location-dot theme-accent-text mr-1"></i>${card.meetup}</span>` : ''}
+        </div>
         <h4 class="font-bold text-sm">${card.title}</h4>
         <p class="theme-muted leading-relaxed">${card.story}</p>
-        <button onclick="closeModal('cardDetailModal'); createMatchAndOpenChat(wishCards.find(x => x.id === '${card.id}'))" class="w-full py-2 rounded-xl theme-accent-bg text-xs font-black">
-          <i class="fa-solid fa-comment-dots mr-1"></i>${t('btn_chat_now')}
-        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="closeModal('cardDetailModal'); startChatFromDetail('${card.id}')" class="py-2 rounded-xl theme-accent-bg text-xs font-black flex items-center justify-center gap-1">
+            <i class="fa-solid fa-comment-dots"></i>${t('btn_chat_now')}
+          </button>
+          <button onclick="generateWishShareCard('${card.id}')" class="py-2 rounded-xl glass-elevated text-xs font-bold flex items-center justify-center gap-1">
+            <i class="fa-solid fa-share-nodes theme-accent-text"></i>${t('btn_honor_card')}
+          </button>
+        </div>
+        <div class="pt-2 border-t space-y-2" style="border-color: var(--border-color);">
+          ${card.qas.map(item => `
+            <div class="p-2.5 rounded-xl glass-elevated space-y-1">
+              <div class="font-bold text-[11px]">Q: ${item.q}</div>
+              <div class="theme-accent-text text-[11px]">A: ${item.a}</div>
+            </div>
+          `).join('')}
+        </div>
       `;
       openModal('cardDetailModal');
+    }
+
+    function startChatFromDetail(cardId) {
+      const card = wishCards.find(c => c.id === cardId);
+      if (card) createMatchAndOpenChat(card);
     }
 
     function submitPublicQA() {
@@ -2144,39 +2494,137 @@
         card.qas.push({ q: raw, a: '...' });
         input.value = '';
         openSpecificCardDetail(inspectingCardId);
+        renderMyPostedWishes();
       }
     }
 
-    let currentShareText = 'SwipeWish HK · 點對點伯樂圓夢平台 https://swipe-wish-hk-weld.vercel.app';
+    // ==========================================
+    // 8. 專屬榮譽卡生成器 + 多平台一鍵分享
+    // ==========================================
+    let currentShareText = 'SwipeWish HK — 點對點伯樂圓夢平台 https://swipe-wish-hk-weld.vercel.app';
     let lastGeneratedCardBlob = null;
 
     function openHonorCardModal(titleLine, subLine, amountOrRank, badgeTag, accentColor = '#d4af37', tierIdx = 0) {
       const canvas = document.createElement('canvas');
-      canvas.width = 750; canvas.height = 1000;
+      canvas.width = 750;
+      canvas.height = 1000;
       const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#07090e';
+
+      const lv = Math.max(0, Math.min(5, Number(tierIdx) || 0));
+
+      const bg = ctx.createLinearGradient(0, 0, 750, 1000);
+      if (lv <= 1) {
+        bg.addColorStop(0, '#0b0e14');
+        bg.addColorStop(1, '#181c26');
+      } else if (lv === 2) {
+        bg.addColorStop(0, '#0e0c08');
+        bg.addColorStop(1, '#261b0b');
+      } else {
+        bg.addColorStop(0, '#070912');
+        bg.addColorStop(0.5, '#13112b');
+        bg.addColorStop(1, '#081422');
+      }
+      ctx.fillStyle = bg;
       ctx.fillRect(0, 0, 750, 1000);
-      ctx.strokeStyle = accentColor;
-      ctx.lineWidth = 4;
+
+      if (lv >= 2) {
+        const alpha1 = lv === 2 ? 0.14 : lv === 3 ? 0.24 : lv === 4 ? 0.34 : 0.45;
+        const aurora1 = ctx.createRadialGradient(180, 210, 20, 180, 210, 340);
+        aurora1.addColorStop(0, `rgba(244, 114, 182, ${alpha1})`);
+        aurora1.addColorStop(0.5, `rgba(167, 139, 250, ${alpha1 * 0.5})`);
+        aurora1.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = aurora1;
+        ctx.fillRect(0, 0, 750, 1000);
+      }
+
+      if (lv >= 3) {
+        const alpha2 = lv === 3 ? 0.22 : lv === 4 ? 0.34 : 0.46;
+        const aurora2 = ctx.createRadialGradient(570, 340, 20, 570, 340, 360);
+        aurora2.addColorStop(0, `rgba(56, 189, 248, ${alpha2})`);
+        aurora2.addColorStop(0.5, `rgba(52, 211, 153, ${alpha2 * 0.45})`);
+        aurora2.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = aurora2;
+        ctx.fillRect(0, 0, 750, 1000);
+      }
+
+      const rainbowGrad = ctx.createLinearGradient(42, 42, 708, 958);
+      rainbowGrad.addColorStop(0, '#f472b6');
+      rainbowGrad.addColorStop(0.25, '#38bdf8');
+      rainbowGrad.addColorStop(0.5, '#a78bfa');
+      rainbowGrad.addColorStop(0.75, '#34d399');
+      rainbowGrad.addColorStop(1, '#facc15');
+
+      const useRainbowFrame = lv >= 3;
+      const frameStroke = useRainbowFrame ? rainbowGrad : accentColor;
+
+      ctx.strokeStyle = frameStroke;
+      ctx.lineWidth = lv >= 4 ? 6 : lv >= 2 ? 4 : 2.5;
       ctx.strokeRect(42, 42, 666, 916);
-      ctx.fillStyle = accentColor;
+
+      if (lv >= 3) {
+        ctx.strokeStyle = lv === 5 ? rainbowGrad : accentColor;
+        ctx.lineWidth = lv === 5 ? 2.5 : 1.5;
+        ctx.strokeRect(58, 58, 634, 884);
+      }
+
+      ctx.fillStyle = lv >= 2 ? rainbowGrad : accentColor;
       ctx.font = '900 32px -apple-system, BlinkMacSystemFont, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('SWIPEWISH HK', 375, 130);
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '500 18px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText('NON-CUSTODIAL · P2P PATRON & WISH PLATFORM', 375, 165);
+
+      ctx.beginPath();
+      ctx.arc(375, 340, 96, 0, Math.PI * 2);
+      ctx.strokeStyle = frameStroke;
+      ctx.lineWidth = lv >= 4 ? 4.5 : 2.5;
+      ctx.stroke();
+
+      ctx.fillStyle = lv >= 2 ? rainbowGrad : accentColor;
+      ctx.font = '900 68px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText('SW', 375, 362);
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+      ctx.fillRect(195, 480, 360, 44);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '700 20px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText(badgeTag, 375, 509);
+
       ctx.fillStyle = '#ffffff';
       ctx.font = '800 34px -apple-system, BlinkMacSystemFont, sans-serif';
-      ctx.fillText(titleLine.slice(0, 22), 375, 520);
-      ctx.fillStyle = accentColor;
+      const words = titleLine.split('');
+      let line = '', y = 595;
+      for (let i = 0; i < words.length; i++) {
+        const test = line + words[i];
+        if (ctx.measureText(test).width > 560 && i > 0) {
+          ctx.fillText(line, 375, y);
+          line = words[i];
+          y += 48;
+        } else {
+          line = test;
+        }
+      }
+      ctx.fillText(line, 375, y);
+
+      ctx.fillStyle = lv >= 2 ? rainbowGrad : accentColor;
       ctx.font = '900 44px -apple-system, BlinkMacSystemFont, sans-serif';
-      ctx.fillText(amountOrRank, 375, 600);
+      ctx.fillText(amountOrRank, 375, y + 85);
+
       ctx.fillStyle = '#e2e8f0';
       ctx.font = '500 22px -apple-system, BlinkMacSystemFont, sans-serif';
-      ctx.fillText(subLine, 375, 660);
+      ctx.fillText(subLine, 375, y + 135);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 19px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText('swipe-wish-hk-weld.vercel.app', 375, 895);
 
       const dataUrl = canvas.toDataURL('image/png');
       document.getElementById('generatedPosterImg').src = dataUrl;
       document.getElementById('downloadPosterLink').href = dataUrl;
       canvas.toBlob(b => { lastGeneratedCardBlob = b; }, 'image/png');
+
       currentShareText = `SwipeWish HK · ${titleLine}（${amountOrRank}）\nhttps://swipe-wish-hk-weld.vercel.app`;
       openModal('posterModal');
     }
@@ -2184,27 +2632,79 @@
     function generateWishShareCard(wishId) {
       const w = wishCards.find(x => x.id === wishId);
       if (!w) return;
-      openHonorCardModal(w.title, w.username, `HK$ ${w.amount.toLocaleString()}`, t(w.categoryKey), '#d4af37');
+      openHonorCardModal(
+        w.title,
+        w.username,
+        `HK$ ${w.amount.toLocaleString()}`,
+        w.hasReceipt ? t('verified_receipt_tag') : t(w.categoryKey),
+        '#d4af37'
+      );
     }
 
     function generatePersonalHonorCard() {
       const titleObj = TITLES_DICT[userState.equippedTitleKey] || TITLES_DICT.title_chief;
-      openHonorCardModal(titleObj[currentLang], userState.name, `${userState.completedCount} ${t('stat_completed')}`, 'HONOR CARD', '#fbbf24');
+      const displayName = userState.anonMode ? 'Patron #8821' : userState.name;
+      openHonorCardModal(
+        titleObj[currentLang],
+        displayName,
+        `${userState.completedCount} ${t('stat_completed')}`,
+        'SWIPEWISH HONOR CARD',
+        '#fbbf24'
+      );
     }
 
-    function shareToWhatsApp() { window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(currentShareText)}`, '_blank'); }
+    function openSpecificHonorCard(seriesKey, tierIdx) {
+      const s = HONOR_SERIES.find(x => x.key === seriesKey);
+      const tier = HONOR_TIERS[tierIdx];
+      if (!s || !tier) return;
+      const seriesCount = getSeriesProgressCount(seriesKey);
+      const unlocked = seriesCount >= tier.req;
+      if (!unlocked) {
+        showToast(`${t('card_locked_hint')} (${seriesCount}/${tier.req})`);
+        return;
+      }
+      const displayName = userState.anonMode ? 'Patron #8821' : userState.name;
+      openHonorCardModal(
+        `${s.name[currentLang]} · ${tier.name[currentLang]}`,
+        displayName,
+        `${seriesCount} ${t('stat_completed')}`,
+        'OFFICIAL HONOR CARD',
+        tier.hex,
+        tierIdx
+      );
+    }
+
+    function shareToWhatsApp() {
+      const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(currentShareText)}`;
+      window.open(waUrl, '_blank');
+    }
+
     async function shareToIGThreads() {
       if (navigator.share && lastGeneratedCardBlob) {
+        const file = new File([lastGeneratedCardBlob], 'SwipeWish_HonorCard.png', { type: 'image/png' });
         try {
-          await navigator.share({ title: 'SwipeWish HK', text: currentShareText, files: [new File([lastGeneratedCardBlob], 'SwipeWish_HonorCard.png', { type: 'image/png' })] });
+          await navigator.share({
+            title: 'SwipeWish HK',
+            text: currentShareText,
+            files: [file]
+          });
           return;
         } catch (e) {}
       }
       document.getElementById('downloadPosterLink').click();
       copyShareLink();
     }
-    function copyShareLink() { if (navigator.clipboard) navigator.clipboard.writeText(currentShareText); showToast(t('link_copied')); }
 
+    function copyShareLink() {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(currentShareText);
+      }
+      showToast(t('link_copied'));
+    }
+
+    // ==========================================
+    // 9. 發佈心願單 / 二手好物（生活急難唔限次數、每月上限 HK$6,000、每月 1 號重置）
+    // ==========================================
     let selectedPostBoost = 'free';
     function renderPostBoostOptions() {
       const opts = [
@@ -2215,59 +2715,124 @@
       ];
       document.getElementById('postBoostOptions').innerHTML = opts.map(o => `
         <div onclick="selectPostBoost('${o.id}')" class="p-2.5 rounded-xl glass-elevated cursor-pointer ${selectedPostBoost === o.id ? 'ring-2 ring-amber-400' : ''}">
-          <div class="text-xs font-bold">${o.title}</div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold">${o.title}</span>
+            ${o.price ? `<span class="text-[11px] font-black theme-accent-text">${o.price}</span>` : ''}
+          </div>
           <div class="text-[10px] theme-muted mt-0.5">${o.desc}</div>
         </div>
       `).join('');
     }
-    function selectPostBoost(mode) { selectedPostBoost = mode; renderPostBoostOptions(); }
+
+    function selectPostBoost(mode) {
+      selectedPostBoost = mode;
+      renderPostBoostOptions();
+    }
 
     const MONTHLY_EMERGENCY_LIMIT_HKD = 6000;
+
     function getCurrentMonthKey(date = new Date()) {
-      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      return `${y}-${m}`;
     }
+
     function getNextResetDateLabel(date = new Date()) {
       const nextFirst = new Date(date.getFullYear(), date.getMonth() + 1, 1, 0, 0, 0);
       return `${nextFirst.getFullYear()}年${nextFirst.getMonth() + 1}月1日 00:00`;
     }
+
     function getMonthlyEmergencyUsedAmount(posts = [], date = new Date()) {
       const currentMonth = getCurrentMonthKey(date);
       return posts
-        .filter(item => item && item.isMine && item.categoryKey === 'cat_emergency' && !item.fulfilled && (!item.monthKey || item.monthKey === currentMonth))
+        .filter(item =>
+          item &&
+          item.isMine &&
+          item.categoryKey === 'cat_emergency' &&
+          !item.fulfilled &&
+          (item.monthKey === currentMonth || (item.createdAt && String(item.createdAt).startsWith(currentMonth)))
+        )
         .reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
     }
+
     function validateEmergencyPost(newAmount, existingPosts = wishCards, date = new Date()) {
       const amount = Number(newAmount);
-      if (!Number.isFinite(amount) || amount <= 0) return { ok: false, message: '請輸入有效金額（HKD）' };
+      if (!Number.isFinite(amount) || amount <= 0) {
+        return { ok: false, message: '請輸入有效金額（HKD）' };
+      }
       const used = getMonthlyEmergencyUsedAmount(existingPosts, date);
       if (used + amount > MONTHLY_EMERGENCY_LIMIT_HKD) {
         const remaining = Math.max(0, MONTHLY_EMERGENCY_LIMIT_HKD - used);
-        return { ok: false, message: `「生活急難」每月上限 HK$6,000，本月剩餘額度為 HK$${remaining.toLocaleString()}` };
+        const resetLabel = getNextResetDateLabel(date);
+        return {
+          ok: false,
+          message: `「生活急難」每月上限 HK$6,000（唔限次數，每月 1 號重置），本月剩餘額度為 HK$${remaining.toLocaleString()}（重置時間：${resetLabel}）`
+        };
       }
-      return { ok: true };
+      return {
+        ok: true,
+        remainingAfter: MONTHLY_EMERGENCY_LIMIT_HKD - (used + amount),
+        resetLabel: getNextResetDateLabel(date)
+      };
     }
+
     function updateEmergencyBannerUI() {
       const banner = document.getElementById('emergencyLimitBanner');
       const catEl = document.getElementById('wishCategory');
       if (!banner || !catEl || catEl.value !== 'cat_emergency') return;
+
       const used = getMonthlyEmergencyUsedAmount(wishCards);
       const remaining = Math.max(0, MONTHLY_EMERGENCY_LIMIT_HKD - used);
       const quotaEl = document.getElementById('emergencyQuotaText');
-      if (quotaEl) quotaEl.textContent = `本月剩餘：HK$${remaining.toLocaleString()}`;
+      if (quotaEl) {
+        quotaEl.textContent = `本月剩餘：HK$${remaining.toLocaleString()}`;
+        quotaEl.className = remaining > 0
+          ? 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[11px]'
+          : 'px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 text-[11px]';
+      }
+
+      const now = new Date();
+      const nextFirst = new Date(now.getFullYear(), now.getMonth() + 1, 1, 0, 0, 0);
+      const diffMs = Math.max(0, nextFirst - now);
+      const d = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      const h = Math.floor((diffMs / (1000 * 60 * 60)) % 24);
+      const m = Math.floor((diffMs / (1000 * 60)) % 60);
+      const s = Math.floor((diffMs / 1000) % 60);
+
+      const cdEl = document.getElementById('emergencyCountdownText');
+      if (cdEl) {
+        cdEl.textContent = `距離下月 1 號（${getNextResetDateLabel(now)}）重置倒數：${d}日 ${String(h).padStart(2, '0')}時 ${String(m).padStart(2, '0')}分 ${String(s).padStart(2, '0')}秒`;
+      }
     }
+
     setInterval(updateEmergencyBannerUI, 1000);
 
     function handlePostCategoryChange(catVal) {
+      const condSelect = document.getElementById('wishCondition');
       const amtInput = document.getElementById('wishAmount');
       const amtLabel = document.getElementById('wishAmountLabel');
       const banner = document.getElementById('emergencyLimitBanner');
+
+      if (catVal === 'cat_secondhand') {
+        condSelect.value = 'cond_95new';
+      } else {
+        condSelect.value = 'cond_service';
+      }
+
       if (catVal === 'cat_emergency') {
         amtInput.setAttribute('max', String(MONTHLY_EMERGENCY_LIMIT_HKD));
+        amtInput.placeholder = '1500';
         amtLabel.textContent = '目標金額 (生活急難每月上限 HK$6,000)';
         banner.classList.remove('hidden');
         updateEmergencyBannerUI();
+      } else if (catVal === 'cat_pets') {
+        amtInput.setAttribute('max', '25000');
+        amtInput.placeholder = '25000';
+        amtLabel.textContent = '目標金額 (毛孩圓夢上限 HK$25,000)';
+        banner.classList.add('hidden');
       } else {
         amtInput.removeAttribute('max');
+        amtInput.placeholder = '1500';
         amtLabel.textContent = '目標 / 轉讓金額 (HK$)';
         banner.classList.add('hidden');
       }
@@ -2279,7 +2844,10 @@
       const fileInput = document.getElementById('wishImageInput');
       if (fileInput) fileInput.value = '';
       const previewImg = document.getElementById('wishPreviewImg');
-      if (previewImg) { previewImg.src = ''; previewImg.classList.add('hidden'); }
+      if (previewImg) {
+        previewImg.src = '';
+        previewImg.classList.add('hidden');
+      }
       const placeholder = document.getElementById('wishUploadPlaceholder');
       if (placeholder) placeholder.classList.remove('hidden');
       const clearBtn = document.getElementById('clearWishImgBtn');
@@ -2301,67 +2869,19 @@
       reader.readAsDataURL(file);
     }
 
-    function publishWish() {
-      if (!document.getElementById('wishTruthCheckbox').checked) {
-        showToast(t('warn_truth_unchecked'));
-        return;
-      }
-      const title = document.getElementById('wishTitle').value.trim();
-      const categoryKey = document.getElementById('wishCategory').value;
-      const amount = parseInt(document.getElementById('wishAmount').value, 10) || 0;
-      const condKey = document.getElementById('wishCondition').value;
-      const meetup = document.getElementById('wishMeetup').value.trim() || 'HK';
-      const story = document.getElementById('wishStory').value.trim();
-      const directFps = document.getElementById('wishDirectFps').checked;
-
-      if (!title || !story || amount <= 0) {
-        showToast('請填寫完整標題、有效金額及內容說明');
-        return;
-      }
+    function detectCrossCategoryEmergencyBypass(categoryKey, title = '', story = '') {
       if (categoryKey === 'cat_emergency') {
-        const check = validateEmergencyPost(amount, wishCards);
-        if (!check.ok) { showToast(check.message); return; }
+        return { blocked: false };
       }
-      const checkSafety = scanContentSafety(title + ' ' + story + ' ' + meetup, 'public');
-      if (!checkSafety.safe) { showToast(checkSafety.msg); return; }
-
-      const nowIso = new Date().toISOString();
-      const newWish = {
-        id: 'w-' + Date.now(),
-        username: userState.anonMode ? 'Anonymous' : userState.name,
-        categoryKey,
-        amount,
-        boosted: false,
-        hasReceipt: Boolean(pendingWishImage),
-        directFps,
-        condKey,
-        meetup,
-        isMine: true,
-        reserved: false,
-        fulfilled: false,
-        monthKey: getCurrentMonthKey(new Date(nowIso)),
-        createdAt: nowIso,
-        title,
-        story,
-        image: pendingWishImage || 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80',
-        qas: []
-      };
-
-      wishCards.unshift(newWish);
-      syncWishToCloud(newWish);
-
-      document.getElementById('wishTitle').value = '';
-      document.getElementById('wishAmount').value = '';
-      document.getElementById('wishMeetup').value = '';
-      document.getElementById('wishStory').value = '';
-      document.getElementById('wishTruthCheckbox').checked = false;
-      clearWishImage();
-      renderMyPostedWishes();
-      updateEmergencyBannerUI();
-
-      switchTab('discover');
-      filterCategory('cat_all');
-      showToast('已發佈並同步至雲端');
+      const combined = `${title} ${story}`;
+      const bypassPattern = /(交租|租金|水電煤|電費|煤氣費|斷糧|冇飯開|急用錢|周轉|欠債|還債|卡數|追數|貴利|高利貸|借錢|貸款|醫藥費急用|住院急用|生活急難)/i;
+      if (bypassPattern.test(combined)) {
+        return {
+          blocked: true,
+          message: '偵測到內容涉及生活急難、交租或資金周轉，請揀選「生活急難」分類（受每月 HK$6,000 額度及 1 號重置規則約束），切勿改用其他分類發佈。'
+        };
+      }
+      return { blocked: false };
     }
 
     async function syncWishToCloud(wishObj) {
@@ -2435,7 +2955,6 @@
         supabaseClient.removeChannel(wishesRealtimeChannel);
         wishesRealtimeChannel = null;
       }
-
       wishesRealtimeChannel = supabaseClient
         .channel('public-wishes-feed')
         .on(
@@ -2448,36 +2967,289 @@
         .subscribe();
     }
 
-    const PAID_GIFTS = [
-      { id: 'g1', name: { 'zh-HK': '金萃手沖咖啡', 'en': 'Artisan Coffee', 'zh-CN': '金萃手冲咖啡' }, price: 8, voucher: false, banner: false, color: '#f59e0b', svg: `<svg viewBox="0 0 64 64" class="w-8 h-8 mx-auto"><path d="M16 24h28v16a14 14 0 0 1-28 0V24z" fill="none" stroke="#f59e0b" stroke-width="2.5"/></svg>` }
-    ];
-    function renderPaidGifts() {
-      document.getElementById('paidGiftsGrid').innerHTML = PAID_GIFTS.map(g => `<div class="p-2 rounded-xl glass-card text-center">${g.svg}<div class="text-[11px] font-bold mt-1">${g.name[currentLang]}</div></div>`).join('');
+    function publishWish() {
+      const truthChecked = document.getElementById('wishTruthCheckbox').checked;
+      if (!truthChecked) {
+        showToast(t('warn_truth_unchecked'));
+        return;
+      }
+
+      const title = document.getElementById('wishTitle').value.trim();
+      const categoryKey = document.getElementById('wishCategory').value;
+      const amount = parseInt(document.getElementById('wishAmount').value, 10) || 0;
+      const condKey = document.getElementById('wishCondition').value;
+      const meetup = document.getElementById('wishMeetup').value.trim() || 'HK';
+      const story = document.getElementById('wishStory').value.trim();
+      const directFps = document.getElementById('wishDirectFps').checked;
+
+      if (!title || !story || amount <= 0) {
+        showToast('請填寫完整標題、有效金額及內容說明');
+        return;
+      }
+
+      if (categoryKey === 'cat_emergency') {
+        const check = validateEmergencyPost(amount, wishCards);
+        if (!check.ok) {
+          showToast(check.message);
+          updateEmergencyBannerUI();
+          return;
+        }
+      }
+
+      const bypassCheck = detectCrossCategoryEmergencyBypass(categoryKey, title, story);
+      if (bypassCheck.blocked) {
+        showToast(bypassCheck.message);
+        return;
+      }
+
+      if (categoryKey === 'cat_pets' && amount > 25000) {
+        showToast('「毛孩圓夢」每次最高申請金額為 HK$25,000，請調整金額後再發佈。');
+        return;
+      }
+
+      const checkSafety = scanContentSafety(title + ' ' + story + ' ' + meetup, 'public');
+      if (!checkSafety.safe) { showToast(checkSafety.msg); return; }
+
+      let isBoosted = false;
+      if (selectedPostBoost === 'voucher') {
+        if (userState.vouchers <= 0) {
+          showToast('加推券不足，請改選免費發佈或先領取加推券');
+          return;
+        }
+        userState.vouchers -= 1;
+        isBoosted = true;
+      } else if (selectedPostBoost === 'pay18' || selectedPostBoost === 'pay38') {
+        isBoosted = true;
+      }
+
+      const nowIso = new Date().toISOString();
+      const monthKey = getCurrentMonthKey(new Date(nowIso));
+      saveUserState();
+
+      const hasUploadedImg = Boolean(pendingWishImage);
+      const newWish = {
+        id: 'w-' + Date.now(),
+        username: userState.anonMode ? 'Anonymous' : userState.name,
+        categoryKey, amount, boosted: isBoosted, hasReceipt: hasUploadedImg, directFps,
+        condKey, meetup, isMine: true, reserved: false, fulfilled: false,
+        monthKey, createdAt: nowIso,
+        title, story,
+        image: pendingWishImage || 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80',
+        qas: []
+      };
+
+      wishCards.unshift(newWish);
+      syncWishToCloud(newWish);
+
+      document.getElementById('wishTitle').value = '';
+      document.getElementById('wishAmount').value = '';
+      document.getElementById('wishMeetup').value = '';
+      document.getElementById('wishStory').value = '';
+      document.getElementById('wishTruthCheckbox').checked = false;
+      clearWishImage();
+      selectedPostBoost = 'free';
+      renderPostBoostOptions();
+      renderMyPostedWishes();
+      updateEmergencyBannerUI();
+
+      switchTab('discover');
+      filterCategory(categoryKey === 'cat_secondhand' ? 'cat_secondhand' : 'cat_all');
+      showToast('已發佈並同步至雲端');
     }
-    function toggleGiftDrawer() { document.getElementById('giftDrawer').classList.toggle('hidden'); }
+
+    // ==========================================
+    // 10. 禮品定價與 Canvas 物理粒子特效 + 全服橫額
+    // ==========================================
+    const PAID_GIFTS = [
+      { id: 'g1', name: { 'zh-HK': '金萃手沖咖啡', 'en': 'Artisan Coffee', 'zh-CN': '金萃手冲咖啡' }, price: 8, voucher: false, banner: false, color: '#f59e0b', svg: `<svg viewBox="0 0 64 64" class="w-8 h-8 mx-auto"><path d="M16 24h28v16a14 14 0 0 1-28 0V24z" fill="none" stroke="#f59e0b" stroke-width="2.5"/><path d="M44 28h5a5 5 0 0 1 0 10h-5" fill="none" stroke="#f59e0b" stroke-width="2.5"/><path d="M24 14c0-4 4-4 4-8M32 14c0-4 4-4 4-8" stroke="#fcd34d" stroke-width="2" stroke-linecap="round"/></svg>` },
+      { id: 'g2', name: { 'zh-HK': '四葉星運徽章', 'en': 'Clover Crest', 'zh-CN': '四叶星运徽章' }, price: 18, voucher: false, banner: false, color: '#10b981', svg: `<svg viewBox="0 0 64 64" class="w-8 h-8 mx-auto"><circle cx="24" cy="24" r="9" fill="none" stroke="#10b981" stroke-width="2.2"/><circle cx="40" cy="24" r="9" fill="none" stroke="#10b981" stroke-width="2.2"/><circle cx="24" cy="40" r="9" fill="none" stroke="#10b981" stroke-width="2.2"/><circle cx="40" cy="40" r="9" fill="none" stroke="#10b981" stroke-width="2.2"/><circle cx="32" cy="32" r="4" fill="#fbbf24"/></svg>` },
+      { id: 'g3', name: { 'zh-HK': '星辰衝刺火箭', 'en': 'Starlight Rocket', 'zh-CN': '星辰冲刺火箭' }, price: 38, voucher: true, banner: false, color: '#38bdf8', svg: `<svg viewBox="0 0 64 64" class="w-8 h-8 mx-auto"><path d="M32 8 C42 20, 44 36, 40 46 L24 46 C20 36, 22 20, 32 8 Z" fill="none" stroke="#38bdf8" stroke-width="2.4"/><circle cx="32" cy="26" r="4" fill="#bae6fd"/><path d="M24 40 L14 48 L22 48 M40 40 L50 48 L42 48 M28 46 L32 58 L36 46" stroke="#f59e0b" stroke-width="2.2"/></svg>` },
+      { id: 'g4', name: { 'zh-HK': '永恆鑽石之心', 'en': 'Eternal Diamond', 'zh-CN': '永恒钻石之心' }, price: 58, voucher: true, banner: false, color: '#60a5fa', svg: `<svg viewBox="0 0 64 64" class="w-8 h-8 mx-auto"><polygon points="32,54 10,26 20,12 44,12 54,26" fill="none" stroke="#38bdf8" stroke-width="2.4"/><polyline points="10,26 54,26 32,54 20,26 32,12 44,26" fill="none" stroke="#bae6fd" stroke-width="1.6"/></svg>` },
+      { id: 'g5', name: { 'zh-HK': '全港至尊皇冠', 'en': 'Sovereign Crown', 'zh-CN': '全港至尊皇冠' }, price: 88, voucher: true, banner: true, color: '#fbbf24', svg: `<svg viewBox="0 0 64 64" class="w-8 h-8 mx-auto"><polygon points="10,46 14,20 26,32 32,14 38,32 50,20 54,46" fill="rgba(245,158,11,0.28)" stroke="#fbbf24" stroke-width="2.5"/><line x1="10" y1="52" x2="54" y2="52" stroke="#fde047" stroke-width="2.5"/></svg>` }
+    ];
+
+    function renderPaidGifts() {
+      document.getElementById('paidGiftsGrid').innerHTML = PAID_GIFTS.map(g => `
+        <button onclick="sendPaidGift('${g.id}')" class="p-2 rounded-xl glass-card text-center active:scale-95 transition flex flex-col justify-between ${g.banner ? 'tier-blackgold col-span-2' : ''}">
+          ${g.svg}
+          <div class="text-[11px] font-bold mt-1">${g.name[currentLang]}</div>
+          <div class="flex items-center justify-center gap-1 mt-0.5">
+            <span class="text-[10px] theme-accent-text font-black">HK$${g.price}</span>
+            ${g.voucher ? `<span class="text-[9px] px-1 rounded bg-emerald-500/20 text-emerald-300 font-bold">${t('gift_voucher_tag')}</span>` : ''}
+            ${g.banner ? `<span class="text-[9px] px-1 rounded bg-amber-500/25 text-amber-300 font-bold">${t('gift_banner_tag')}</span>` : ''}
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function playCanvasGiftEffect(gift) {
+      const canvas = document.createElement('canvas');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      canvas.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:9999;';
+      document.body.appendChild(canvas);
+      const ctx = canvas.getContext('2d');
+
+      const centerBadge = document.createElement('div');
+      centerBadge.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity 0.5s;';
+      const senderLabel = userState.anonMode ? 'Patron #8821' : userState.name;
+      centerBadge.innerHTML = `
+        <div class="p-6 rounded-3xl tier-blackgold text-center shadow-2xl transform scale-110">
+          <div class="scale-150 mb-3">${gift.svg}</div>
+          <div class="text-[11px] font-black tracking-widest uppercase mt-2" style="color:${gift.color};">${senderLabel}</div>
+          <div class="text-xl font-black text-white mt-0.5">${gift.name[currentLang]}</div>
+          <div class="text-xs font-bold text-amber-300 mt-1">HK$${gift.price}</div>
+        </div>
+      `;
+      document.body.appendChild(centerBadge);
+
+      const particles = [];
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const palette = [gift.color, '#ffffff', '#fde047', '#38bdf8'];
+
+      for (let i = 0; i < 120; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 2 + Math.random() * 9;
+        particles.push({
+          x: cx, y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 2,
+          alpha: 1,
+          size: 2 + Math.random() * 3.5,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          trail: []
+        });
+      }
+
+      let frame = 0;
+      function animate() {
+        frame++;
+        ctx.fillStyle = 'rgba(5, 7, 14, 0.22)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        if (gift.price >= 58 && frame < 110) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(frame * 0.015);
+          for (let r = 0; r < 8; r++) {
+            ctx.rotate(Math.PI / 4);
+            const grad = ctx.createLinearGradient(0, 0, 0, 260);
+            grad.addColorStop(0, gift.color + '55');
+            grad.addColorStop(1, 'transparent');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.moveTo(-14, 0);
+            ctx.lineTo(14, 0);
+            ctx.lineTo(42, 260);
+            ctx.lineTo(-42, 260);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        particles.forEach(p => {
+          p.trail.push({ x: p.x, y: p.y });
+          if (p.trail.length > 6) p.trail.shift();
+
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.14;
+          p.vx *= 0.985;
+          p.alpha -= 0.011;
+
+          if (p.alpha > 0) {
+            ctx.beginPath();
+            p.trail.forEach((pt, idx) => {
+              if (idx === 0) ctx.moveTo(pt.x, pt.y);
+              else ctx.lineTo(pt.x, pt.y);
+            });
+            ctx.strokeStyle = p.color;
+            ctx.globalAlpha = p.alpha * 0.6;
+            ctx.lineWidth = p.size * 0.7;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fillStyle = p.color;
+            ctx.globalAlpha = p.alpha;
+            ctx.fill();
+          }
+        });
+        ctx.globalAlpha = 1;
+
+        if (frame < 135) {
+          requestAnimationFrame(animate);
+        } else {
+          canvas.remove();
+          centerBadge.style.opacity = '0';
+          setTimeout(() => centerBadge.remove(), 400);
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    function triggerGlobalCrownBanner(gift) {
+      const banner = document.getElementById('globalServerBanner');
+      const senderLabel = userState.anonMode ? 'Patron #8821' : userState.name;
+      const msg = currentLang === 'en'
+        ? `${senderLabel} just bestowed the Sovereign Crown (HK$${gift.price})!`
+        : `${senderLabel} 剛剛送出「${gift.name[currentLang]}」(HK$${gift.price})！`;
+      document.getElementById('globalServerText').textContent = msg;
+      banner.classList.remove('hidden', 'server-banner-active');
+      void banner.offsetWidth;
+      banner.classList.add('server-banner-active');
+      setTimeout(() => banner.classList.add('hidden'), 4600);
+    }
+
+    function sendPaidGift(giftId) {
+      if (!activeMatchId) return;
+      const g = PAID_GIFTS.find(x => x.id === giftId);
+      if (!g) return;
+
+      const m = matches.find(x => x.id === activeMatchId);
+      m.messages.push({ sender: 'me', type: 'gift', giftId: g.id, price: g.price });
+      if (g.voucher) {
+        userState.vouchers += 1;
+        saveUserState();
+      }
+      toggleGiftDrawer();
+      renderChatMessages();
+      playCanvasGiftEffect(g);
+      if (g.banner) triggerGlobalCrownBanner(g);
+    }
+
     function triggerFreeHeart() {
+      const colors = ['#f43f5e', '#fb7185', '#f59e0b', '#ec4899', '#38bdf8'];
+      const color = colors[Math.floor(Math.random() * colors.length)];
       const el = document.createElement('div');
       el.className = 'floating-heart';
-      el.innerHTML = `<svg width="28" height="28" viewBox="0 0 24 24" fill="#f43f5e"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
+      el.style.right = (30 + (Math.random() - 0.5) * 44) + 'px';
+      el.innerHTML = `<svg width="28" height="28" viewBox="0 0 24 24" fill="${color}"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
       document.body.appendChild(el);
       setTimeout(() => el.remove(), 1650);
     }
 
-    // 清走寫死嘅假 Demo 對話，由配對或雲端載入
-    let matches = [];
+    // ==========================================
+    // 11. 聊天室、防騙視伏器提示、舉報留證與出價/FPS卡片
+    // ==========================================
+    let matches = [
+    {
+      id: 'm-2', wishId: 'w-1', title: 'ABRSM 八級大提琴一對一考級課程學費', username: '梓軒 · HKBU Music Year 1', amount: 1450,
+      messages: [
+        { sender: 'peer', type: 'fps_card', org: '通利音樂藝術中心 (FPS 轉數快)', refNo: '168940215', amount: 1450 }
+      ]
+    }
+  ];
     let activeMatchId = null;
 
     function createMatchAndOpenChat(card) {
-      if (!card) return;
       let existing = matches.find(m => m.wishId === card.id);
       if (!existing) {
         existing = {
-          id: 'm-' + card.id,
-          wishId: card.id,
-          title: card.title,
-          username: card.username,
-          amount: card.amount,
-          messages: [{ sender: 'peer', type: 'text', text: `感謝關注「${card.title}」，歡迎核實單據或直接協商。` }]
+          id: 'm-' + Date.now(), wishId: card.id, title: card.title, username: card.username, amount: card.amount,
+          messages: [{ sender: 'peer', type: 'text', text: `感謝關注「${card.title}」，歡迎核實單據或直接出價協商。` }]
         };
         matches.unshift(existing);
       }
@@ -2486,14 +3258,9 @@
     }
 
     function renderMatchesList() {
-      const container = document.getElementById('matchesContainer');
-      if (matches.length === 0) {
-        container.innerHTML = `<div class="glass-card rounded-2xl p-6 text-center text-xs theme-muted">暫時未有配對對話，喺「探索」右滑心願即可開始對話。</div>`;
-        return;
-      }
-      container.innerHTML = matches.map(m => {
-        const lastMsg = m.messages[m.messages.length - 1] || { text: '' };
-        const preview = lastMsg.type === 'image' ? '[Photo]' : lastMsg.type === 'fps_card' ? `[FPS] ${lastMsg.org}` : lastMsg.type === 'offer_card' ? `[Offer] HK$${lastMsg.offerPrice}` : lastMsg.text;
+      document.getElementById('matchesContainer').innerHTML = matches.map(m => {
+        const lastMsg = m.messages[m.messages.length - 1];
+        const preview = lastMsg.type === 'image' ? '[Photo]' : lastMsg.type === 'voice' ? '[Voice]' : lastMsg.type === 'gift' ? '[Gift]' : lastMsg.type === 'fps_card' ? `[FPS] ${lastMsg.org}` : lastMsg.type === 'offer_card' ? `[Offer] HK$${lastMsg.offerPrice}` : lastMsg.text;
         return `
           <div onclick="openChatRoom('${m.id}')" class="glass-card rounded-2xl p-3.5 flex items-center justify-between cursor-pointer active:scale-98 transition">
             <div class="min-w-0 pr-3">
@@ -2528,8 +3295,43 @@
       renderMatchesList();
     }
 
-    function openReportModal() { if (activeMatchId) { document.getElementById('reportDetailInput').value = ''; openModal('reportModal'); } }
-    function submitReportEvidence() {
+    function openReportModal() {
+      if (!activeMatchId) return;
+      document.getElementById('reportDetailInput').value = '';
+      openModal('reportModal');
+    }
+
+    async function submitReportEvidence() {
+      const m = matches.find(x => x.id === activeMatchId);
+      if (!m) return;
+      const reason = document.getElementById('reportReasonSelect').value;
+      const details = document.getElementById('reportDetailInput').value.trim();
+      const snapshot = m.messages.slice(-5);
+
+      const reportPayload = {
+        target_wish_id: m.wishId,
+        target_username: m.username,
+        reason,
+        details,
+        evidence_snapshot: snapshot
+      };
+
+      if (supabaseClient) {
+        try {
+          const { data: authData } = await supabaseClient.auth.getUser();
+          if (authData && authData.user) {
+            await supabaseClient.from('reports').insert({
+              reporter_id: authData.user.id,
+              ...reportPayload
+            });
+          }
+        } catch (e) {}
+      }
+
+      const localReports = JSON.parse(localStorage.getItem('sw_reports_log') || '[]');
+      localReports.push({ ...reportPayload, created_at: new Date().toISOString() });
+      localStorage.setItem('sw_reports_log', JSON.stringify(localReports));
+
       matches = matches.filter(x => x.id !== activeMatchId);
       closeModal('reportModal');
       closeChatRoom();
@@ -2550,11 +3352,32 @@
       const offerPrice = parseInt(document.getElementById('offerPriceInput').value, 10);
       const meetup = document.getElementById('offerMeetupInput').value.trim() || '港鐵沿線面交 / 轉數快';
       if (!offerPrice || offerPrice <= 0) return;
+      if (offerPrice > 20000) { showToast(t('warn_amount_cap')); return; }
+
+      const check = scanContentSafety(meetup, 'chat');
+      if (!check.safe) { showToast(check.msg); return; }
+
       m.messages.push({ sender: 'me', type: 'offer_card', offerPrice, meetup, status: 'pending' });
       const sentMsg = m.messages[m.messages.length - 1];
-      syncChatMessageToCloud(m, sentMsg);
+    syncChatMessageToCloud(m, sentMsg);
       document.getElementById('offerMeetupInput').value = '';
       closeModal('offerModal');
+      renderChatMessages();
+    }
+
+    function respondOfferCard(msgIdx, decision) {
+      const m = matches.find(x => x.id === activeMatchId);
+      if (!m || !m.messages[msgIdx]) return;
+      m.messages[msgIdx].status = decision;
+      if (decision === 'accepted') {
+        const w = wishCards.find(x => x.id === m.wishId);
+        if (w) {
+          w.reserved = true;
+          syncWishToCloud(w);
+          renderMyPostedWishes();
+          renderExploreView();
+        }
+      }
       renderChatMessages();
     }
 
@@ -2564,7 +3387,8 @@
       const orig = titleEl.textContent.trim();
       if (!orig) return;
       btnEl.textContent = t('translating');
-      titleEl.textContent = await translateTextLive(orig);
+      const translated = await translateTextLive(orig);
+      titleEl.textContent = translated;
       btnEl.textContent = t('translated_tag');
     }
 
@@ -2574,7 +3398,10 @@
       btnEl.textContent = t('translating');
       const translated = await translateTextLive(m.messages[msgIdx].text);
       const box = document.getElementById(`msg-tr-${msgIdx}`);
-      if (box) { box.textContent = translated; box.classList.remove('hidden'); }
+      if (box) {
+        box.textContent = translated;
+        box.classList.remove('hidden');
+      }
       btnEl.textContent = t('translated_tag');
     }
 
@@ -2589,10 +3416,15 @@
       const refNo = document.getElementById('fpsRefInput').value.trim();
       const amount = parseInt(document.getElementById('fpsAmtInput').value, 10) || 0;
       if (!org || !refNo) return;
+      if (amount > 20000) { showToast(t('warn_amount_cap')); return; }
+
+      const check = scanContentSafety(org + ' ' + refNo, 'chat');
+      if (!check.safe) { showToast(check.msg); return; }
+
       const m = matches.find(x => x.id === activeMatchId);
       m.messages.push({ sender: 'me', type: 'fps_card', org, refNo, amount });
       const sentMsg = m.messages[m.messages.length - 1];
-      syncChatMessageToCloud(m, sentMsg);
+    syncChatMessageToCloud(m, sentMsg);
       document.getElementById('fpsOrgInput').value = '';
       document.getElementById('fpsRefInput').value = '';
       document.getElementById('fpsAmtInput').value = '';
@@ -2603,18 +3435,105 @@
     function renderChatMessages() {
       const m = matches.find(x => x.id === activeMatchId);
       if (!m) return;
+      const confirmBarId = 'receiverConfirmBar';
+      let confirmBar = document.getElementById(confirmBarId);
+      if (!confirmBar) {
+        confirmBar = document.createElement('div');
+        confirmBar.id = confirmBarId;
+        confirmBar.className = 'px-3 py-2 bg-emerald-500/15 border-b border-emerald-500/30 flex items-center justify-between gap-2 text-[11px] shrink-0';
+        document.getElementById('chatRoomView').insertBefore(confirmBar, document.getElementById('chatMessagesBox'));
+      }
+      if (m.pendingReceiverConfirm && !m.completed) {
+        confirmBar.classList.remove('hidden');
+        confirmBar.innerHTML = `
+          <span class="text-emerald-300 font-semibold truncate">等待許願者／收款方確認收款</span>
+          <button type="button" onclick="finalizeConfirmedWish(matches.find(x => x.id === '${m.id}'))" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-black font-black text-[10px] shrink-0 active:scale-95 transition">收款方確認收款</button>
+        `;
+      } else {
+        confirmBar.classList.add('hidden');
+      }
       const box = document.getElementById('chatMessagesBox');
       box.innerHTML = m.messages.map((msg, idx) => {
         const isMe = msg.sender === 'me';
         const align = isMe ? 'justify-end' : 'justify-start';
         const bubbleClass = isMe ? 'theme-accent-bg font-medium' : 'glass-elevated';
+
         if (msg.type === 'image') {
           return `<div class="flex ${align}"><div class="p-1.5 rounded-2xl ${bubbleClass} max-w-[75%]"><img src="${msg.url}" onclick="window.open('${msg.url}')" class="rounded-xl max-h-48 object-cover cursor-pointer" /></div></div>`;
         }
-        if (msg.type === 'fps_card') {
-          return `<div class="flex ${align}"><div class="p-3 rounded-2xl tier-blackgold max-w-[88%] space-y-2 text-xs"><div class="font-bold text-white">${msg.org}</div><div class="px-2.5 py-1.5 rounded-lg bg-white/10 text-amber-200 font-mono text-[11px] flex items-center justify-between gap-2"><span class="truncate">${msg.refNo}</span><button onclick="copyFpsRef('${msg.refNo}')" class="px-2 py-0.5 rounded theme-accent-bg text-[10px] font-black shrink-0">${t('btn_copy_ref')}</button></div></div></div>`;
+        if (msg.type === 'voice') {
+          return `
+            <div class="flex ${align}">
+              <button onclick="playVoiceClip(this, '${msg.url || ''}', ${msg.duration || 3})" class="px-3.5 py-2.5 rounded-2xl ${bubbleClass} flex items-center gap-2.5 text-xs font-bold">
+                <i class="fa-solid fa-play"></i>
+                <span>${msg.duration || 3}"</span>
+                <span class="inline-flex items-end gap-0.5 h-4">
+                  <i class="voice-bar"></i><i class="voice-bar"></i><i class="voice-bar"></i><i class="voice-bar"></i><i class="voice-bar"></i><i class="voice-bar"></i>
+                </span>
+              </button>
+            </div>`;
         }
-        return `<div class="flex ${align}"><div class="px-3.5 py-2.5 rounded-2xl ${bubbleClass} max-w-[82%] text-xs leading-relaxed space-y-1"><div>${msg.text}</div><div id="msg-tr-${idx}" class="hidden pt-1 border-t border-current/20 text-[11px] opacity-95 font-semibold"></div><div class="flex justify-end"><button onclick="translateChatBubble(${idx}, this)" class="text-[10px] opacity-75 hover:opacity-100 underline inline-flex items-center gap-1"><i class="fa-solid fa-language"></i>${t('translate_btn')}</button></div></div></div>`;
+        if (msg.type === 'gift') {
+          const g = PAID_GIFTS.find(x => x.id === msg.giftId) || PAID_GIFTS[0];
+          return `<div class="flex justify-center"><div class="px-3.5 py-2 rounded-2xl tier-blackgold text-amber-300 text-[11px] font-bold text-center shadow inline-flex items-center gap-1.5"><i class="fa-solid fa-sparkles"></i><span>${g.name[currentLang]} (HK$${msg.price})</span></div></div>`;
+        }
+        if (msg.type === 'offer_card') {
+          const isAccepted = msg.status === 'accepted';
+          const isDeclined = msg.status === 'declined';
+          const statusLabel = isAccepted ? t('offer_status_accepted') : isDeclined ? t('offer_status_declined') : t('offer_status_pending');
+          const statusColor = isAccepted ? 'text-emerald-400' : isDeclined ? 'text-rose-400' : 'text-amber-300';
+          return `
+            <div class="flex ${align}">
+              <div class="p-3.5 rounded-2xl tier-blackgold max-w-[88%] space-y-2 text-xs">
+                <div class="flex items-center justify-between gap-2 text-amber-400 font-black text-[11px]">
+                  <span><i class="fa-solid fa-hand-holding-dollar mr-1"></i>${t('offer_card_tag')}</span>
+                  <span class="text-sm text-white">HK$${msg.offerPrice.toLocaleString()}</span>
+                </div>
+                <div class="text-[11px] text-slate-300"><i class="fa-solid fa-location-dot text-amber-400 mr-1"></i>${msg.meetup}</div>
+                <div class="text-[10px] font-bold ${statusColor}">${statusLabel}</div>
+                ${msg.status === 'pending' ? `
+                  <div class="grid grid-cols-2 gap-1.5 pt-1">
+                    <button onclick="respondOfferCard(${idx}, 'accepted')" class="py-1.5 rounded-lg theme-accent-bg text-[11px] font-black">${t('btn_accept_offer')}</button>
+                    <button onclick="respondOfferCard(${idx}, 'declined')" class="py-1.5 rounded-lg bg-white/10 text-white text-[11px] font-bold">${t('btn_decline_offer')}</button>
+                  </div>
+                ` : ''}
+                <a href="https://cyberdefender.hk/scameter/" target="_blank" rel="noopener" class="block pt-1.5 border-t border-white/10 text-[10px] text-sky-300 underline">
+                  <i class="fa-solid fa-shield-halved mr-1"></i>${t('scameter_tip')} →
+                </a>
+              </div>
+            </div>`;
+        }
+        if (msg.type === 'fps_card') {
+          return `
+            <div class="flex ${align}">
+              <div class="p-3 rounded-2xl tier-blackgold max-w-[88%] space-y-2 text-xs">
+                <div class="flex items-center justify-between gap-2 text-amber-400 font-black text-[11px]">
+                  <span><i class="fa-solid fa-qrcode mr-1"></i>${t('direct_fps_badge')}</span>
+                  ${msg.amount ? `<span>HK$${msg.amount.toLocaleString()}</span>` : ''}
+                </div>
+                <div class="font-bold text-white">${msg.org}</div>
+                <div class="px-2.5 py-1.5 rounded-lg bg-white/10 text-amber-200 font-mono text-[11px] flex items-center justify-between gap-2">
+                  <span class="truncate">${msg.refNo}</span>
+                  <button onclick="copyFpsRef('${msg.refNo}')" class="px-2 py-0.5 rounded theme-accent-bg text-[10px] font-black shrink-0">${t('btn_copy_ref')}</button>
+                </div>
+                <a href="https://cyberdefender.hk/scameter/" target="_blank" rel="noopener" class="block pt-1 border-t border-white/10 text-[10px] text-sky-300 underline">
+                  <i class="fa-solid fa-shield-halved mr-1"></i>${t('scameter_tip')} →
+                </a>
+              </div>
+            </div>`;
+        }
+        return `
+          <div class="flex ${align}">
+            <div class="px-3.5 py-2.5 rounded-2xl ${bubbleClass} max-w-[82%] text-xs leading-relaxed space-y-1">
+              <div>${msg.text}</div>
+              <div id="msg-tr-${idx}" class="hidden pt-1 border-t border-current/20 text-[11px] opacity-95 font-semibold"></div>
+              <div class="flex justify-end">
+                <button onclick="translateChatBubble(${idx}, this)" class="text-[10px] opacity-75 hover:opacity-100 underline inline-flex items-center gap-1">
+                  <i class="fa-solid fa-language"></i>${t('translate_btn')}
+                </button>
+              </div>
+            </div>
+          </div>`;
       }).join('');
       box.scrollTop = box.scrollHeight;
     }
@@ -2624,15 +3543,18 @@
       const txt = input.value.trim();
       if (!txt || !activeMatchId) return;
       const check = scanContentSafety(txt, 'chat');
-      if (!check.safe) { showToast(check.msg); return; }
+      if (!check.safe) {
+        showToast(check.msg);
+        if (violationCount >= 3) closeChatRoom();
+        return;
+      }
       const m = matches.find(x => x.id === activeMatchId);
       m.messages.push({ sender: 'me', type: 'text', text: txt });
       const sentMsg = m.messages[m.messages.length - 1];
-      syncChatMessageToCloud(m, sentMsg);
+    syncChatMessageToCloud(m, sentMsg);
       input.value = '';
       renderChatMessages();
     }
-
     function sendQuickPrompt(text) {
       const input = document.getElementById('chatInput');
       if (!input) return;
@@ -2648,15 +3570,176 @@
         const m = matches.find(x => x.id === activeMatchId);
         m.messages.push({ sender: 'me', type: 'image', url: ev.target.result });
         const sentMsg = m.messages[m.messages.length - 1];
-        syncChatMessageToCloud(m, sentMsg);
+      syncChatMessageToCloud(m, sentMsg);
         renderChatMessages();
       };
       reader.readAsDataURL(file);
     }
 
-    function toggleVoiceRecord() { showToast('語音功能準備中'); }
-    function completeWishDeal() { showToast('已記錄圓夢確認'); }
+    let mediaRecorder = null, isRecording = false, recordStartTime = 0;
 
+    async function toggleVoiceRecord() {
+      const btn = document.getElementById('voiceRecordBtn');
+      if (!isRecording) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const mimeType = MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : (MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '');
+          const chunks = [];
+          mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+
+          mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+          mediaRecorder.onstop = () => {
+            const actualMime = mediaRecorder.mimeType || mimeType || 'audio/mp4';
+            const blob = new Blob(chunks, { type: actualMime });
+            const url = URL.createObjectURL(blob);
+            const sec = Math.max(1, Math.round((Date.now() - recordStartTime) / 1000));
+            const m = matches.find(x => x.id === activeMatchId);
+            if (m) {
+              m.messages.push({ sender: 'me', type: 'voice', url, duration: sec });
+              renderChatMessages();
+            }
+            stream.getTracks().forEach(t => t.stop());
+          };
+
+          recordStartTime = Date.now();
+          mediaRecorder.start();
+          isRecording = true;
+          btn.classList.add('bg-rose-500', 'text-white', 'animate-pulse');
+        } catch (err) {
+          const m = matches.find(x => x.id === activeMatchId);
+          if (m) {
+            m.messages.push({ sender: 'me', type: 'voice', url: '', duration: 3 });
+            renderChatMessages();
+          }
+        }
+      } else {
+        mediaRecorder.stop();
+        isRecording = false;
+        btn.classList.remove('bg-rose-500', 'text-white', 'animate-pulse');
+      }
+    }
+
+    function playVoiceClip(btnEl, url, durationSec) {
+      btnEl.classList.add('voice-playing');
+      const icon = btnEl.querySelector('i');
+      if (icon) { icon.classList.remove('fa-play'); icon.classList.add('fa-volume-high'); }
+
+      const resetUI = () => {
+        btnEl.classList.remove('voice-playing');
+        if (icon) { icon.classList.remove('fa-volume-high'); icon.classList.add('fa-play'); }
+      };
+
+      if (url) {
+        const audio = document.createElement('audio');
+        audio.src = url;
+        audio.setAttribute('playsinline', '');
+        audio.onended = resetUI;
+        audio.onerror = resetUI;
+        audio.play().catch(() => {
+          playFallbackAudioTone(durationSec, resetUI);
+        });
+      } else {
+        playFallbackAudioTone(durationSec, resetUI);
+      }
+    }
+
+    function playFallbackAudioTone(sec, onDone) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(659.25, ctx.currentTime + 0.35);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.6);
+      } catch (e) {}
+      setTimeout(onDone, Math.min(sec, 3) * 600);
+    }
+
+    function toggleGiftDrawer() { document.getElementById('giftDrawer').classList.toggle('hidden'); }
+
+    function finalizeConfirmedWish(matchObj) {
+      if (!matchObj || matchObj.completed) return;
+      matchObj.completed = true;
+      matchObj.pendingReceiverConfirm = false;
+
+      const w = wishCards.find(x => x.id === matchObj.wishId);
+      const catKey = (w && w.categoryKey) || 'cat_tuition';
+
+      userState.completedCount = (Number(userState.completedCount) || 0) + 1;
+      if (!userState.categoryStats) {
+        userState.categoryStats = { cat_tuition: 0, cat_talent: 0, cat_emergency: 0, cat_pets: 0 };
+      }
+      userState.categoryStats[catKey] = (Number(userState.categoryStats[catKey]) || 0) + 1;
+      saveUserState();
+
+      const wishTitle = matchObj.title;
+      matchObj.messages.push({
+        sender: 'me',
+        type: 'text',
+        text: `🎉 收款方已確認收到款項，「${wishTitle}」圓夢正式達成！`
+      });
+      renderChatMessages();
+
+      if (w) {
+        w.fulfilled = true;
+        if (typeof syncWishToCloud === 'function') syncWishToCloud(w);
+      }
+      if (typeof syncMatchDealStatusToCloud === 'function') {
+        syncMatchDealStatusToCloud(matchObj, 'confirmed');
+      }
+
+      gratitudeWallData.unshift({
+        donor: userState.anonMode ? 'Patron #8821' : userState.name,
+        titleKey: userState.equippedTitleKey,
+        wishTitle,
+        likes: 1
+      });
+      renderHonorCards('all');
+      renderLeaderboard();
+      renderGratitudeWall();
+      showToast('🎉 雙方圓夢已確認！對應分類榮譽卡進度 +1');
+    }
+
+    function completeWishDeal() {
+      if (!activeMatchId) return;
+      const m = matches.find(x => x.id === activeMatchId);
+      if (!m) return;
+      if (m.completed) {
+        showToast('此心願已經確認圓夢！');
+        return;
+      }
+
+      openThemeDialog({
+        title: '提交圓夢並待收款方確認',
+        message: `提交「${m.title}」圓夢紀錄？為免單方面刷分，需由許願者／收款方確認收到款項後先正式計雙方圓夢成功。`,
+        showInput: false,
+        confirmText: '送出待確認',
+        onConfirm: () => {
+          m.pendingReceiverConfirm = true;
+          m.messages.push({
+            sender: 'me',
+            type: 'text',
+            text: `📩 伯樂已提交「${m.title}」圓夢紀錄，請許願者／收款方核實收款並確認。`
+          });
+          renderChatMessages();
+          if (typeof syncMatchDealStatusToCloud === 'function') {
+            syncMatchDealStatusToCloud(m, 'pending_receiver');
+          }
+          showToast('已送出，等待許願者／收款方確認收款');
+        }
+      });
+    }
+
+    // ==========================================
+    // 12. 42 張六階榮譽卡冊 + 伯樂榜 + 感謝牆
+    // ==========================================
     const HONOR_SERIES = [
       { key: 'edu', name: { 'zh-HK': '學海明燈', 'en': 'Education Beacon', 'zh-CN': '学海明灯' }, iconClass: 'fa-graduation-cap' },
       { key: 'art', name: { 'zh-HK': '藝術伯樂', 'en': 'Arts Patron', 'zh-CN': '艺术伯乐' }, iconClass: 'fa-music' },
@@ -2693,35 +3776,76 @@
       return Number(userState.completedCount) || 0;
     }
 
+    function getHonorTierStyleClass(tierIdx, unlocked) {
+      if (!unlocked) return 'glass-card opacity-45';
+      const mapByIdx = [
+        'honor-lv-bronze',
+        'honor-lv-silver',
+        'honor-lv-gold',
+        'honor-lv-platinum',
+        'honor-lv-diamond',
+        'honor-lv-blackgold'
+      ];
+      return mapByIdx[tierIdx] || 'honor-lv-bronze';
+    }
+
     function renderHonorCards(seriesFilter = activeHonorSeries) {
       activeHonorSeries = seriesFilter;
       renderHonorSeriesBar();
       const grid = document.getElementById('honorCardsGrid');
       let totalUnlocked = 0;
       const cardsHtml = [];
+
       HONOR_SERIES.forEach(s => {
         const seriesCount = getSeriesProgressCount(s.key);
         HONOR_TIERS.forEach((tier, tIdx) => {
           const unlocked = seriesCount >= tier.req;
           if (unlocked) totalUnlocked++;
           if (seriesFilter !== 'all' && s.key !== seriesFilter) return;
+
+          const cardStyleCls = getHonorTierStyleClass(tIdx, unlocked);
+          const textCls = !unlocked
+            ? 'theme-muted'
+            : tIdx >= 3
+              ? 'iridescent-high-text'
+              : tier.color;
+
           cardsHtml.push(`
-            <div class="p-3 rounded-2xl ${unlocked ? 'glass-card' : 'glass-card opacity-45'} space-y-1.5">
-              <div class="flex items-center justify-between">
-                <i class="fa-solid ${s.iconClass} text-xs ${unlocked ? 'text-amber-300' : 'theme-muted'}"></i>
-                <span class="text-[10px] font-black ${unlocked ? tier.color : 'theme-muted'}">${unlocked ? tier.name[currentLang] : `${Math.min(seriesCount, tier.req)}/${tier.req}`}</span>
+            <div onclick="openSpecificHonorCard('${s.key}', ${tIdx})" class="p-3 rounded-2xl cursor-pointer active:scale-95 transition ${cardStyleCls} space-y-1.5">
+              <div class="flex items-center justify-between relative z-10">
+                <div class="w-7 h-7 rounded-lg bg-white/10 border border-white/15 flex items-center justify-center">
+                  <i class="fa-solid ${s.iconClass} text-xs ${unlocked ? 'text-white' : 'theme-muted'}"></i>
+                </div>
+                <span class="text-[10px] font-black ${textCls} inline-flex items-center gap-1">
+                  ${unlocked ? `${tier.name[currentLang]} <i class="fa-solid fa-share-nodes text-[9px] opacity-85"></i>` : `${Math.min(seriesCount, tier.req)}/${tier.req}`}
+                </span>
               </div>
-              <div class="text-xs font-bold">${s.name[currentLang]} · ${tier.name[currentLang]}</div>
+              <div class="text-xs font-bold relative z-10 ${unlocked ? 'text-white' : ''}">${s.name[currentLang]} · ${tier.name[currentLang]}</div>
             </div>
           `);
         });
       });
+
       document.getElementById('unlockedBadgeCount').textContent = `${totalUnlocked}/42`;
       grid.innerHTML = cardsHtml.join('');
     }
-
-    // 清走寫死嘅假榜單同假感謝牆，改顯示真實目前數據
     let leaderboardMode = 'weekly';
+    const LEADERBOARD_DATA = {
+      weekly: [
+        { name: 'Patron #0091', titleKey: 'title_chief', count: 18, likes: 94 },
+        { name: 'Richard Chan', titleKey: 'title_art', count: 14, likes: 76 },
+        { name: 'You', titleKey: 'title_chief', count: 12, likes: 68, isMe: true },
+        { name: 'Dr. Lam', titleKey: 'title_edu', count: 9, likes: 45 },
+        { name: 'Vivienne', titleKey: 'title_warm', count: 6, likes: 31 }
+      ],
+      alltime: [
+        { name: 'Patron #0001', titleKey: 'title_chief', count: 142, likes: 820 },
+        { name: 'K.W. Cheung', titleKey: 'title_chief', count: 118, likes: 654 },
+        { name: 'Richard Chan', titleKey: 'title_art', count: 64, likes: 412 },
+        { name: 'You', titleKey: 'title_chief', count: 12, likes: 68, isMe: true }
+      ]
+    };
+
     function switchLeaderboardMode(mode) {
       leaderboardMode = mode;
       document.getElementById('lbMode-weekly').className = mode === 'weekly' ? 'px-3 py-1 rounded-full text-xs font-bold theme-accent-bg' : 'px-3 py-1 rounded-full text-xs font-semibold glass-elevated';
@@ -2730,27 +3854,67 @@
     }
 
     function renderLeaderboard() {
-      const displayName = userState.anonMode ? 'Patron #8821' : userState.name;
-      document.getElementById('podiumContainer').innerHTML = `
-        <div class="col-span-3 glass-card rounded-2xl p-4 text-center space-y-1">
-          <div class="text-xs font-bold theme-accent-text">${displayName}</div>
-          <div class="text-[11px] theme-muted">${t('stat_completed')}：${userState.completedCount} 次</div>
+      const list = LEADERBOARD_DATA[leaderboardMode].map(item => {
+        if (item.isMe) {
+          return {
+            ...item,
+            name: userState.anonMode ? 'Patron #8821' : userState.name,
+            titleKey: userState.equippedTitleKey,
+            count: userState.completedCount
+          };
+        }
+        return item;
+      }).sort((a, b) => b.count - a.count);
+
+      const top3 = [list[1], list[0], list[2]].filter(Boolean);
+      const ranks = [2, 1, 3];
+      document.getElementById('podiumContainer').innerHTML = top3.map((p, idx) => {
+        const rank = ranks[idx];
+        const height = rank === 1 ? 'h-32 tier-blackgold' : rank === 2 ? 'h-28 tier-silver' : 'h-24 tier-bronze';
+        const badgeIcon = rank === 1 ? 'fa-crown text-amber-400' : rank === 2 ? 'fa-medal text-slate-300' : 'fa-award text-amber-600';
+        return `
+          <div class="rounded-2xl p-2 text-center flex flex-col justify-end ${height}">
+            <div class="text-base mb-1"><i class="fa-solid ${badgeIcon}"></i></div>
+            <div class="text-[10px] font-black theme-accent-text">NO.${rank}</div>
+            <div class="text-[11px] font-bold truncate">${p.name}</div>
+            <div class="text-[10px] theme-muted">${p.count}</div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('leaderboardList').innerHTML = list.slice(3).map((p, i) => `
+        <div class="glass-card rounded-xl p-3 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span class="font-black text-xs theme-muted w-5">#${i + 4}</span>
+            <div>
+              <div class="text-xs font-bold">${p.name}</div>
+              <div class="text-[10px] theme-accent-text">${TITLES_DICT[p.titleKey][currentLang]} · ${p.count}</div>
+            </div>
+          </div>
+          <button onclick="this.querySelector('span').textContent = parseInt(this.querySelector('span').textContent)+1" class="px-2.5 py-1 rounded-lg glass-elevated text-[11px] font-bold inline-flex items-center gap-1">
+            <i class="fa-solid fa-heart text-rose-400 text-[10px]"></i> <span>${p.likes}</span>
+          </button>
         </div>
-      `;
-      document.getElementById('leaderboardList').innerHTML = `<div class="glass-card rounded-xl p-3 text-center text-[11px] theme-muted">榜單會隨真實圓夢紀錄累積更新</div>`;
+      `).join('');
     }
 
-    let gratitudeWallData = [];
+    let gratitudeWallData = [
+      { donor: 'Patron #0091', titleKey: 'title_chief', wishTitle: 'HKU Medical Clinical Stethoscope & Textbooks', likes: 38 },
+      { donor: 'Richard Chan', titleKey: 'title_art', wishTitle: 'ABRSM Grade 8 Piano Exam Fee', likes: 24 }
+    ];
+
     function renderGratitudeWall() {
-      const el = document.getElementById('gratitudeWallList');
-      if (gratitudeWallData.length === 0) {
-        el.innerHTML = `<div class="glass-card rounded-2xl p-6 text-center text-xs theme-muted">暫時未有已確認圓夢紀錄</div>`;
-        return;
-      }
-      el.innerHTML = gratitudeWallData.map(g => `
-        <div class="glass-card rounded-2xl p-3.5 space-y-1">
-          <div class="text-xs font-bold theme-accent-text">${g.donor}</div>
-          <p class="text-xs">${g.wishTitle}</p>
+      document.getElementById('gratitudeWallList').innerHTML = gratitudeWallData.map((g, idx) => `
+        <div class="glass-card rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold theme-accent-text">${g.donor} <span class="crest-pill text-[9px] px-2 py-0.5 rounded-full text-amber-300 ml-1">${TITLES_DICT[g.titleKey][currentLang]}</span></span>
+          </div>
+          <p class="text-xs font-medium">${g.wishTitle}</p>
+          <div class="flex justify-end">
+            <button onclick="gratitudeWallData[${idx}].likes++; renderGratitudeWall()" class="px-2.5 py-1 rounded-full glass-elevated text-[11px] font-bold inline-flex items-center gap-1">
+              <i class="fa-solid fa-hands-clapping theme-accent-text text-[10px]"></i> ${g.likes}
+            </button>
+          </div>
         </div>
       `).join('');
     }
@@ -2762,11 +3926,62 @@
       });
     }
 
+    // ==========================================
+    // 13. 課金購買、登入與初始化
+    // ==========================================
+    let pendingPurchase = null;
+    function purchaseItem(type, price) {
+      const catalog = {
+        vip: {
+          title: '黑金尊享 VIP 會籍（月費）',
+          price: 'HK$68 / 月',
+          desc: '解鎖全套透底神獸星座主題、無限次「伯樂直達」特權及全港伯樂榜黑金流光框。'
+        },
+        boost3h: {
+          title: '3小時快閃加推券（1 張）',
+          price: 'HK$18',
+          desc: '購買後「加推券」庫存即時 +1。發佈心願或二手好物時揀選「使用加推券」，即可享 3:1 高頻優先插播。'
+        },
+        boost24h: {
+          title: '24小時精選加推券（1 張）',
+          price: 'HK$38',
+          desc: '購買後「加推券」庫存即時 +1。發佈時使用可享全天 24 小時優先輪播及「精選加推」金框認證。'
+        }
+      };
+      const item = catalog[type];
+      if (!item) return;
+      pendingPurchase = { type, price, title: item.title };
+      document.getElementById('purchaseItemTitle').textContent = item.title;
+      document.getElementById('purchaseItemPrice').textContent = item.price;
+      document.getElementById('purchaseItemDesc').textContent = item.desc;
+      openModal('purchaseModal');
+    }
+
+    function confirmPurchaseAction() {
+      if (!pendingPurchase) return;
+      if (pendingPurchase.type === 'vip') {
+        userState.isVip = true;
+        saveUserState();
+        if (previewingThemeId) confirmUnlockPreviewTheme();
+        else renderThemeGrid();
+        showToast('已成功開通黑金尊享 VIP 會籍！');
+      } else {
+        userState.vouchers = (userState.vouchers || 0) + 1;
+        saveUserState();
+        showToast(`已獲得「${pendingPurchase.title}」，現共有 ${userState.vouchers} 張加推券！`);
+      }
+      pendingPurchase = null;
+      closeModal('purchaseModal');
+    }
+
     async function handleAuth(mode) {
       const nick = document.getElementById('authNickname').value.trim();
       const email = document.getElementById('authEmail').value.trim();
       const password = document.getElementById('authPassword').value.trim();
-      if (!email || password.length < 6) { showToast('請輸入有效電郵及至少 6 位密碼'); return; }
+      if (!email || password.length < 6) {
+        showToast('請輸入有效電郵及至少 6 位密碼');
+        return;
+      }
       if (supabaseClient) {
         const res = mode === 'signup'
           ? await supabaseClient.auth.signUp({ email, password })
@@ -2774,24 +3989,85 @@
         if (res.error) { showToast(res.error.message); return; }
       }
       userState.isLoggedIn = true;
-      if (nick) userState.name = nick.slice(0, 24);
-      else userState.name = email.split('@')[0].slice(0, 24);
+      if (nick) {
+        userState.name = nick.slice(0, 24);
+      } else if (!userState.name || userState.name === '創始體驗伯樂 #8821' || userState.name === '訪客體驗伯樂') {
+        userState.name = email.split('@')[0].slice(0, 24);
+      }
       saveUserState();
       syncHeaderAuthButton(true);
       closeModal('authModal');
       showToast(`歡迎回來，${userState.name}`);
     }
 
+    async function socialLogin(provider) {
+      if (!supabaseClient) {
+        showToast('未連接 Supabase');
+        return;
+      }
+      const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider,
+        options: { redirectTo: window.location.origin }
+      });
+      if (error) showToast(error.message);
+    }
+
     function syncHeaderAuthButton(isLoggedIn) {
       const btn = document.getElementById('headerAuthBtn');
       if (!btn) return;
-      if (isLoggedIn) btn.innerHTML = `<span>${(userState.name || '已登入').slice(0, 6)}</span>`;
-      else btn.innerHTML = `<span data-i18n="nav_login">${t('nav_login')}</span>`;
+      if (isLoggedIn) {
+        const label = (userState.name || '已登入').slice(0, 6);
+        btn.innerHTML = `<span>${label}</span>`;
+      } else {
+        const currentText = (typeof I18N !== 'undefined' && I18N[currentLang]?.nav_login) || '登入';
+        btn.innerHTML = `<span data-i18n="nav_login">${currentText}</span>`;
+      }
     }
 
     function handleHeaderAuthClick() {
-      if (userState && userState.isLoggedIn) { showToast(`已登入：${userState.name}`); return; }
+      if (userState && userState.isLoggedIn) {
+        showToast(`已登入：${userState.name}`);
+        return;
+      }
       openModal('authModal');
+    }
+
+    function applySessionToUserState(session) {
+      if (!session || !session.user) return false;
+      userState.isLoggedIn = true;
+      const metaName =
+        session.user.user_metadata?.full_name ||
+        session.user.user_metadata?.name ||
+        (session.user.email ? session.user.email.split('@')[0] : '');
+      if (metaName && (!userState.name || userState.name === '創始體驗伯樂 #8821' || userState.name === '訪客體驗伯樂')) {
+        userState.name = metaName.slice(0, 24);
+      }
+      saveUserState();
+      syncHeaderAuthButton(true);
+      closeModal('authModal');
+      return true;
+    }
+
+    if (supabaseClient) {
+      supabaseClient.auth.onAuthStateChange((event, session) => {
+        if (session && session.user) {
+          applySessionToUserState(session);
+        } else if (event === 'SIGNED_OUT') {
+          userState.isLoggedIn = false;
+          saveUserState();
+          syncHeaderAuthButton(false);
+        }
+      });
+
+      supabaseClient.auth.getSession().then(({ data }) => {
+        if (data && data.session && data.session.user) {
+          applySessionToUserState(data.session);
+        } else {
+          syncHeaderAuthButton(!!userState.isLoggedIn);
+        }
+      });
+    } else {
+      syncHeaderAuthButton(!!userState.isLoggedIn);
     }
 
     function applyFullLanguage() {
@@ -2805,6 +4081,14 @@
         const key = el.getAttribute('data-i18n-ph');
         if (dict[key]) el.setAttribute('placeholder', dict[key]);
       });
+
+      const condSelect = document.getElementById('wishCondition');
+      if (condSelect) {
+        Array.from(condSelect.options).forEach(opt => {
+          opt.textContent = t(opt.value);
+        });
+      }
+
       renderCategoryBar();
       renderPostBoostOptions();
       renderExploreView();
@@ -2823,6 +4107,7 @@
       });
       document.getElementById('tab-' + tabName).classList.remove('hidden');
       document.getElementById('mainScrollArea').scrollTop = 0;
+
       document.querySelectorAll('.nav-btn').forEach(btn => {
         if (btn.dataset.tab === tabName) {
           btn.classList.remove('theme-muted');
@@ -2832,6 +4117,7 @@
           btn.classList.add('theme-muted');
         }
       });
+
       if (tabName === 'discover') loadWishesFromCloud();
       if (tabName === 'chat') renderMatchesList();
       if (tabName === 'badges') { renderHonorCards(); renderLeaderboard(); renderGratitudeWall(); }
@@ -2849,13 +4135,18 @@
       window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
     }
 
+    // ==========================================
+    // 設定頁控制功能（聯絡我們、預設交收地點、刪除帳號、登出）
+    // ==========================================
     function openSettingsModal() {
-      const modal = document.getElementById('settingsModal');
+      var modal = document.getElementById('settingsModal');
       if (modal) modal.classList.remove('hidden');
-      const nickEl = document.getElementById('settingNickPreview');
+      var nickEl = document.getElementById('settingNickPreview');
       if (nickEl) nickEl.textContent = userState.name || '修改顯示暱稱';
-      const meetupEl = document.getElementById('settingMeetupPreview');
+      var meetupEl = document.getElementById('settingMeetupPreview');
       if (meetupEl) meetupEl.textContent = userState.defaultMeetup || '未設定（例如：旺角 / 九龍塘站）';
+      var autoEl = document.getElementById('autoReserveToggle');
+      if (autoEl) autoEl.checked = userState.autoReserve !== false;
     }
 
     function copySupportEmail() {
@@ -2865,29 +4156,68 @@
 
     function openThemeDialog({ title, message, placeholder = '', defaultValue = '', showInput = false, confirmText = '確認', dangerConfirm = false, onConfirm }) {
       const modal = document.getElementById('themeDialogModal');
-      document.getElementById('themeDialogTitle').textContent = title;
-      document.getElementById('themeDialogMessage').textContent = message;
+      const titleEl = document.getElementById('themeDialogTitle');
+      const msgEl = document.getElementById('themeDialogMessage');
       const inputWrap = document.getElementById('themeDialogInputWrap');
       const inputEl = document.getElementById('themeDialogInput');
       const cancelBtn = document.getElementById('themeDialogCancelBtn');
       const confirmBtn = document.getElementById('themeDialogConfirmBtn');
-      if (showInput) { inputWrap.classList.remove('hidden'); inputEl.value = defaultValue; inputEl.placeholder = placeholder; }
-      else { inputWrap.classList.add('hidden'); inputEl.value = ''; }
+
+      titleEl.textContent = title;
+      msgEl.textContent = message;
+
+      if (showInput) {
+        inputWrap.classList.remove('hidden');
+        inputEl.value = defaultValue;
+        inputEl.placeholder = placeholder;
+      } else {
+        inputWrap.classList.add('hidden');
+        inputEl.value = '';
+      }
+
       confirmBtn.textContent = confirmText;
-      confirmBtn.className = dangerConfirm ? 'py-2.5 rounded-xl bg-rose-500 text-white text-xs font-black shadow' : 'py-2.5 rounded-xl theme-accent-bg text-xs font-black shadow';
+      if (dangerConfirm) {
+        confirmBtn.className = 'py-2.5 rounded-xl bg-rose-500 text-white text-xs font-black shadow';
+      } else {
+        confirmBtn.className = 'py-2.5 rounded-xl theme-accent-bg text-xs font-black shadow';
+      }
+
       const closeDialog = () => modal.classList.add('hidden');
+
       cancelBtn.onclick = closeDialog;
-      confirmBtn.onclick = () => { const val = showInput ? inputEl.value : true; closeDialog(); if (typeof onConfirm === 'function') onConfirm(val); };
+      confirmBtn.onclick = () => {
+        const val = showInput ? inputEl.value : true;
+        closeDialog();
+        if (typeof onConfirm === 'function') onConfirm(val);
+      };
+
+      inputEl.onkeydown = (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          confirmBtn.click();
+        }
+      };
+
       modal.classList.remove('hidden');
+      if (showInput) {
+        setTimeout(() => { inputEl.focus(); inputEl.select(); }, 60);
+      }
     }
 
     function editNicknamePrompt() {
       openThemeDialog({
-        title: '編輯檔案', message: '請輸入新顯示暱稱：', defaultValue: userState.name || '', showInput: true, confirmText: '儲存暱稱',
+        title: '編輯檔案',
+        message: '請輸入新顯示暱稱：',
+        placeholder: '例如：創始體驗伯樂 #8821',
+        defaultValue: userState.name || '',
+        showInput: true,
+        confirmText: '儲存暱稱',
         onConfirm: (newName) => {
           if (newName && newName.trim()) {
             userState.name = newName.trim().slice(0, 24);
             saveUserState();
+            var nickEl = document.getElementById('settingNickPreview');
+            if (nickEl) nickEl.textContent = userState.name;
             showToast('暱稱已更新');
           }
         }
@@ -2896,30 +4226,52 @@
 
     function editDefaultMeetup() {
       openThemeDialog({
-        title: '預設交收地點', message: '設定常用交收地點：', defaultValue: userState.defaultMeetup || '', showInput: true, confirmText: '儲存地點',
+        title: '預設交收地點',
+        message: '設定常用交收地點（貼單時自動填入）：',
+        placeholder: '例如：旺角 / 九龍塘站',
+        defaultValue: userState.defaultMeetup || '',
+        showInput: true,
+        confirmText: '儲存地點',
         onConfirm: (place) => {
           userState.defaultMeetup = (place || '').trim().slice(0, 40);
           saveUserState();
+          var meetupEl = document.getElementById('settingMeetupPreview');
+          if (meetupEl) meetupEl.textContent = userState.defaultMeetup || '未設定（例如：旺角 / 九龍塘站）';
+          var meetupInput = document.getElementById('wishMeetup');
+          if (meetupInput && !meetupInput.value) meetupInput.value = userState.defaultMeetup;
           showToast('預設交收地點已儲存');
         }
       });
     }
 
-    function toggleAutoReserve(checked) { userState.autoReserve = checked; saveUserState(); }
+    function toggleAutoReserve(checked) {
+      userState.autoReserve = checked;
+      saveUserState();
+    }
 
     function confirmDeleteAccount() {
       openThemeDialog({
-        title: '登入及安全 · 刪除帳號', message: '確定要永久刪除帳號及清除本地資料嗎？', showInput: false, confirmText: '永久刪除', dangerConfirm: true,
+        title: '登入及安全 · 刪除帳號',
+        message: '確定要永久刪除帳號及清除所有本地與雲端資料嗎？此操作無法復原。',
+        showInput: false,
+        confirmText: '永久刪除',
+        dangerConfirm: true,
         onConfirm: async () => {
-          if (supabaseClient) { try { await supabaseClient.auth.signOut(); } catch (e) {} }
+          if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+            try { await supabaseClient.auth.signOut(); } catch (e) {}
+          }
           localStorage.removeItem('sw_user_state_v11');
-          location.reload();
+          localStorage.removeItem('sw_reports_log');
+          showToast('帳號資料已清除');
+          setTimeout(function() { location.reload(); }, 800);
         }
       });
     }
 
     async function handleLogout() {
-      if (supabaseClient) { try { await supabaseClient.auth.signOut(); } catch (e) {} }
+      if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+        try { await supabaseClient.auth.signOut(); } catch (e) {}
+      }
       userState.isLoggedIn = false;
       userState.name = '訪客體驗伯樂';
       saveUserState();
@@ -2928,7 +4280,11 @@
       showToast('已安全登出');
     }
 
+    // ==========================================
+    // 聊天室雲端同步（Supabase chat_messages + Realtime）
+    // ==========================================
     let chatRealtimeChannel = null;
+
     function buildMsgPayload(msg) {
       if (!msg) return {};
       if (msg.type === 'image') return { url: msg.url || '' };
@@ -2952,31 +4308,46 @@
 
     async function syncChatMessageToCloud(matchObj, msg) {
       if (!supabaseClient || !matchObj || !msg) return;
+      const msgType = msg.type || 'text';
+      const payload = buildMsgPayload(msg);
       const { data, error } = await supabaseClient
         .from('chat_messages')
         .insert({
           match_id: matchObj.id,
           sender: msg.sender || 'me',
-          msg_type: msg.type || 'text',
-          payload: buildMsgPayload(msg)
+          msg_type: msgType,
+          payload
         })
         .select()
         .single();
-      if (!error && data && data.id) msg._cloudId = data.id;
+
+      if (error) {
+        console.warn('Sync chat message error:', error.message);
+        return;
+      }
+      if (data && data.id) {
+        msg._cloudId = data.id;
+      }
     }
 
     async function loadChatMessagesFromCloud(matchId) {
       if (!supabaseClient || !matchId) return;
       const m = matches.find(x => x.id === matchId);
       if (!m) return;
+
       const { data, error } = await supabaseClient
         .from('chat_messages')
         .select('*')
         .eq('match_id', matchId)
         .order('created_at', { ascending: true });
+
       if (error || !Array.isArray(data)) return;
+
       const existingIds = new Set((m.messages || []).map(x => x._cloudId).filter(Boolean));
-      const cloudMsgs = data.filter(row => !existingIds.has(row.id)).map(restoreMsgFromRow);
+      const cloudMsgs = data
+        .filter(row => !existingIds.has(row.id))
+        .map(restoreMsgFromRow);
+
       if (cloudMsgs.length > 0) {
         m.messages = [...(m.messages || []), ...cloudMsgs];
         if (activeMatchId === matchId) renderChatMessages();
@@ -2991,17 +4362,25 @@
         chatRealtimeChannel = null;
       }
       if (!matchId) return;
+
       chatRealtimeChannel = supabaseClient
         .channel('room-' + matchId)
         .on(
           'postgres_changes',
-          { event: 'INSERT', schema: 'public', table: 'chat_messages', filter: `match_id=eq.${matchId}` },
+          {
+            event: 'INSERT',
+            schema: 'public',
+            table: 'chat_messages',
+            filter: `match_id=eq.${matchId}`
+          },
           (payload) => {
             const row = payload.new;
             if (!row || !row.id) return;
             const m = matches.find(x => x.id === matchId);
             if (!m) return;
-            if ((m.messages || []).some(item => item._cloudId === row.id)) return;
+            const alreadyExists = (m.messages || []).some(item => item._cloudId === row.id);
+            if (alreadyExists) return;
+
             m.messages.push(restoreMsgFromRow(row));
             if (activeMatchId === matchId) renderChatMessages();
             renderMatchesList();
