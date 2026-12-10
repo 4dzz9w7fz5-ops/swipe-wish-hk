@@ -493,9 +493,9 @@
 
           <!-- 底部：快捷破冰問句列（貼在輸入框正上方） -->
           <div id="chatQuickPrompts" class="px-2.5 py-1.5 border-t flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0" style="border-color: var(--border-color); background-color: var(--bg-main);">
-            <button type="button" onclick="sendQuickPrompt(this.textContent)" class="px-2.5 py-1 rounded-full glass-elevated text-[10px] font-semibold whitespace-nowrap shrink-0 active:scale-95 transition">你好，想了解一下單據細節</button>
-            <button type="button" onclick="sendQuickPrompt(this.textContent)" class="px-2.5 py-1 rounded-full glass-elevated text-[10px] font-semibold whitespace-nowrap shrink-0 active:scale-95 transition">可否發送機構官方單據及 FPS 直付卡？</button>
-            <button type="button" onclick="sendQuickPrompt(this.textContent)" class="px-2.5 py-1 rounded-full glass-elevated text-[10px] font-semibold whitespace-nowrap shrink-0 active:scale-95 transition">已核實資料，我想支持你圓夢！</button>
+            <button type="button" onclick="sendQuickPrompt(this.textContent)" data-i18n="qp_1" class="px-2.5 py-1 rounded-full glass-elevated text-[10px] font-semibold whitespace-nowrap shrink-0 active:scale-95 transition">你好，想了解一下單據細節</button>
+            <button type="button" onclick="sendQuickPrompt(this.textContent)" data-i18n="qp_2" class="px-2.5 py-1 rounded-full glass-elevated text-[10px] font-semibold whitespace-nowrap shrink-0 active:scale-95 transition">可否發送機構官方單據及 FPS 直付卡？</button>
+            <button type="button" onclick="sendQuickPrompt(this.textContent)" data-i18n="qp_3" class="px-2.5 py-1 rounded-full glass-elevated text-[10px] font-semibold whitespace-nowrap shrink-0 active:scale-95 transition">已核實資料，我想支持你圓夢！</button>
           </div>
 
           <!-- 最底：相片、錄音、打字輸入框、送心、發送 -->
@@ -1312,8 +1312,11 @@
         boost_18: '3小時快閃', boost_18_desc: '黃金時段優先插播',
         boost_38: '24小時精選', boost_38_desc: '全天優先＋認證標籤',
         chat_title: '配對聊天室', chat_sub: '點對點直接協商 · 禁止發送外部連結', btn_complete: '確認圓夢',
+        chat_title: '配對聊天室', chat_sub: '點對點直接協商 · 禁止發送外部連結', btn_complete: '確認圓夢',
         chat_notice: '系統已攔截外部釣魚網址 · 過數前請先核實', btn_send_fps_card: '直付卡', btn_make_offer: '一鍵出價',
-        scameter_tip: '過數前用警方「防騙視伏器」查核號碼',
+        qp_1: '你好，想了解一下單據細節',
+        qp_2: '可否發送機構官方單據及 FPS 直付卡？',
+        qp_3: '已核實資料，我想支持你圓夢！',
         offer_modal_title: '向賣家 / 許願者發送出價', offer_orig_price: '原標價',
         offer_price_label: '你的出價金額 (HK$)', offer_meetup_label: '建議交收時間與地點 / 支付方式',
         offer_send_btn: '發送正式出價卡片', offer_card_tag: '買家正式出價',
@@ -1400,8 +1403,11 @@
         boost_18: '3h Flash Boost', boost_18_desc: 'Peak-hour priority feed',
         boost_38: '24h Featured', boost_38_desc: 'All-day priority & badge',
         chat_title: 'Matched Chats', chat_sub: 'Direct P2P Negotiation · External URLs Blocked', btn_complete: 'Complete',
+        chat_title: 'Matched Chats', chat_sub: 'Direct P2P Negotiation · External URLs Blocked', btn_complete: 'Complete',
         chat_notice: 'Anti-phishing URL filter active · Verify before paying', btn_send_fps_card: 'FPS Card', btn_make_offer: 'Make Offer',
-        scameter_tip: 'Verify ID on HKPF Scameter before paying',
+        qp_1: 'Hi! Could you share more details about the bill?',
+        qp_2: 'Can you send the official invoice & FPS Direct Card?',
+        qp_3: 'Details verified—I would love to support your wish!',
         offer_modal_title: 'Send Official Offer', offer_orig_price: 'Asking Price',
         offer_price_label: 'Your Offer Amount (HK$)', offer_meetup_label: 'Proposed Meetup Time & Location / Payment',
         offer_send_btn: 'Send Offer Card to Chat', offer_card_tag: 'FORMAL OFFER',
@@ -1488,8 +1494,11 @@
         boost_18: '3小时快闪', boost_18_desc: '黄金时段优先插播',
         boost_38: '24小时精选', boost_38_desc: '全天优先＋认证标签',
         chat_title: '配对聊天室', chat_sub: '点对点直接协商 · 禁止发送外部链接', btn_complete: '确认圆梦',
+        chat_title: '配对聊天室', chat_sub: '点对点直接协商 · 禁止发送外部链接', btn_complete: '确认圆梦',
         chat_notice: '系统已拦截外部钓鱼网址 · 过数前请先核实', btn_send_fps_card: '直付卡', btn_make_offer: '一键出价',
-        scameter_tip: '过数前用警方「防骗视伏器」查核号码',
+        qp_1: '你好，想了解一下单据细节',
+        qp_2: '可否发送机构官方单据及 FPS 直付卡？',
+        qp_3: '已核实资料，我想支持你圆梦！',
         offer_modal_title: '向卖家 / 许愿者发送出价', offer_orig_price: '原标价',
         offer_price_label: '你的出价金额 (HK$)', offer_meetup_label: '建议交收时间与地点 / 支付方式',
         offer_send_btn: '发送正式出价卡片', offer_card_tag: '买家正式出价',
