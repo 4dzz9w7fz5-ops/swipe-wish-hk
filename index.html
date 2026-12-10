@@ -792,6 +792,22 @@
     </nav>
   </div>
 
+  <!-- 全屏相片／多圖燈箱檢視器 -->
+  <div id="photoLightboxModal" class="hidden fixed inset-0 z-[10002] bg-black/95 backdrop-blur-md flex flex-col justify-between p-4" onclick="closePhotoLightbox()">
+    <div class="flex items-center justify-between text-white shrink-0" onclick="event.stopPropagation()">
+      <span id="lightboxCounterText" class="text-xs font-bold px-3 py-1 rounded-full bg-white/15">1 / 1</span>
+      <button type="button" onclick="closePhotoLightbox()" class="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center text-sm">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="flex-1 min-h-0 flex items-center justify-center my-3" onclick="event.stopPropagation()">
+      <img id="lightboxMainImg" src="" class="max-w-full max-h-full object-contain rounded-2xl shadow-2xl" />
+    </div>
+
+    <div id="lightboxThumbStrip" class="flex items-center justify-center gap-2 overflow-x-auto no-scrollbar pb-2 shrink-0" onclick="event.stopPropagation()"></div>
+  </div>
+
   <div id="themePreviewBar" class="hidden fixed bottom-16 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-sm px-3.5 py-2.5 rounded-2xl tier-blackgold shadow-2xl flex items-center justify-between gap-2">
     <div class="min-w-0">
       <div class="text-[10px] text-amber-400 font-bold tracking-wider" data-i18n="preview_badge">預覽試戴中</div>
@@ -1670,10 +1686,6 @@
       document.getElementById('beastArtLayer').innerHTML = getBeastSvg(theme.beast, theme.accent);
     }
 
-    function isThemeUnlocked(theme) {
-      return theme.price === 0 || userState.isVip || userState.unlockedThemes.includes(theme.id);
-    }
-
     function selectTheme(themeId) {
       const theme = THEMES.find(t => t.id === themeId);
       if (!theme) return;
@@ -1802,6 +1814,18 @@
           </div>
         `;
       }).join('');
+    }
+
+    function markMyWishFulfilled(wishId) {
+      const w = wishCards.find(x => x.id === wishId);
+      if (!w) return;
+      w.fulfilled = true;
+      w.reserved = false;
+      syncWishToCloud(w);
+      renderMyPostedWishes();
+      renderExploreView();
+      updateEmergencyBannerUI();
+      showToast('已標記為已圓夢');
     }
 
     let wishQasRealtimeChannel = null;
@@ -1934,6 +1958,7 @@
         dangerConfirm: true,
         onConfirm: async () => {
           wishCards = wishCards.filter(x => x.id !== wishId);
+          saveLocalWishPhotosMap(wishCards);
           if (currentCardIndex >= getFilteredCards().length) {
             currentCardIndex = 0;
           }
@@ -2085,6 +2110,72 @@
       renderLeaderboard();
     }
 
+    // ==========================================
+    // 多張相片本機快取 + 全屏燈箱檢視
+    // ==========================================
+    const WISH_PHOTOS_CACHE_KEY = 'sw_wish_photos_v1';
+    let lightboxImages = [];
+    let lightboxIndex = 0;
+
+    function getLocalWishPhotosMap() {
+      try {
+        return JSON.parse(localStorage.getItem(WISH_PHOTOS_CACHE_KEY) || '{}') || {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveLocalWishPhotosMap(cardsList = []) {
+      try {
+        const prev = getLocalWishPhotosMap();
+        const next = {};
+        (cardsList || []).forEach(c => {
+          if (c && c.id && Array.isArray(c.images) && c.images.length > 0) {
+            next[c.id] = c.images.slice(0, MAX_WISH_PHOTOS);
+          } else if (c && c.id && prev[c.id]) {
+            next[c.id] = prev[c.id];
+          }
+        });
+        localStorage.setItem(WISH_PHOTOS_CACHE_KEY, JSON.stringify(next));
+      } catch (e) {}
+    }
+
+    function openPhotoLightbox(images, startIdx = 0) {
+      const list = Array.isArray(images) && images.length > 0 ? images.filter(Boolean) : [];
+      if (list.length === 0) return;
+      lightboxImages = list;
+      lightboxIndex = Math.max(0, Math.min(list.length - 1, Number(startIdx) || 0));
+      renderPhotoLightbox();
+      document.getElementById('photoLightboxModal').classList.remove('hidden');
+    }
+
+    function renderPhotoLightbox() {
+      const mainImg = document.getElementById('lightboxMainImg');
+      const counter = document.getElementById('lightboxCounterText');
+      const strip = document.getElementById('lightboxThumbStrip');
+      if (!mainImg || lightboxImages.length === 0) return;
+
+      mainImg.src = lightboxImages[lightboxIndex];
+      if (counter) counter.textContent = `${lightboxIndex + 1} / ${lightboxImages.length}`;
+
+      if (strip) {
+        strip.innerHTML = lightboxImages.map((src, idx) => `
+          <img src="${src}" onclick="lightboxIndex=${idx}; renderPhotoLightbox();" class="w-12 h-12 rounded-xl object-cover shrink-0 cursor-pointer border-2 transition ${idx === lightboxIndex ? 'border-amber-400 scale-105' : 'border-white/20 opacity-60'}" />
+        `).join('');
+      }
+    }
+
+    function closePhotoLightbox() {
+      document.getElementById('photoLightboxModal').classList.add('hidden');
+    }
+
+    function openCardPhotoGallery(cardId, startIdx = 0) {
+      const card = wishCards.find(c => c.id === cardId);
+      if (!card) return;
+      const imgs = Array.isArray(card.images) && card.images.length > 0 ? card.images : [card.image];
+      openPhotoLightbox(imgs, startIdx);
+    }
+
     let wishCards = [];
     let wishesRealtimeChannel = null;
 
@@ -2094,6 +2185,7 @@
     let sortPriceAsc = false;
     let currentCardIndex = 0;
     let forceGridMode = false;
+
     function toggleSwipeOrListMode() {
       forceGridMode = !forceGridMode;
       renderExploreView();
@@ -2199,26 +2291,30 @@
         grid.innerHTML = `<div class="col-span-2 glass-card rounded-2xl p-6 text-center text-xs theme-muted">暫時未有貼文，可以撳「貼單」發佈第一張</div>`;
         return;
       }
-      grid.innerHTML = cards.map(card => `
-        <div onclick="openSpecificCardDetail('${card.id}')" class="glass-card rounded-2xl overflow-hidden flex flex-col cursor-pointer active:scale-98 transition ${card.boosted ? 'tier-gold' : ''}">
-          <div class="relative h-32 w-full bg-slate-900">
-            <img src="${card.image}" class="w-full h-full object-cover" />
-            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
-            <div class="absolute top-2 left-2 flex flex-col gap-1">
-              ${card.reserved ? `<span class="px-1.5 py-0.5 rounded bg-amber-500 text-black text-[9px] font-black">${t('status_reserved')}</span>` : ''}
-              ${card.hasReceipt ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/90 text-white text-[9px] font-bold"><i class="fa-solid fa-check mr-0.5"></i>單據</span>` : ''}
+      grid.innerHTML = cards.map(card => {
+        const photoCount = Array.isArray(card.images) && card.images.length > 0 ? card.images.length : 1;
+        return `
+          <div onclick="openSpecificCardDetail('${card.id}')" class="glass-card rounded-2xl overflow-hidden flex flex-col cursor-pointer active:scale-98 transition ${card.boosted ? 'tier-gold' : ''}">
+            <div class="relative h-32 w-full bg-slate-900" onclick="event.stopPropagation(); openCardPhotoGallery('${card.id}', 0)">
+              <img src="${card.image}" class="w-full h-full object-cover" />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+              <div class="absolute top-2 left-2 flex flex-col gap-1">
+                ${card.reserved ? `<span class="px-1.5 py-0.5 rounded bg-amber-500 text-black text-[9px] font-black">${t('status_reserved')}</span>` : ''}
+                ${photoCount > 1 ? `<span class="px-1.5 py-0.5 rounded bg-black/75 text-amber-300 text-[9px] font-black"><i class="fa-solid fa-images mr-0.5"></i>${photoCount}張</span>` : ''}
+                ${card.hasReceipt ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/90 text-white text-[9px] font-bold"><i class="fa-solid fa-check mr-0.5"></i>單據</span>` : ''}
+              </div>
+              <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between">
+                <span class="text-xs font-black text-amber-400">HK$${card.amount.toLocaleString()}</span>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-black/65 text-white">${t(card.condKey || 'cond_95new')}</span>
+              </div>
             </div>
-            <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between">
-              <span class="text-xs font-black text-amber-400">HK$${card.amount.toLocaleString()}</span>
-              <span class="text-[9px] px-1.5 py-0.5 rounded bg-black/65 text-white">${t(card.condKey || 'cond_95new')}</span>
+            <div class="p-2.5 flex-1 flex flex-col justify-between space-y-1.5">
+              <div class="text-xs font-bold line-clamp-2 leading-snug">${card.title}</div>
+              <div class="text-[10px] theme-muted truncate"><i class="fa-solid fa-location-dot theme-accent-text mr-1"></i>${card.meetup || 'HK'}</div>
             </div>
           </div>
-          <div class="p-2.5 flex-1 flex flex-col justify-between space-y-1.5">
-            <div class="text-xs font-bold line-clamp-2 leading-snug">${card.title}</div>
-            <div class="text-[10px] theme-muted truncate"><i class="fa-solid fa-location-dot theme-accent-text mr-1"></i>${card.meetup || 'HK'}</div>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     async function translateWishCard(cardId, btnEl) {
@@ -2261,12 +2357,12 @@
         const photoCount = Array.isArray(card.images) && card.images.length > 0 ? card.images.length : 1;
         return `
           <div id="${isTop ? 'topSwipeCard' : ''}" class="swipe-card glass-card overflow-hidden flex flex-col ${card.boosted ? 'tier-gold' : ''}" style="transform: scale(${isTop ? 1 : 0.96}) translateY(${isTop ? 0 : 10}px);">
-            <div class="relative h-56 w-full bg-slate-900">
+            <div class="relative h-56 w-full bg-slate-900 cursor-pointer" onclick="event.stopPropagation(); openCardPhotoGallery('${card.id}', 0)">
               <img src="${card.image}" class="w-full h-full object-cover" />
               <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent"></div>
               <div class="absolute top-3 left-3 flex items-center gap-1.5 flex-wrap max-w-[68%]">
                 <span class="px-2.5 py-1 rounded-full bg-black/70 text-white text-[10px] font-bold backdrop-blur-md">${t(card.categoryKey)}</span>
-                ${photoCount > 1 ? `<span class="px-2 py-1 rounded-full bg-black/75 text-amber-300 text-[10px] font-black backdrop-blur-md"><i class="fa-solid fa-images mr-0.5"></i>${photoCount}張</span>` : ''}
+                ${photoCount > 1 ? `<span class="px-2 py-1 rounded-full bg-black/75 text-amber-300 text-[10px] font-black backdrop-blur-md"><i class="fa-solid fa-images mr-0.5"></i>${photoCount}張 · 點圖放大</span>` : `<span class="px-2 py-1 rounded-full bg-black/65 text-white/90 text-[10px] font-bold backdrop-blur-md"><i class="fa-solid fa-magnifying-glass-plus mr-0.5"></i>點圖放大</span>`}
                 ${card.reserved ? `<span class="px-2 py-1 rounded-full bg-amber-500 text-black text-[10px] font-black">${t('status_reserved')}</span>` : ''}
                 ${card.hasReceipt ? `<span class="px-2 py-1 rounded-full bg-emerald-500/85 text-white text-[10px] font-bold backdrop-blur-md inline-flex items-center gap-1"><i class="fa-solid fa-circle-check text-[9px]"></i> ${t('verified_receipt_tag')}</span>` : ''}
                 ${card.directFps ? `<span class="px-2 py-1 rounded-full bg-amber-500/90 text-black text-[10px] font-black backdrop-blur-md inline-flex items-center gap-1"><i class="fa-solid fa-qrcode text-[9px]"></i> ${t('direct_fps_badge')}</span>` : ''}
@@ -2288,7 +2384,7 @@
               <p id="card-story-${card.id}" class="text-xs leading-relaxed line-clamp-4 theme-muted">${card.story}</p>
               <div class="flex items-center justify-between pt-2 border-t text-[11px]" style="border-color: var(--border-color);">
                 <span class="theme-accent-text font-semibold"><i class="fa-solid fa-location-dot mr-1"></i>${card.meetup || t('verified_hint')}</span>
-                <button type="button" onclick="event.stopPropagation(); openCardDetailModal()" class="theme-accent-text underline font-semibold">${t('qa_count')} (${card.qas.length})</button>
+                <button type="button" onclick="event.stopPropagation(); openSpecificCardDetail('${card.id}')" class="theme-accent-text underline font-semibold">${t('qa_count')} (${card.qas.length})</button>
               </div>
             </div>
           </div>
@@ -2380,7 +2476,12 @@
       const imgs = Array.isArray(card.images) && card.images.length > 0 ? card.images : [card.image];
       document.getElementById('cardDetailBody').innerHTML = `
         <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-          ${imgs.map(url => `<img src="${url}" onclick="window.open('${url}')" class="h-40 w-52 object-cover rounded-2xl shrink-0 cursor-pointer border border-white/10" />`).join('')}
+          ${imgs.map((url, idx) => `
+            <div class="relative shrink-0">
+              <img src="${url}" onclick="openCardPhotoGallery('${card.id}', ${idx})" class="h-40 w-52 object-cover rounded-2xl cursor-pointer border border-white/10" />
+              <span class="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded bg-black/75 text-[10px] font-bold text-amber-300">${idx + 1}/${imgs.length} · 放大</span>
+            </div>
+          `).join('')}
         </div>
         <div class="flex items-center justify-between">
           <span class="font-bold theme-accent-text">${card.username}</span>
@@ -2772,7 +2873,7 @@
 
       gallery.innerHTML = pendingWishImages.map((src, idx) => `
         <div class="relative h-20 rounded-xl overflow-hidden border bg-slate-900" style="border-color: var(--border-color);">
-          <img src="${src}" class="w-full h-full object-cover" />
+          <img src="${src}" onclick="openPhotoLightbox(pendingWishImages, ${idx})" class="w-full h-full object-cover cursor-pointer" />
           <div class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/75 text-[9px] font-bold text-white">#${idx + 1}</div>
           <button type="button" onclick="openMosaicForPhoto(${idx})" class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-amber-500/90 text-black text-[9px] font-black shadow active:scale-90 transition" title="打格仔">
             <i class="fa-solid fa-braille mr-0.5"></i>打格
@@ -3025,11 +3126,15 @@
 
     function mapWishRowToCard(row) {
       const localExisting = wishCards.find(x => x.id === row.id);
+      const cachedPhotosMap = getLocalWishPhotosMap();
+      const cachedImgs = Array.isArray(cachedPhotosMap[row.id]) && cachedPhotosMap[row.id].length > 0
+        ? cachedPhotosMap[row.id]
+        : null;
       const fallbackImg = 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80';
       const mainImg = row.image_url || fallbackImg;
       const imgs = (localExisting && Array.isArray(localExisting.images) && localExisting.images.length > 0)
         ? localExisting.images
-        : [mainImg];
+        : (cachedImgs || [mainImg]);
       const myUid = getCurrentUserId();
       const rowUid = row.author_id || '';
       const mineFlag = rowUid ? (rowUid === myUid) : (row.author_name === userState.name);
@@ -3071,6 +3176,7 @@
       if (!Array.isArray(data)) return;
 
       wishCards = data.map(mapWishRowToCard);
+      saveLocalWishPhotosMap(wishCards);
       wishCards.forEach(c => loadWishQasFromCloud(c.id));
       currentCardIndex = 0;
       renderMyPostedWishes();
@@ -3172,6 +3278,7 @@
       };
 
       wishCards.unshift(newWish);
+      saveLocalWishPhotosMap(wishCards);
       syncWishToCloud(newWish);
 
       document.getElementById('wishTitle').value = '';
@@ -3373,14 +3480,21 @@
       container.innerHTML = matches.map(m => {
         const lastMsg = m.messages[m.messages.length - 1] || { text: '' };
         const preview = lastMsg.type === 'image' ? '[Photo]' : lastMsg.type === 'voice' ? '[Voice]' : lastMsg.type === 'gift' ? '[Gift]' : lastMsg.type === 'fps_card' ? `[FPS] ${lastMsg.org}` : lastMsg.type === 'offer_card' ? `[Offer] HK$${lastMsg.offerPrice}` : lastMsg.text;
+        const hasUnread = unreadMatchIds.has(m.id);
         return `
-          <div onclick="openChatRoom('${m.id}')" class="glass-card rounded-2xl p-3.5 flex items-center justify-between cursor-pointer active:scale-98 transition">
+          <div onclick="openChatRoom('${m.id}')" class="glass-card rounded-2xl p-3.5 flex items-center justify-between cursor-pointer active:scale-98 transition ${hasUnread ? 'ring-1 ring-rose-500/60' : ''}">
             <div class="min-w-0 pr-3">
-              <div class="text-xs font-bold truncate">${m.title}</div>
+              <div class="flex items-center gap-1.5">
+                <div class="text-xs font-bold truncate">${m.title}</div>
+                ${hasUnread ? `<span class="px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[9px] font-black shrink-0">新訊息</span>` : ''}
+              </div>
               <div class="text-[11px] theme-accent-text font-semibold mt-0.5">${m.username} · HK$${m.amount.toLocaleString()}</div>
               <p class="text-[11px] theme-muted truncate mt-1">${preview}</p>
             </div>
-            <i class="fa-solid fa-chevron-right text-xs theme-muted"></i>
+            <div class="flex items-center gap-2 shrink-0">
+              ${hasUnread ? `<span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>` : ''}
+              <i class="fa-solid fa-chevron-right text-xs theme-muted"></i>
+            </div>
           </div>
         `;
       }).join('');
@@ -3388,6 +3502,8 @@
 
     function openChatRoom(matchId) {
       activeMatchId = matchId;
+      unreadMatchIds.delete(matchId);
+      updateChatUnreadBadges();
       const m = matches.find(x => x.id === matchId);
       if (!m) return;
       document.getElementById('chatListView').classList.add('hidden');
@@ -3445,6 +3561,8 @@
       localStorage.setItem('sw_reports_log', JSON.stringify(localReports));
 
       matches = matches.filter(x => x.id !== activeMatchId);
+      unreadMatchIds.delete(activeMatchId);
+      updateChatUnreadBadges();
       saveMatchesLocal();
       closeModal('reportModal');
       closeChatRoom();
@@ -3483,6 +3601,7 @@
       const m = matches.find(x => x.id === activeMatchId);
       if (!m || !m.messages[msgIdx]) return;
       m.messages[msgIdx].status = decision;
+      saveMatchesLocal();
       if (decision === 'accepted') {
         const w = wishCards.find(x => x.id === m.wishId);
         if (w) {
@@ -3557,7 +3676,7 @@
         const bubbleClass = isMe ? 'theme-accent-bg font-medium' : 'glass-elevated';
 
         if (msg.type === 'image') {
-          return `<div class="flex ${align}"><div class="p-1.5 rounded-2xl ${bubbleClass} max-w-[75%]"><img src="${msg.url}" onclick="window.open('${msg.url}')" class="rounded-xl max-h-48 object-cover cursor-pointer" /></div></div>`;
+          return `<div class="flex ${align}"><div class="p-1.5 rounded-2xl ${bubbleClass} max-w-[75%]"><img src="${msg.url}" onclick="openPhotoLightbox(['${msg.url}'], 0)" class="rounded-xl max-h-48 object-cover cursor-pointer" /></div></div>`;
         }
         if (msg.type === 'gift') {
           const g = PAID_GIFTS.find(x => x.id === msg.giftId) || PAID_GIFTS[0];
@@ -4078,6 +4197,7 @@
           }
           localStorage.removeItem('sw_user_state_v11');
           localStorage.removeItem('sw_reports_log');
+          localStorage.removeItem('sw_wish_photos_v1');
           showToast('帳號資料已清除');
           setTimeout(function() { location.reload(); }, 800);
         }
