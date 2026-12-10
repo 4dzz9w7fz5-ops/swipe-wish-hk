@@ -4215,6 +4215,75 @@
     function toggleVoiceRecord() { showToast('語音功能準備中'); }
     function toggleGiftDrawer() { document.getElementById('giftDrawer').classList.toggle('hidden'); }
 
+    const CREDITED_FULFILL_KEY = 'sw_credited_fulfill_ids_v1';
+
+    function getCreditedFulfillIds() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(CREDITED_FULFILL_KEY) || '[]');
+        return new Set(Array.isArray(arr) ? arr : []);
+      } catch (e) {
+        return new Set();
+      }
+    }
+
+    function markFulfillCredited(proofId) {
+      if (!proofId) return;
+      const set = getCreditedFulfillIds();
+      set.add(String(proofId));
+      try {
+        localStorage.setItem(CREDITED_FULFILL_KEY, JSON.stringify(Array.from(set)));
+      } catch (e) {}
+    }
+
+    function creditPatronForConfirmedFulfill(matchObj, proofMsg) {
+      if (!matchObj || !proofMsg || proofMsg.type !== 'fulfill_proof' || proofMsg.status !== 'confirmed') return false;
+      const proofId = proofMsg.proofId || proofMsg._cloudId;
+      if (!proofId) return false;
+
+      const myUid = getCurrentUserId();
+      const donorId = proofMsg.donorId || proofMsg.senderId || (proofMsg.sender === 'me' ? myUid : '');
+      // 只有發出憑證卡嘅贊助人（伯樂）先可以累計，貼文一方（許願者）唔會累計
+      if (!donorId || donorId !== myUid) return false;
+
+      const relatedWish = wishCards.find(c => c.id === matchObj.wishId);
+      const norm = s => String(s || '').trim().toLowerCase();
+      const myName = userState && userState.anonMode ? 'anonymous' : norm(userState && userState.name);
+      const isWishOwner = Boolean(
+        relatedWish && (
+          relatedWish.isMine ||
+          (relatedWish.authorId && relatedWish.authorId === myUid) ||
+          (relatedWish.username && myName && norm(relatedWish.username) === myName)
+        )
+      );
+      if (isWishOwner) return false;
+
+      const credited = getCreditedFulfillIds();
+      if (credited.has(String(proofId))) return false;
+
+      markFulfillCredited(proofId);
+      userState.completedCount = (Number(userState.completedCount) || 0) + 1;
+      const catKey = proofMsg.categoryKey || (relatedWish && relatedWish.categoryKey) || '';
+      if (catKey && userState.categoryStats && Object.prototype.hasOwnProperty.call(userState.categoryStats, catKey)) {
+        userState.categoryStats[catKey] = (Number(userState.categoryStats[catKey]) || 0) + 1;
+      }
+      saveUserState();
+      renderHonorCards();
+      renderLeaderboard();
+      showToast(`雙方已確認圓夢！你嘅累計圓夢已更新為 ${userState.completedCount} 次`);
+      return true;
+    }
+
+    function scanMatchesForPatronCredits() {
+      (matches || []).forEach(m => {
+        if (!m || !Array.isArray(m.messages)) return;
+        m.messages.forEach(msg => {
+          if (msg && msg.type === 'fulfill_proof' && msg.status === 'confirmed') {
+            creditPatronForConfirmedFulfill(m, msg);
+          }
+        });
+      });
+    }
+
     let pendingFulfillProofImg = '';
     function handleFulfillProofSelect(e) {
       const file = e.target && e.target.files && e.target.files[0];
@@ -4255,25 +4324,12 @@
           return;
         }
         openThemeDialog({
-          title: '確認已收妥圓夢',
-          message: `確定已收到贊助並完成「${m.title}」嗎？確認後心願單會標記為已圓夢，並自動恢復發佈新貼文權限。`,
+          title: '結束心願單（不計入圓夢累計）',
+          message: `目前未收到伯樂發送的「圓夢憑證卡」。如要直接結束「${m.title}」，貼文會下架並恢復發單權限，但因未經雙向憑證確認，雙方均不會累計圓夢次數。`,
           showInput: false,
-          confirmText: '確認已圓夢',
+          confirmText: '確認結束心願',
           onConfirm: () => {
             if (w) markMyWishFulfilled(w.id);
-            const doneMsg = {
-              senderId: getCurrentUserId(),
-              sender: 'me',
-              type: 'fulfill_proof',
-              note: '許願者已確認圓夢完成',
-              url: '',
-              status: 'confirmed',
-              createdAt: Date.now()
-            };
-            m.messages.push(doneMsg);
-            saveMatchesLocal();
-            syncChatMessageToCloud(m, doneMsg);
-            renderChatMessages();
             updatePostLockBannerUI();
           }
         });
@@ -4294,12 +4350,33 @@
       if (!activeMatchId) return;
       const m = matches.find(x => x.id === activeMatchId);
       if (!m) return;
+      const w = wishCards.find(c => c.id === m.wishId);
+      const norm = s => String(s || '').trim().toLowerCase();
+      const myName = userState && userState.anonMode ? 'anonymous' : norm(userState && userState.name);
+      const isWishOwner = Boolean(
+        w && (
+          w.isMine ||
+          (w.authorId && w.authorId === getCurrentUserId()) ||
+          (w.username && myName && norm(w.username) === myName)
+        )
+      );
+      if (isWishOwner) {
+        showToast('貼文發佈者不可向自己發送圓夢憑證卡');
+        closeModal('confirmFulfillModal');
+        return;
+      }
+
       const note = (document.getElementById('fulfillProofNote')?.value || '').trim();
       const check = scanContentSafety(note, 'chat');
       if (!check.safe) { showToast(check.msg); return; }
 
+      const myUid = getCurrentUserId();
+      const proofId = 'fp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
       const sentMsg = {
-        senderId: getCurrentUserId(),
+        senderId: myUid,
+        donorId: myUid,
+        proofId: proofId,
+        categoryKey: (w && w.categoryKey) || '',
         sender: 'me',
         type: 'fulfill_proof',
         note: note || '已直接支付官方帳單／完成圓夢資助，請核對確認',
@@ -4313,17 +4390,33 @@
       closeModal('confirmFulfillModal');
       renderChatMessages();
       updatePostLockBannerUI();
-      showToast('已發送圓夢憑證卡，待許願者確認收妥');
+      showToast('已發送圓夢憑證卡，待許願者確認收妥後即計入你的累計圓夢');
     }
 
     async function confirmFulfillProofCard(msgIdx) {
       const m = matches.find(x => x.id === activeMatchId);
       if (!m || !m.messages[msgIdx]) return;
       const target = m.messages[msgIdx];
+      const w = wishCards.find(c => c.id === m.wishId);
+      const norm = s => String(s || '').trim().toLowerCase();
+      const myName = userState && userState.anonMode ? 'anonymous' : norm(userState && userState.name);
+      const isWishOwner = Boolean(
+        w && (
+          w.isMine ||
+          (w.authorId && w.authorId === getCurrentUserId()) ||
+          (w.username && myName && norm(w.username) === myName)
+        )
+      );
+      if (!isWishOwner) {
+        showToast('只有該心願單發佈者可以確認收妥');
+        return;
+      }
+
       target.status = 'confirmed';
+      target.confirmedAt = Date.now();
       saveMatchesLocal();
 
-      const w = wishCards.find(c => c.id === m.wishId);
+      // 貼文一方只標記心願完成並解鎖發單權，唔會幫自己加累計圓夢
       if (w) {
         markMyWishFulfilled(w.id);
       }
