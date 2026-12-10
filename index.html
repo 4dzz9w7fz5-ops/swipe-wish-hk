@@ -2074,15 +2074,9 @@
         <button onclick="filterCategory('${c}')" class="px-3 py-1.5 rounded-full text-xs whitespace-nowrap ${activeCategoryKey === c ? 'font-bold theme-accent-bg' : 'font-semibold glass-elevated'}">${t(c)}</button>
       `).join('');
 
-      const sepAndMarket = `
-        <span class="h-4 w-[1px] bg-white/20 shrink-0 mx-0.5"></span>
-        <button onclick="filterCategory('cat_secondhand')" class="px-3 py-1.5 rounded-full text-xs whitespace-nowrap flex items-center gap-1 ${activeCategoryKey === 'cat_secondhand' ? 'font-bold theme-accent-bg' : 'font-semibold glass-elevated border border-amber-500/40'}">
-          <i class="fa-solid fa-bag-shopping text-[10px]"></i><span>${t('cat_secondhand')}</span>
-        </button>
-      `;
-      document.getElementById('categoryBar').innerHTML = barHtml + sepAndMarket;
+      document.getElementById('categoryBar').innerHTML = barHtml;
 
-      const postCats = ['cat_secondhand', 'cat_tuition', 'cat_talent', 'cat_emergency', 'cat_pets'];
+    const postCats = ['cat_tuition', 'cat_talent', 'cat_emergency', 'cat_pets'];
       const catSel = document.getElementById('wishCategory');
       if (catSel) {
         catSel.innerHTML = postCats.map(c => `<option value="${c}">${t(c)}</option>`).join('');
