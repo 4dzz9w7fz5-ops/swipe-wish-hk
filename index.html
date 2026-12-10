@@ -1806,6 +1806,12 @@
       renderMyPostedWishes();
     }
 
+    function openMyWishChat(wishId) {
+      const w = wishCards.find(x => x.id === wishId);
+      if (!w) return;
+      createMatchAndOpenChat(w);
+    }
+
     function renderMyPostedWishes() {
       const myWishes = wishCards.filter(w => w.isMine);
       document.getElementById('myWishesCountBadge').textContent = myWishes.length;
@@ -1838,6 +1844,9 @@
               </div>
             `).join('')}
             <div class="flex items-center gap-1.5 pt-1">
+            <button type="button" onclick="openMyWishChat('${w.id}')" class="px-2.5 py-1.5 rounded-lg glass-card text-[10px] font-bold theme-accent-text flex items-center justify-center gap-1">
+                <i class="fa-solid fa-comment-dots"></i><span>對話</span>
+              </button>
               <button onclick="generateWishShareCard('${w.id}')" class="px-2.5 py-1.5 rounded-lg theme-accent-bg text-[10px] font-bold flex items-center justify-center gap-1">
                 <i class="fa-solid fa-share-nodes"></i>${t('btn_honor_card')}
               </button>
@@ -1852,18 +1861,112 @@
       }).join('');
     }
 
-    function replyMyWishQA(wishId, qIdx) {
+    let wishQasRealtimeChannel = null;
+
+    async function loadWishQasFromCloud(wishId) {
+      if (!supabaseClient || !wishId) return;
+      const card = wishCards.find(c => c.id === wishId);
+      if (!card) return;
+
+      const { data, error } = await supabaseClient
+        .from('wish_qas')
+        .select('*')
+        .eq('wish_id', wishId)
+        .order('created_at', { ascending: true });
+
+      if (error || !Array.isArray(data)) return;
+
+      card.qas = data.map(row => ({
+        _qaId: row.id,
+        q: row.question || '',
+        a: row.answer || '...'
+      }));
+
+      if (inspectingCardId === wishId && !document.getElementById('cardDetailModal')?.classList.contains('hidden')) {
+        openSpecificCardDetail(wishId);
+      }
+      renderMyPostedWishes();
+      renderExploreView();
+    }
+
+    function subscribeWishQasRealtime() {
+      if (!supabaseClient) return;
+      if (wishQasRealtimeChannel) {
+        supabaseClient.removeChannel(wishQasRealtimeChannel);
+        wishQasRealtimeChannel = null;
+      }
+      wishQasRealtimeChannel = supabaseClient
+        .channel('public-wish-qas')
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'wish_qas' },
+          (payload) => {
+            const row = payload.new || payload.old;
+            const wId = row && row.wish_id;
+            if (wId) loadWishQasFromCloud(wId);
+          }
+        )
+        .subscribe();
+    }
+
+    async function submitPublicQA() {
+      const input = document.getElementById('qaInput');
+      const raw = input.value.trim();
+      if (!raw || !inspectingCardId) return;
+      const check = scanContentSafety(raw, 'public');
+      if (!check.safe) { showToast(check.msg); return; }
+
+      const card = wishCards.find(c => c.id === inspectingCardId);
+      if (!card) return;
+
+      const qaId = 'qa-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+      const newQa = { _qaId: qaId, q: raw, a: '...' };
+      card.qas.push(newQa);
+      input.value = '';
+      openSpecificCardDetail(inspectingCardId);
+      renderMyPostedWishes();
+
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from('wish_qas').insert({
+          id: qaId,
+          wish_id: card.id,
+          question: raw,
+          answer: '...',
+          asker_id: getCurrentUserId(),
+          asker_name: userState.anonMode ? 'Anonymous' : (userState.name || 'SwipeWish 用戶')
+        });
+        if (error) {
+          console.warn('Insert wish_qas error:', error.message);
+          showToast('問答雲端同步失敗：' + error.message);
+        }
+      }
+    }
+
+    async function replyMyWishQA(wishId, qIdx) {
       const input = document.getElementById(`reply-qa-${wishId}-${qIdx}`);
       if (!input) return;
       const val = input.value.trim();
       if (!val) return;
       const check = scanContentSafety(val, 'public');
       if (!check.safe) { showToast(check.msg); return; }
+
       const w = wishCards.find(x => x.id === wishId);
-      if (w && w.qas[qIdx]) {
-        w.qas[qIdx].a = val;
-        renderMyPostedWishes();
-        renderExploreView();
+      if (!w || !w.qas[qIdx]) return;
+
+      w.qas[qIdx].a = val;
+      renderMyPostedWishes();
+      renderExploreView();
+
+      const qaId = w.qas[qIdx]._qaId;
+      if (supabaseClient && qaId) {
+        const { error } = await supabaseClient
+          .from('wish_qas')
+          .update({ answer: val })
+          .eq('id', qaId);
+        if (error) {
+          console.warn('Update wish_qas error:', error.message);
+          showToast('回覆雲端同步失敗：' + error.message);
+        }
       }
     }
 
@@ -2366,6 +2469,7 @@
           `).join('')}
         </div>
       `;
+      loadWishQasFromCloud(cardId);
       openModal('cardDetailModal');
     }
 
@@ -2374,18 +2478,112 @@
       if (card) createMatchAndOpenChat(card);
     }
 
-    function submitPublicQA() {
+    let wishQasRealtimeChannel = null;
+
+    async function loadWishQasFromCloud(wishId) {
+      if (!supabaseClient || !wishId) return;
+      const card = wishCards.find(c => c.id === wishId);
+      if (!card) return;
+
+      const { data, error } = await supabaseClient
+        .from('wish_qas')
+        .select('*')
+        .eq('wish_id', wishId)
+        .order('created_at', { ascending: true });
+
+      if (error || !Array.isArray(data)) return;
+
+      card.qas = data.map(row => ({
+        _qaId: row.id,
+        q: row.question || '',
+        a: row.answer || '...'
+      }));
+
+      if (inspectingCardId === wishId && !document.getElementById('cardDetailModal')?.classList.contains('hidden')) {
+        openSpecificCardDetail(wishId);
+      }
+      renderMyPostedWishes();
+      renderExploreView();
+    }
+
+    function subscribeWishQasRealtime() {
+      if (!supabaseClient) return;
+      if (wishQasRealtimeChannel) {
+        supabaseClient.removeChannel(wishQasRealtimeChannel);
+        wishQasRealtimeChannel = null;
+      }
+      wishQasRealtimeChannel = supabaseClient
+        .channel('public-wish-qas')
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'wish_qas' },
+          (payload) => {
+            const row = payload.new || payload.old;
+            const wId = row && row.wish_id;
+            if (wId) loadWishQasFromCloud(wId);
+          }
+        )
+        .subscribe();
+    }
+
+    async function submitPublicQA() {
       const input = document.getElementById('qaInput');
       const raw = input.value.trim();
       if (!raw || !inspectingCardId) return;
       const check = scanContentSafety(raw, 'public');
       if (!check.safe) { showToast(check.msg); return; }
+
       const card = wishCards.find(c => c.id === inspectingCardId);
-      if (card) {
-        card.qas.push({ q: raw, a: '...' });
-        input.value = '';
-        openSpecificCardDetail(inspectingCardId);
-        renderMyPostedWishes();
+      if (!card) return;
+
+      const qaId = 'qa-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+      const newQa = { _qaId: qaId, q: raw, a: '...' };
+      card.qas.push(newQa);
+      input.value = '';
+      openSpecificCardDetail(inspectingCardId);
+      renderMyPostedWishes();
+
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from('wish_qas').insert({
+          id: qaId,
+          wish_id: card.id,
+          question: raw,
+          answer: '...',
+          asker_id: getCurrentUserId(),
+          asker_name: userState.anonMode ? 'Anonymous' : (userState.name || 'SwipeWish 用戶')
+        });
+        if (error) {
+          console.warn('Insert wish_qas error:', error.message);
+          showToast('問答雲端同步失敗：' + error.message);
+        }
+      }
+    }
+
+    async function replyMyWishQA(wishId, qIdx) {
+      const input = document.getElementById(`reply-qa-${wishId}-${qIdx}`);
+      if (!input) return;
+      const val = input.value.trim();
+      if (!val) return;
+      const check = scanContentSafety(val, 'public');
+      if (!check.safe) { showToast(check.msg); return; }
+
+      const w = wishCards.find(x => x.id === wishId);
+      if (!w || !w.qas[qIdx]) return;
+
+      w.qas[qIdx].a = val;
+      renderMyPostedWishes();
+      renderExploreView();
+
+      const qaId = w.qas[qIdx]._qaId;
+      if (supabaseClient && qaId) {
+        const { error } = await supabaseClient
+          .from('wish_qas')
+          .update({ answer: val })
+          .eq('id', qaId);
+        if (error) {
+          console.warn('Update wish_qas error:', error.message);
+          showToast('回覆雲端同步失敗：' + error.message);
+        }
       }
     }
 
@@ -3052,6 +3250,7 @@
       if (!Array.isArray(data)) return;
 
       wishCards = data.map(mapWishRowToCard);
+      wishCards.forEach(c => loadWishQasFromCloud(c.id));
       currentCardIndex = 0;
       renderMyPostedWishes();
       renderExploreView();
@@ -3299,6 +3498,7 @@
 
       const m = matches.find(x => x.id === activeMatchId);
       m.messages.push({senderId: getCurrentUserId(), sender: 'me', type: 'gift', giftId: g.id, price: g.price });
+      saveMatchesLocal();
       if (g.voucher) {
         userState.vouchers += 1;
         saveUserState();
@@ -3342,6 +3542,7 @@
           messages: [{ sender: 'peer', type: 'text', text: `感謝關注「${card.title}」，歡迎核實單據或直接出價協商。` }]
         };
         matches.unshift(existing);
+        saveMatchesLocal();
       }
       switchTab('chat');
       openChatRoom(existing.id);
@@ -3428,6 +3629,7 @@
       localStorage.setItem('sw_reports_log', JSON.stringify(localReports));
 
       matches = matches.filter(x => x.id !== activeMatchId);
+      saveMatchesLocal();
       closeModal('reportModal');
       closeChatRoom();
       showToast(t('report_success_msg'));
@@ -3453,6 +3655,7 @@
       if (!check.safe) { showToast(check.msg); return; }
 
       m.messages.push({senderId: getCurrentUserId(), sender: 'me', type: 'offer_card', offerPrice, meetup, status: 'pending' });
+      saveMatchesLocal();
       const sentMsg = m.messages[m.messages.length - 1];
       syncChatMessageToCloud(m, sentMsg);
       document.getElementById('offerMeetupInput').value = '';
@@ -3518,6 +3721,7 @@
 
       const m = matches.find(x => x.id === activeMatchId);
       m.messages.push({senderId: getCurrentUserId(), sender: 'me', type: 'fps_card', org, refNo, amount });
+      saveMatchesLocal();
       const sentMsg = m.messages[m.messages.length - 1];
       syncChatMessageToCloud(m, sentMsg);
       document.getElementById('fpsOrgInput').value = '';
@@ -3610,6 +3814,7 @@
       }
       const m = matches.find(x => x.id === activeMatchId);
       m.messages.push({senderId: getCurrentUserId(), sender: 'me', type: 'text', text: txt });
+      saveMatchesLocal();
       const sentMsg = m.messages[m.messages.length - 1];
       syncChatMessageToCloud(m, sentMsg);
       input.value = '';
@@ -3629,6 +3834,7 @@
       reader.onload = ev => {
         const m = matches.find(x => x.id === activeMatchId);
         m.messages.push({ senderId: getCurrentUserId(), sender: 'me', type: 'image', url: ev.target.result });
+        saveMatchesLocal();
         const sentMsg = m.messages[m.messages.length - 1];
         syncChatMessageToCloud(m, sentMsg);
         renderChatMessages();
@@ -4185,6 +4391,7 @@
             const alreadyExists = (m.messages || []).some(item => item._cloudId === row.id);
             if (!alreadyExists) {
               m.messages.push(restored);
+              saveMatchesLocal();
             }
 
             const isViewingThisRoom = activeMatchId === m.id && !document.getElementById('chatRoomView')?.classList.contains('hidden');
@@ -4277,11 +4484,12 @@
         .map(restoreMsgFromRow);
 
       if (cloudMsgs.length > 0) {
+        if (cloudMsgs.length > 0) {
         m.messages = [...(m.messages || []), ...cloudMsgs];
+        saveMatchesLocal();
         if (activeMatchId === matchId) renderChatMessages();
         renderMatchesList();
       }
-    }
 
     function subscribeChatRealtime(matchId) {
       if (!supabaseClient) return;
@@ -4310,6 +4518,7 @@
             if (alreadyExists) return;
 
             m.messages.push(restoreMsgFromRow(row));
+            saveMatchesLocal();
             if (activeMatchId === matchId) renderChatMessages();
             renderMatchesList();
           }
@@ -4323,7 +4532,8 @@
     loadWishesFromCloud();
     subscribeWishesRealtime();
     subscribeGlobalChatNotifications();
-updateChatUnreadBadges();
+    subscribeWishQasRealtime();
+    updateChatUnreadBadges();
   </script>
 </body>
 </html>
