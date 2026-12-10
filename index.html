@@ -2012,6 +2012,11 @@
     let filterOnlyReceipt = false;
     let sortPriceAsc = false;
     let currentCardIndex = 0;
+    let forceGridMode = false;
+  function toggleSwipeOrListMode() {
+    forceGridMode = !forceGridMode;
+    renderExploreView();
+  }
 
     function handleExploreSearch(val) {
       searchQuery = val.trim().toLowerCase();
@@ -2157,7 +2162,7 @@
         stack.innerHTML = `
           <div class="glass-card rounded-3xl h-full flex flex-col items-center justify-center p-6 text-center space-y-3">
             <i class="fa-solid fa-compass text-3xl theme-accent-text"></i>
-            <button onclick="currentCardIndex=0;filterOnlyReceipt=false;filterUnderBudget=false;renderExploreView()" class="px-4 py-2 rounded-xl theme-accent-bg text-xs font-bold">${currentLang === 'en' ? 'Browse Again' : '重新瀏覽'}</button>
+            <button onclick="currentCardIndex=0;filterOnlyReceipt=false;renderExploreView()" class="px-4 py-2 rounded-xl theme-accent-bg text-xs font-bold">${currentLang === 'en' ? 'Browse Again' : '重新瀏覽'}</button>
           </div>`;
         return;
       }
