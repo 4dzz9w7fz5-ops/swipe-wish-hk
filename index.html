@@ -3181,9 +3181,12 @@
       document.getElementById('chatPeerTitle').textContent = m.title;
       document.getElementById('chatPeerSub').textContent = `${m.username} · HK$${m.amount.toLocaleString()}`;
       renderChatMessages();
+      loadChatMessagesFromCloud(matchId);
+      subscribeChatRealtime(matchId);
     }
 
     function closeChatRoom() {
+      subscribeChatRealtime(null);
       activeMatchId = null;
       document.getElementById('chatRoomView').classList.add('hidden');
       document.getElementById('chatListView').classList.remove('hidden');
@@ -3253,6 +3256,8 @@
       if (!check.safe) { showToast(check.msg); return; }
 
       m.messages.push({ sender: 'me', type: 'offer_card', offerPrice, meetup, status: 'pending' });
+      const sentMsg = m.messages[m.messages.length - 1];
+    syncChatMessageToCloud(m, sentMsg);
       document.getElementById('offerMeetupInput').value = '';
       closeModal('offerModal');
       renderChatMessages();
@@ -3315,6 +3320,8 @@
 
       const m = matches.find(x => x.id === activeMatchId);
       m.messages.push({ sender: 'me', type: 'fps_card', org, refNo, amount });
+      const sentMsg = m.messages[m.messages.length - 1];
+    syncChatMessageToCloud(m, sentMsg);
       document.getElementById('fpsOrgInput').value = '';
       document.getElementById('fpsRefInput').value = '';
       document.getElementById('fpsAmtInput').value = '';
@@ -3440,6 +3447,8 @@
       }
       const m = matches.find(x => x.id === activeMatchId);
       m.messages.push({ sender: 'me', type: 'text', text: txt });
+      const sentMsg = m.messages[m.messages.length - 1];
+    syncChatMessageToCloud(m, sentMsg);
       input.value = '';
       renderChatMessages();
     }
@@ -3457,6 +3466,8 @@
       reader.onload = ev => {
         const m = matches.find(x => x.id === activeMatchId);
         m.messages.push({ sender: 'me', type: 'image', url: ev.target.result });
+        const sentMsg = m.messages[m.messages.length - 1];
+      syncChatMessageToCloud(m, sentMsg);
         renderChatMessages();
       };
       reader.readAsDataURL(file);
