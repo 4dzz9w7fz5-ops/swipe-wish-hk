@@ -297,6 +297,10 @@
             <i class="fa-solid fa-arrow-up-short-wide theme-accent-text"></i>
             <span data-i18n="sort_price_asc">價格低至高</span>
           </button>
+          <button id="toggleDiscoverModeBtn" onclick="toggleSwipeOrListMode()" class="ml-auto px-2.5 py-1 rounded-lg glass-elevated text-[10px] font-bold theme-accent-text flex items-center gap-1 shrink-0 transition">
+            <i class="fa-solid fa-list"></i>
+            <span id="discoverModeLabel">清單模式</span>
+          </button>
         </div>
 
         <!-- 視圖 A：心願專屬純滑卡模式 -->
@@ -415,7 +419,7 @@
             <input id="wishDirectFps" type="checkbox" checked class="w-5 h-5 accent-amber-500 shrink-0" />
           </label>
 
-          <div class="space-y-2 pt-1">
+          <div class="hidden space-y-2 pt-1">
             <label class="block text-xs font-bold theme-accent-text"><i class="fa-solid fa-bolt mr-1"></i><span data-i18n="boost_select_title">選擇曝光方式</span></label>
             <div class="grid grid-cols-2 gap-2" id="postBoostOptions"></div>
           </div>
@@ -617,11 +621,7 @@
           <div id="myPostedWishesList" class="space-y-2.5"></div>
         </div>
 
-        <div class="glass-card rounded-2xl p-4 space-y-3">
-          <h3 class="font-bold text-sm flex items-center gap-1.5">
-            <i class="fa-solid fa-gem theme-accent-text"></i>
-            <span data-i18n="vip_center_title">尊尚會籍與曝光增值</span>
-          </h3>
+        <div class="hidden glass-card rounded-2xl p-4 space-y-3">
 
           <div class="p-3.5 rounded-xl tier-blackgold flex items-center justify-between gap-3">
             <div>
@@ -2050,6 +2050,11 @@
     let filterUnderBudget = false;
     let sortPriceAsc = false;
     let currentCardIndex = 0;
+    let forceGridMode = false;
+    function toggleSwipeOrListMode() {
+      forceGridMode = !forceGridMode;
+      renderExploreView();
+    }
 
     function handleExploreSearch(val) {
       searchQuery = val.trim().toLowerCase();
@@ -2135,7 +2140,9 @@
     }
 
     function renderExploreView() {
-      const isSecondhand = activeCategoryKey === 'cat_secondhand';
+      const isSecondhand = forceGridMode || activeCategoryKey === 'cat_secondhand';
+      const modeLabel = document.getElementById('discoverModeLabel');
+      if (modeLabel) modeLabel.textContent = forceGridMode ? '滑卡模式' : '清單模式';
       document.getElementById('swipeViewWrapper').classList.toggle('hidden', isSecondhand);
       document.getElementById('gridViewWrapper').classList.toggle('hidden', !isSecondhand);
       document.getElementById('secondhandSearchRow').classList.toggle('hidden', !isSecondhand);
