@@ -3323,8 +3323,15 @@
     // ==========================================
     // 11. 聊天室、防騙視伏器提示、舉報留證與出價/FPS卡片
     // ==========================================
-    let matches = [];
+    const MATCHES_STORAGE_KEY = 'sw_matches_v1';
+    let matches = JSON.parse(localStorage.getItem(MATCHES_STORAGE_KEY) || '[]');
     let activeMatchId = null;
+
+    function saveMatchesLocal() {
+      try {
+        localStorage.setItem(MATCHES_STORAGE_KEY, JSON.stringify(matches));
+      } catch (e) {}
+    }
 
     function createMatchAndOpenChat(card) {
       if (!card) return;
