@@ -510,14 +510,19 @@
                 <span data-i18n="btn_upload_guide">上傳教學與遮罩範例</span>
               </button>
             </div>
-            <label class="flex flex-col items-center justify-center w-full h-24 rounded-xl glass-elevated border-dashed cursor-pointer overflow-hidden relative">
-              <img id="wishPreviewImg" class="hidden w-full h-full object-cover" />
-              <div id="wishUploadPlaceholder" class="flex flex-col items-center text-xs theme-muted text-center px-3">
-                <i class="fa-solid fa-camera text-lg mb-1 theme-accent-text"></i>
-                <span data-i18n="upload_hint">點擊選擇相片或拍攝官方單據（記得先遮蓋身份證及住址）</span>
-              </div>
-              <input type="file" accept="image/*" class="hidden" onchange="handleWishImageSelect(event)" />
-            </label>
+            <div class="relative w-full h-24 rounded-xl glass-elevated border-dashed overflow-hidden">
+              <label for="wishImageInput" class="flex flex-col items-center justify-center w-full h-full cursor-pointer">
+                <img id="wishPreviewImg" class="hidden w-full h-full object-cover" />
+                <div id="wishUploadPlaceholder" class="flex flex-col items-center text-xs theme-muted text-center px-3">
+                  <i class="fa-solid fa-camera text-lg mb-1 theme-accent-text"></i>
+                  <span data-i18n="upload_hint">點擊選擇相片或拍攝官方單據（記得先遮蓋身份證及住址）</span>
+                </div>
+              </label>
+              <input id="wishImageInput" type="file" accept="image/*" class="hidden" onchange="handleWishImageSelect(event)" />
+              <button id="clearWishImgBtn" type="button" onclick="event.stopPropagation(); clearWishImage()" class="hidden absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-black/75 text-rose-400 border border-rose-400/40 flex items-center justify-center text-xs shadow active:scale-90 transition" title="移除相片">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
           </div>
 
           <label class="p-2.5 rounded-xl glass-elevated flex items-center justify-between gap-2 cursor-pointer">
@@ -1939,6 +1944,9 @@
               </button>
               ${!w.fulfilled ? `<button onclick="toggleMyWishReserved('${w.id}')" class="flex-1 py-1.5 rounded-lg glass-card text-[10px] font-bold text-amber-300">${t('btn_mark_reserved')}</button>` : ''}
               ${!w.fulfilled ? `<button onclick="markMyWishFulfilled('${w.id}')" class="flex-1 py-1.5 rounded-lg glass-card text-[10px] font-bold text-emerald-400">${t('btn_mark_done')}</button>` : ''}
+              <button onclick="deleteMyPostedWish('${w.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-400 text-[10px] font-bold flex items-center justify-center gap-1 active:scale-95 transition">
+                <i class="fa-solid fa-trash-can"></i><span>刪除</span>
+              </button>
             </div>
           </div>
         `;
@@ -1969,13 +1977,31 @@
       }
     }
 
-    function markMyWishFulfilled(wishId) {
-      const w = wishCards.find(x => x.id === wishId);
-      if (w) {
-        w.fulfilled = true;
-        renderMyPostedWishes();
-        renderExploreView();
-      }
+    function deleteMyPostedWish(wishId) {
+      const target = wishCards.find(x => x.id === wishId);
+      if (!target) return;
+      openThemeDialog({
+        title: '刪除貼文',
+        message: `確定要刪除「${target.title}」嗎？刪除後會從列表移除，無法復原。`,
+        showInput: false,
+        confirmText: '確認刪除',
+        dangerConfirm: true,
+        onConfirm: async () => {
+          wishCards = wishCards.filter(x => x.id !== wishId);
+          if (currentCardIndex >= getFilteredCards().length) {
+            currentCardIndex = 0;
+          }
+          if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+            try {
+              await supabaseClient.from('wishes').delete().eq('id', wishId);
+            } catch (e) {}
+          }
+          renderMyPostedWishes();
+          renderExploreView();
+          updateEmergencyBannerUI();
+          showToast('已刪除貼文');
+        }
+      });
     }
 
     let cropImgEl = null;
@@ -2833,6 +2859,21 @@
     }
 
     let pendingWishImage = '';
+    function clearWishImage() {
+      pendingWishImage = '';
+      const fileInput = document.getElementById('wishImageInput');
+      if (fileInput) fileInput.value = '';
+      const previewImg = document.getElementById('wishPreviewImg');
+      if (previewImg) {
+        previewImg.src = '';
+        previewImg.classList.add('hidden');
+      }
+      const placeholder = document.getElementById('wishUploadPlaceholder');
+      if (placeholder) placeholder.classList.remove('hidden');
+      const clearBtn = document.getElementById('clearWishImgBtn');
+      if (clearBtn) clearBtn.classList.add('hidden');
+    }
+
     function handleWishImageSelect(e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -2842,10 +2883,11 @@
         document.getElementById('wishPreviewImg').src = pendingWishImage;
         document.getElementById('wishPreviewImg').classList.remove('hidden');
         document.getElementById('wishUploadPlaceholder').classList.add('hidden');
+        const clearBtn = document.getElementById('clearWishImgBtn');
+        if (clearBtn) clearBtn.classList.remove('hidden');
       };
       reader.readAsDataURL(file);
     }
-
     function detectCrossCategoryEmergencyBypass(categoryKey, title = '', story = '') {
       // 「生活急難」本身由每月 HK$6,000 額度控制，唔喺度重複攔截
       if (categoryKey === 'cat_emergency') {
