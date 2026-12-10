@@ -1320,21 +1320,24 @@
       <div class="flex items-center justify-between">
         <h3 class="font-bold text-sm theme-accent-text flex items-center gap-1.5">
           <i class="fa-solid fa-braille"></i>
-          <span>直接打格仔遮蓋私隱</span>
+          <span>馬賽克打格 · Mosaic</span>
         </h3>
         <button type="button" onclick="closeMosaicModal()" class="w-8 h-8 rounded-full glass-elevated flex items-center justify-center">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
-      <p class="text-[11px] theme-muted">用手指或滑鼠喺要遮嘅位置（身份證、戶口號碼、地址）畫過去即打格仔。</p>
+      <p class="text-[11px] theme-muted">拖曳塗抹遮蓋敏感資料 · Drag over private info to mosaic</p>
 
-      <div class="flex items-center justify-between gap-2 text-[11px]">
-        <span class="theme-muted">格仔大小</span>
-        <div class="flex items-center gap-1.5">
-          <button type="button" onclick="setMosaicBrushSize(10)" id="mosaicBrushSm" class="px-2.5 py-1 rounded-lg glass-elevated font-bold">細</button>
-          <button type="button" onclick="setMosaicBrushSize(18)" id="mosaicBrushMd" class="px-2.5 py-1 rounded-lg theme-accent-bg font-black">中</button>
-          <button type="button" onclick="setMosaicBrushSize(28)" id="mosaicBrushLg" class="px-2.5 py-1 rounded-lg glass-elevated font-bold">粗</button>
+      <div class="space-y-1">
+        <div class="flex items-center justify-between text-[11px]">
+          <span class="theme-muted">格仔大小 · Size</span>
+          <span id="mosaicBrushValueLabel" class="font-mono font-bold theme-accent-text">6</span>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <span class="text-[10px] theme-muted">細</span>
+          <input id="mosaicSizeSlider" type="range" min="2" max="24" step="1" value="6" oninput="setMosaicBrushSize(this.value)" class="flex-1 accent-amber-500 cursor-pointer" />
+          <span class="text-[10px] theme-muted">大</span>
         </div>
       </div>
 
@@ -1344,13 +1347,13 @@
 
       <div class="grid grid-cols-3 gap-2 pt-1">
         <button type="button" onclick="undoMosaicStep()" class="py-2 rounded-xl glass-elevated text-xs font-bold flex items-center justify-center gap-1">
-          <i class="fa-solid fa-rotate-left"></i><span>復原</span>
+          <i class="fa-solid fa-rotate-left"></i><span>復原 · Undo</span>
         </button>
         <button type="button" onclick="resetMosaicOriginal()" class="py-2 rounded-xl glass-elevated text-xs font-bold flex items-center justify-center gap-1">
-          <i class="fa-solid fa-eraser"></i><span>重設</span>
+          <i class="fa-solid fa-eraser"></i><span>重設 · Reset</span>
         </button>
         <button type="button" onclick="saveMosaicToWishPhoto()" class="py-2 rounded-xl theme-accent-bg text-xs font-black shadow flex items-center justify-center gap-1">
-          <i class="fa-solid fa-check"></i><span>完成打格</span>
+          <i class="fa-solid fa-check"></i><span>完成 · Done</span>
         </button>
       </div>
     </div>
@@ -1535,10 +1538,15 @@
       }
     };
 
-    const LANG_ORDER = ['zh-HK'];
-    let currentLang = 'zh-HK';
+    const LANG_ORDER = ['zh-HK', 'en', 'zh-CN'];
+    let currentLang = localStorage.getItem('sw_lang') || 'zh-HK';
     function t(key) { return (I18N[currentLang] && I18N[currentLang][key]) || I18N['zh-HK'][key] || key; }
-    function cycleLanguage() { applyFullLanguage(); }
+
+    function cycleLanguage() {
+      currentLang = LANG_ORDER[(LANG_ORDER.indexOf(currentLang) + 1) % LANG_ORDER.length];
+      localStorage.setItem('sw_lang', currentLang);
+      applyFullLanguage();
+    }
 
     const translationCache = {};
     async function translateTextLive(text) {
@@ -2713,14 +2721,13 @@
     let mosaicSourceImg = null;
     let mosaicEventsBound = false;
 
-    function setMosaicBrushSize(px) {
-      mosaicBrushSize = px;
-      const sm = document.getElementById('mosaicBrushSm');
-      const md = document.getElementById('mosaicBrushMd');
-      const lg = document.getElementById('mosaicBrushLg');
-      if (sm) sm.className = px === 10 ? 'px-2.5 py-1 rounded-lg theme-accent-bg font-black' : 'px-2.5 py-1 rounded-lg glass-elevated font-bold';
-      if (md) md.className = px === 18 ? 'px-2.5 py-1 rounded-lg theme-accent-bg font-black' : 'px-2.5 py-1 rounded-lg glass-elevated font-bold';
-      if (lg) lg.className = px === 28 ? 'px-2.5 py-1 rounded-lg theme-accent-bg font-black' : 'px-2.5 py-1 rounded-lg glass-elevated font-bold';
+    function setMosaicBrushSize(val) {
+      const num = Math.max(2, Math.min(24, parseInt(val, 10) || 6));
+      mosaicBrushSize = num;
+      const slider = document.getElementById('mosaicSizeSlider');
+      if (slider && String(slider.value) !== String(num)) slider.value = String(num);
+      const label = document.getElementById('mosaicBrushValueLabel');
+      if (label) label.textContent = String(num);
     }
 
     function openMosaicForPhoto(idx) {
@@ -2728,7 +2735,7 @@
       if (!src) return;
       mosaicEditingIndex = idx;
       mosaicHistory = [];
-      setMosaicBrushSize(18);
+      setMosaicBrushSize(6);
 
       const canvas = document.getElementById('mosaicCanvas');
       const ctx = canvas.getContext('2d');
@@ -2768,8 +2775,9 @@
 
       const cx = ((clientX - rect.left) / rect.width) * canvas.width;
       const cy = ((clientY - rect.top) / rect.height) * canvas.height;
-      const block = Math.max(8, Math.round(mosaicBrushSize * (canvas.width / 360)));
-      const radius = block * 1.5;
+      const baseScale = Math.max(canvas.width, canvas.height) / 600;
+      const block = Math.max(4, Math.round(mosaicBrushSize * 1.4 * baseScale));
+      const radius = block * 1.4;
 
       const startX = Math.max(0, Math.floor((cx - radius) / block) * block);
       const endX = Math.min(canvas.width, Math.ceil((cx + radius) / block) * block);
@@ -2853,6 +2861,16 @@
       ctx.drawImage(mosaicSourceImg, 0, 0, canvas.width, canvas.height);
       mosaicHistory = [canvas.toDataURL('image/jpeg', 0.92)];
       showToast('已重設為原圖');
+    }
+
+    function saveMosaicToWishPhoto() {
+      const canvas = document.getElementById('mosaicCanvas');
+      if (!canvas || mosaicEditingIndex === null) return;
+      const resultUrl = canvas.toDataURL('image/jpeg', 0.88);
+      pendingWishImages[mosaicEditingIndex] = resultUrl;
+      renderWishPhotoGallery();
+      closeMosaicModal();
+      showToast('已完成打格仔');
     }
 
     function saveMosaicToWishPhoto() {
@@ -3755,7 +3773,7 @@
     }
 
     function applyFullLanguage() {
-      const dict = I18N['zh-HK'];
+      const dict = I18N[currentLang] || I18N['zh-HK'];
       document.getElementById('langLabel').textContent = dict.label;
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
