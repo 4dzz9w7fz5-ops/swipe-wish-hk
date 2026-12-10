@@ -1845,8 +1845,11 @@
 
       card.qas = data.map(row => ({
         _qaId: row.id,
-        q: row.question || '',
-        a: row.answer || '...'
+        q: row.question === '__DELETED__' ? '此信息已被刪除' : (row.question || ''),
+        a: row.answer || '...',
+        askerId: row.asker_id || '',
+        createdAt: row.created_at || '',
+        deleted: row.question === '__DELETED__'
       }));
 
       if (inspectingCardId === wishId && !document.getElementById('cardDetailModal')?.classList.contains('hidden')) {
@@ -1887,7 +1890,14 @@
       if (!card) return;
 
       const qaId = 'qa-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
-      const newQa = { _qaId: qaId, q: raw, a: '...' };
+      const newQa = {
+        _qaId: qaId,
+        q: raw,
+        a: '...',
+        askerId: getCurrentUserId(),
+        createdAt: new Date().toISOString(),
+        deleted: false
+      };
       card.qas.push(newQa);
       input.value = '';
       openSpecificCardDetail(inspectingCardId);
