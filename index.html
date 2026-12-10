@@ -1684,6 +1684,18 @@
       userState.categoryStats = { cat_tuition: 0, cat_talent: 0, cat_emergency: 0, cat_pets: 0 };
     }
 
+    function getCurrentUserId() {
+      if (userState && userState.userId) return String(userState.userId);
+      if (userState && userState.name) return 'local:' + String(userState.name).trim();
+      return 'guest';
+    }
+
+    function setCurrentUserId(uid) {
+      if (!uid) return;
+      userState.userId = String(uid);
+      localStorage.setItem('sw_user_state_v11', JSON.stringify(userState));
+    }
+
     const TITLES_DICT = {
       title_chief: { 'zh-HK': '黑金首席伯樂' },
       title_art: { 'zh-HK': '鑽石藝術推手' },
@@ -1692,7 +1704,7 @@
     };
 
     let previewingThemeId = null;
-    function saveUserState() {
+     {
       localStorage.setItem('sw_user_state_v11', JSON.stringify(userState));
       syncProfileUI();
     }
@@ -2982,7 +2994,8 @@
         direct_fps: Boolean(wishObj.directFps),
         is_boosted: Boolean(wishObj.boosted),
         status: wishObj.fulfilled ? 'fulfilled' : (wishObj.reserved ? 'reserved' : 'active'),
-        author_name: wishObj.username || userState.name || 'SwipeWish 用戶'
+        author_name: wishObj.username || userState.name || 'SwipeWish 用戶',
+        author_id: wishObj.authorId || getCurrentUserId()
       };
       const { error } = await supabaseClient.from('wishes').upsert(row);
       if (error) {
@@ -2998,8 +3011,12 @@
       const imgs = (localExisting && Array.isArray(localExisting.images) && localExisting.images.length > 0)
         ? localExisting.images
         : [mainImg];
+      const myUid = getCurrentUserId();
+      const rowUid = row.author_id || '';
+      const mineFlag = rowUid ? (rowUid === myUid) : (row.author_name === userState.name);
       return {
         id: row.id,
+        authorId: rowUid,
         username: row.author_name || 'SwipeWish 用戶',
         categoryKey: row.category || 'cat_tuition',
         amount: Number(row.amount) || 0,
@@ -3008,7 +3025,7 @@
         directFps: row.direct_fps !== false,
         condKey: row.cond_key || 'cond_service',
         meetup: row.meetup || 'HK',
-        isMine: row.author_name === userState.name,
+        isMine: mineFlag,
         reserved: row.status === 'reserved',
         fulfilled: row.status === 'fulfilled',
         monthKey: row.created_at ? getCurrentMonthKey(new Date(row.created_at)) : getCurrentMonthKey(),
@@ -3121,7 +3138,7 @@
       const photosList = pendingWishImages.length > 0 ? [...pendingWishImages] : [fallbackImg];
       const hasUploadedImg = pendingWishImages.length > 0;
 
-      const newWish = {
+      const newWish = {authorId: getCurrentUserId(),
         id: 'w-' + Date.now(),
         username: userState.anonMode ? 'Anonymous' : userState.name,
         categoryKey, amount, boosted: isBoosted, hasReceipt: hasUploadedImg, directFps,
@@ -3281,7 +3298,7 @@
       if (!g) return;
 
       const m = matches.find(x => x.id === activeMatchId);
-      m.messages.push({ sender: 'me', type: 'gift', giftId: g.id, price: g.price });
+      m.messages.push({senderId: getCurrentUserId(), sender: 'me', type: 'gift', giftId: g.id, price: g.price });
       if (g.voucher) {
         userState.vouchers += 1;
         saveUserState();
@@ -3428,7 +3445,7 @@
       const check = scanContentSafety(meetup, 'chat');
       if (!check.safe) { showToast(check.msg); return; }
 
-      m.messages.push({ sender: 'me', type: 'offer_card', offerPrice, meetup, status: 'pending' });
+      m.messages.push({senderId: getCurrentUserId(), sender: 'me', type: 'offer_card', offerPrice, meetup, status: 'pending' });
       const sentMsg = m.messages[m.messages.length - 1];
       syncChatMessageToCloud(m, sentMsg);
       document.getElementById('offerMeetupInput').value = '';
@@ -3493,7 +3510,7 @@
       if (!check.safe) { showToast(check.msg); return; }
 
       const m = matches.find(x => x.id === activeMatchId);
-      m.messages.push({ sender: 'me', type: 'fps_card', org, refNo, amount });
+      m.messages.push({senderId: getCurrentUserId(), sender: 'me', type: 'fps_card', org, refNo, amount });
       const sentMsg = m.messages[m.messages.length - 1];
       syncChatMessageToCloud(m, sentMsg);
       document.getElementById('fpsOrgInput').value = '';
@@ -3585,7 +3602,7 @@
         return;
       }
       const m = matches.find(x => x.id === activeMatchId);
-      m.messages.push({ sender: 'me', type: 'text', text: txt });
+      m.messages.push({senderId: getCurrentUserId(), sender: 'me', type: 'text', text: txt });
       const sentMsg = m.messages[m.messages.length - 1];
       syncChatMessageToCloud(m, sentMsg);
       input.value = '';
@@ -3774,6 +3791,11 @@
       userState.isLoggedIn = true;
       if (nick) userState.name = nick.slice(0, 24);
       else userState.name = email.split('@')[0].slice(0, 24);
+      if (res && res.data && res.data.user && res.data.user.id) {
+        setCurrentUserId(res.data.user.id);
+      } else {
+        setCurrentUserId('email:' + email.toLowerCase());
+      }
       saveUserState();
       syncHeaderAuthButton(true);
       closeModal('authModal');
@@ -3813,6 +3835,7 @@
     function applySessionToUserState(session) {
       if (!session || !session.user) return false;
       userState.isLoggedIn = true;
+      if (session.user.id) setCurrentUserId(session.user.id);
       const metaName = session.user.user_metadata?.full_name || session.user.user_metadata?.name || (session.user.email ? session.user.email.split('@')[0] : '');
       if (metaName && (!userState.name || userState.name === '創始體驗伯樂 #8821' || userState.name === '訪客體驗伯樂')) {
         userState.name = metaName.slice(0, 24);
@@ -4068,7 +4091,17 @@
 
     function restoreMsgFromRow(row) {
       const p = row.payload || {};
-      const base = { sender: row.sender || 'peer', type: row.msg_type || 'text', _cloudId: row.id };
+      const myUid = getCurrentUserId();
+      const rowSenderId = row.sender_id || '';
+      const resolvedSender = rowSenderId
+        ? (rowSenderId === myUid ? 'me' : 'peer')
+        : (row.sender === 'me' ? 'me' : 'peer');
+      const base = {
+        sender: resolvedSender,
+        senderId: rowSenderId,
+        type: row.msg_type || 'text',
+        _cloudId: row.id
+      };
       if (base.type === 'image') return { ...base, url: p.url || '' };
       if (base.type === 'voice') return { ...base, url: p.url || '', duration: p.duration || 3 };
       if (base.type === 'gift') return { ...base, giftId: p.giftId, price: p.price };
@@ -4081,11 +4114,13 @@
       if (!supabaseClient || !matchObj || !msg) return;
       const msgType = msg.type || 'text';
       const payload = buildMsgPayload(msg);
+      const myUid = getCurrentUserId();
       const { data, error } = await supabaseClient
         .from('chat_messages')
         .insert({
           match_id: matchObj.id,
           sender: msg.sender || 'me',
+          sender_id: msg.senderId || myUid,
           msg_type: msgType,
           payload
         })
