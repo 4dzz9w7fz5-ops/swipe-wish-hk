@@ -477,9 +477,11 @@
             </div>
           </div>
 
-          <div id="chatMessagesBox" class="flex-1 p-3 overflow-y-auto space-y-2.5 no-scrollbar"></div>
-
-          <div id="giftDrawer" class="hidden p-3 border-t glass-elevated space-y-2" style="border-color: var(--border-color);">
+          <div id="chatQuickPrompts" class="px-2.5 py-1.5 border-t flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0" style="border-color: var(--border-color);">
+          <button type="button" onclick="sendQuickPrompt(this.textContent)" class="px-2.5 py-1 rounded-full glass-elevated text-[10px] font-semibold whitespace-nowrap shrink-0 active:scale-95 transition">你好，想了解一下單據細節</button>
+          <button type="button" onclick="sendQuickPrompt(this.textContent)" class="px-2.5 py-1 rounded-full glass-elevated text-[10px] font-semibold whitespace-nowrap shrink-0 active:scale-95 transition">可否發送機構官方單據及 FPS 直付卡？</button>
+          <button type="button" onclick="sendQuickPrompt(this.textContent)" class="px-2.5 py-1 rounded-full glass-elevated text-[10px] font-semibold whitespace-nowrap shrink-0 active:scale-95 transition">已核實資料，我想支持你圓夢！</button>
+        </div>
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold theme-accent-text"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i><span data-i18n="gift_drawer_title">尊尚全屏特效禮品</span></span>
               <button onclick="toggleGiftDrawer()" class="text-xs theme-muted"><i class="fa-solid fa-xmark"></i></button>
@@ -585,9 +587,8 @@
               </div>
               <h2 id="profileDisplayName" class="font-bold text-base mt-1.5 truncate">創始體驗伯樂 #8821</h2>
               <p class="text-[11px] theme-muted">
-                <span data-i18n="stat_completed">累計圓夢</span>: <span id="statCompletedCount" class="font-bold theme-accent-text">12</span> ·
-                <span data-i18n="voucher_label">加推券</span>: <span id="statVoucherCount" class="font-bold text-emerald-400">1</span>
-              </p>
+              <span data-i18n="stat_completed">累計圓夢</span>: <span id="statCompletedCount" class="font-bold theme-accent-text">0</span>
+            </p>
             </div>
           </div>
 
@@ -1613,8 +1614,8 @@
       avatarUrl: '',
       isVip: false,
       anonMode: false,
-      completedCount: 12,
-      vouchers: 1,
+      completedCount: 0,
+      vouchers: 0,
       equippedTitleKey: 'title_chief',
       activeTheme: 'obsidian-gold',
       unlockedThemes: ['obsidian-gold', 'alpine-platinum']
@@ -2934,20 +2935,13 @@
     // 11. 聊天室、防騙視伏器提示、舉報留證與出價/FPS卡片
     // ==========================================
     let matches = [
-      {
-        id: 'm-1', wishId: 'w-4', title: '95新 Wacom Intuos Pro 專業繪圖板', username: 'Jason · PolyU Design Grad', amount: 1280,
-        messages: [
-          { sender: 'peer', type: 'text', text: '你好！繪圖板仲喺度，機身 95% 新連原裝感壓筆同百老匯單據，你可以直接撳右上角「一鍵出價」約紅磡或旺角站交收。' },
-          { sender: 'peer', type: 'offer_card', offerPrice: 1150, meetup: '今晚 19:30 旺角站 D 出口面交', status: 'pending' }
-        ]
-      },
-      {
-        id: 'm-2', wishId: 'w-1', title: 'ABRSM 八級大提琴一對一考級課程學費', username: '梓軒 · HKBU Music Year 1', amount: 1450,
-        messages: [
-          { sender: 'peer', type: 'fps_card', org: '通利音樂藝術中心 (FPS 轉數快)', refNo: '168940215', amount: 1450 }
-        ]
-      }
-    ];
+    {
+      id: 'm-2', wishId: 'w-1', title: 'ABRSM 八級大提琴一對一考級課程學費', username: '梓軒 · HKBU Music Year 1', amount: 1450,
+      messages: [
+        { sender: 'peer', type: 'fps_card', org: '通利音樂藝術中心 (FPS 轉數快)', refNo: '168940215', amount: 1450 }
+      ]
+    }
+  ];
     let activeMatchId = null;
 
     function createMatchAndOpenChat(card) {
@@ -3223,6 +3217,13 @@
       input.value = '';
       renderChatMessages();
     }
+    function sendQuickPrompt(text) {
+    if (!activeMatchId) return;
+    const m = matches.find(x => x.id === activeMatchId);
+    if (!m) return;
+    m.messages.push({ sender: 'me', type: 'text', text: text.trim() });
+    renderChatMessages();
+  }
 
     function sendChatPhoto(e) {
       const file = e.target.files[0];
