@@ -370,6 +370,10 @@
           <i class="fa-solid fa-globe theme-accent-text"></i>
           <span id="langLabel">繁</span>
         </button>
+        <button onclick="openOnboardingGuide()" class="px-2.5 py-1.5 rounded-lg glass-elevated text-[11px] font-semibold flex items-center gap-1">
+          <i class="fa-solid fa-circle-play theme-accent-text"></i>
+          <span>玩法</span>
+        </button>
         <button onclick="openModal('philosophyModal')" class="px-2.5 py-1.5 rounded-lg glass-elevated text-[11px] font-semibold flex items-center gap-1">
           <i class="fa-solid fa-compass theme-accent-text"></i>
           <span data-i18n="nav_philosophy">理念</span>
@@ -835,6 +839,27 @@
     <div class="flex items-center gap-1.5 shrink-0">
       <button onclick="cancelThemePreview()" class="px-2.5 py-1.5 rounded-xl bg-white/10 text-white text-xs font-semibold" data-i18n="btn_exit">退出</button>
       <button id="previewUnlockBtn" onclick="confirmUnlockPreviewTheme()" class="px-3 py-1.5 rounded-xl theme-accent-bg text-xs font-black shadow">HK$18</button>
+    </div>
+  </div>
+
+  <!-- 新手 3 步玩法導覽彈窗（首次開啟自動彈出，亦可按右上角「玩法」重溫） -->
+  <div id="onboardingGuideModal" class="hidden fixed inset-0 z-[9998] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-sm w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <span class="px-2.5 py-1 rounded-full crest-pill text-[10px] font-black text-amber-300 tracking-wider">SWIPEWISH HK 玩法教學</span>
+        <button type="button" onclick="closeOnboardingGuide()" class="w-8 h-8 rounded-full glass-elevated flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div id="onboardingStepBody" class="space-y-3 text-center py-2"></div>
+
+      <div class="flex items-center justify-center gap-1.5" id="onboardingDots"></div>
+
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button type="button" id="onboardingPrevBtn" onclick="stepOnboardingGuide(-1)" class="py-2.5 rounded-xl glass-elevated text-xs font-bold">上一步</button>
+        <button type="button" id="onboardingNextBtn" onclick="stepOnboardingGuide(1)" class="py-2.5 rounded-xl theme-accent-bg text-xs font-black shadow">下一步</button>
+      </div>
     </div>
   </div>
 
@@ -5159,6 +5184,88 @@
     subscribeWishQasRealtime();
     updateChatUnreadBadges();
     updatePostLockBannerUI();
+    const ONBOARDING_SEEN_KEY = 'sw_onboarding_seen_v1';
+    const ONBOARDING_STEPS = [
+      {
+        icon: 'fa-qrcode',
+        badge: 'STEP 1 · 零資金託管',
+        title: '右滑配對 · 官方 FPS 直付',
+        desc: '平台絕不經手任何款項。伯樂左滑略過、右滑進入 1 對 1 對話核實單據，直接掃描帳單上嘅官方轉數快（FPS）二維碼繳付予學校、醫院或機構。'
+      },
+      {
+        icon: 'fa-braille',
+        badge: 'STEP 2 · 私隱打格保護',
+        title: '上傳單據前 · 一鍵打格遮私隱',
+        desc: '許願者發單時可上傳最多 5 張單據證明，用內置「打格」畫筆塗黑香港身份證號碼、銀行戶口及住址，只需保留機構名稱及金額即可。'
+      },
+      {
+        icon: 'fa-award',
+        badge: 'STEP 3 · 雙向確認圓夢',
+        title: '發出憑證卡 · 解鎖榮譽銘牌',
+        desc: '伯樂支付後於聊天室撳「確認圓夢」發送憑證卡，待許願者撳「確認已收妥」後，伯樂即累計圓夢次數並解鎖 42 張榮譽卡及專屬銘牌（未確認舊單前不可發新貼文）。'
+      }
+    ];
+    let onboardingStepIdx = 0;
+
+    function renderOnboardingStep() {
+      const step = ONBOARDING_STEPS[onboardingStepIdx] || ONBOARDING_STEPS[0];
+      const bodyEl = document.getElementById('onboardingStepBody');
+      const dotsEl = document.getElementById('onboardingDots');
+      const prevBtn = document.getElementById('onboardingPrevBtn');
+      const nextBtn = document.getElementById('onboardingNextBtn');
+      if (!bodyEl) return;
+
+      bodyEl.innerHTML = `
+        <div class="w-14 h-14 rounded-2xl theme-accent-bg flex items-center justify-center text-2xl mx-auto shadow-lg">
+          <i class="fa-solid ${step.icon}"></i>
+        </div>
+        <div class="text-[10px] font-black tracking-widest theme-accent-text">${step.badge}</div>
+        <h3 class="font-bold text-base">${step.title}</h3>
+        <p class="text-xs theme-muted leading-relaxed px-1">${step.desc}</p>
+      `;
+
+      if (dotsEl) {
+        dotsEl.innerHTML = ONBOARDING_STEPS.map((_, i) => `
+          <span class="h-1.5 rounded-full transition-all ${i === onboardingStepIdx ? 'w-6 theme-accent-bg' : 'w-1.5 bg-white/25'}"></span>
+        `).join('');
+      }
+
+      if (prevBtn) {
+        prevBtn.textContent = onboardingStepIdx === 0 ? '略過教學' : '上一步';
+      }
+      if (nextBtn) {
+        nextBtn.textContent = onboardingStepIdx === ONBOARDING_STEPS.length - 1 ? '明白，開始使用' : '下一步';
+      }
+    }
+
+    function openOnboardingGuide() {
+      onboardingStepIdx = 0;
+      renderOnboardingStep();
+      openModal('onboardingGuideModal');
+    }
+
+    function closeOnboardingGuide() {
+      try { localStorage.setItem(ONBOARDING_SEEN_KEY, '1'); } catch (e) {}
+      closeModal('onboardingGuideModal');
+    }
+
+    function stepOnboardingGuide(delta) {
+      if (delta < 0 && onboardingStepIdx === 0) {
+        closeOnboardingGuide();
+        return;
+      }
+      const next = onboardingStepIdx + delta;
+      if (next >= ONBOARDING_STEPS.length) {
+        closeOnboardingGuide();
+        return;
+      }
+      onboardingStepIdx = Math.max(0, next);
+      renderOnboardingStep();
+    }
+
+    if (!localStorage.getItem(ONBOARDING_SEEN_KEY)) {
+      setTimeout(() => openOnboardingGuide(), 500);
+    }
   </script>
 </body>
 </html>
