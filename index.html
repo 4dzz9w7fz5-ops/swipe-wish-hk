@@ -289,10 +289,6 @@
             <i class="fa-solid fa-circle-check text-emerald-400"></i>
             <span data-i18n="filter_receipt">已附單據</span>
           </button>
-          <button id="filterBudgetBtn" onclick="toggleQuickFilter('budget')" class="px-2.5 py-1 rounded-lg glass-elevated text-[10px] font-semibold flex items-center gap-1 shrink-0 transition">
-            <i class="fa-solid fa-tag theme-accent-text"></i>
-            <span data-i18n="filter_budget">$1,500以下</span>
-          </button>
           <button id="sortPriceBtn" onclick="toggleQuickFilter('priceAsc')" class="hidden px-2.5 py-1 rounded-lg glass-elevated text-[10px] font-semibold flex items-center gap-1 shrink-0 transition">
             <i class="fa-solid fa-arrow-up-short-wide theme-accent-text"></i>
             <span data-i18n="sort_price_asc">價格低至高</span>
@@ -2014,14 +2010,8 @@
     let activeCategoryKey = 'cat_all';
     let searchQuery = '';
     let filterOnlyReceipt = false;
-    let filterUnderBudget = false;
     let sortPriceAsc = false;
     let currentCardIndex = 0;
-    let forceGridMode = false;
-    function toggleSwipeOrListMode() {
-      forceGridMode = !forceGridMode;
-      renderExploreView();
-    }
 
     function handleExploreSearch(val) {
       searchQuery = val.trim().toLowerCase();
@@ -2030,12 +2020,10 @@
 
     function toggleQuickFilter(type) {
       if (type === 'receipt') filterOnlyReceipt = !filterOnlyReceipt;
-      if (type === 'budget') filterUnderBudget = !filterUnderBudget;
       if (type === 'priceAsc') sortPriceAsc = !sortPriceAsc;
       currentCardIndex = 0;
 
       document.getElementById('filterReceiptBtn').className = filterOnlyReceipt ? 'px-2.5 py-1 rounded-lg theme-accent-bg text-[10px] font-bold flex items-center gap-1 shrink-0 transition' : 'px-2.5 py-1 rounded-lg glass-elevated text-[10px] font-semibold flex items-center gap-1 shrink-0 transition';
-      document.getElementById('filterBudgetBtn').className = filterUnderBudget ? 'px-2.5 py-1 rounded-lg theme-accent-bg text-[10px] font-bold flex items-center gap-1 shrink-0 transition' : 'px-2.5 py-1 rounded-lg glass-elevated text-[10px] font-semibold flex items-center gap-1 shrink-0 transition';
       document.getElementById('sortPriceBtn').className = `${activeCategoryKey === 'cat_secondhand' ? '' : 'hidden '}px-2.5 py-1 rounded-lg ${sortPriceAsc ? 'theme-accent-bg font-bold' : 'glass-elevated font-semibold'} text-[10px] flex items-center gap-1 shrink-0 transition`;
       renderExploreView();
     }
@@ -2079,7 +2067,6 @@
       }
 
       if (filterOnlyReceipt) list = list.filter(c => c.hasReceipt);
-      if (filterUnderBudget) list = list.filter(c => c.amount <= 1500);
 
       if (activeCategoryKey === 'cat_secondhand') {
         if (searchQuery) {
