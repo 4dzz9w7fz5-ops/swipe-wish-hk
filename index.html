@@ -4079,6 +4079,120 @@
     // 聊天室雲端同步（Supabase chat_messages + Realtime）
     // ==========================================
     let chatRealtimeChannel = null;
+    let globalChatChannel = null;
+    let unreadMatchIds = new Set();
+    let pendingToastMatchId = null;
+
+    function updateChatUnreadBadges() {
+      const navBtn = document.querySelector('.nav-btn[data-tab="chat"]');
+      if (navBtn) {
+        let dot = navBtn.querySelector('.unread-chat-badge');
+        if (!dot) {
+          dot = document.createElement('span');
+          dot.className = 'unread-chat-badge absolute top-0.5 right-4 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center';
+          navBtn.appendChild(dot);
+        }
+        const count = unreadMatchIds.size;
+        dot.textContent = count > 9 ? '9+' : String(count);
+        dot.classList.toggle('hidden', count === 0);
+      }
+    }
+
+    function showChatToast(matchObj, previewText) {
+      const el = document.getElementById('toast');
+      if (!el || !matchObj) return;
+      pendingToastMatchId = matchObj.id;
+      el.innerHTML = `
+        <div class="flex items-center justify-between gap-2 text-left">
+          <div class="min-w-0">
+            <div class="text-[10px] font-black opacity-85 truncate">${matchObj.username || '新訊息'}</div>
+            <div class="text-xs font-bold truncate">${previewText}</div>
+          </div>
+          <span class="px-2 py-0.5 rounded-full bg-black/20 text-[10px] font-black shrink-0">查看</span>
+        </div>
+      `;
+      el.style.cursor = 'pointer';
+      el.onclick = () => {
+        const targetId = pendingToastMatchId;
+        el.classList.add('hidden');
+        if (targetId) {
+          switchTab('chat');
+          openChatRoom(targetId);
+        }
+      };
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+        el.onclick = null;
+        pendingToastMatchId = null;
+      }, 4000);
+    }
+
+    function showIncomingMessageAlert(matchObj, msgObj) {
+      const preview = msgObj.type === 'image' ? '發送咗一張相片'
+        : msgObj.type === 'fps_card' ? '發送咗 FPS 直付卡'
+        : msgObj.type === 'offer_card' ? `發送咗出價 HK$${msgObj.offerPrice}`
+        : (msgObj.text || '收到新訊息');
+
+      showChatToast(matchObj, preview);
+    }
+
+    function subscribeGlobalChatNotifications() {
+      if (!supabaseClient) return;
+      if (globalChatChannel) {
+        supabaseClient.removeChannel(globalChatChannel);
+        globalChatChannel = null;
+      }
+
+      globalChatChannel = supabaseClient
+        .channel('global-chat-alerts')
+        .on(
+          'postgres_changes',
+          { event: 'INSERT', schema: 'public', table: 'chat_messages' },
+          (payload) => {
+            const row = payload.new;
+            if (!row || !row.id || !row.match_id) return;
+
+            const myUid = getCurrentUserId();
+            if (row.sender_id && row.sender_id === myUid) return;
+
+            const restored = restoreMsgFromRow(row);
+            restored.sender = 'peer';
+
+            let m = matches.find(x => x.id === row.match_id);
+            if (!m) {
+              const wishId = row.match_id.startsWith('m-') ? row.match_id.slice(2) : '';
+              const w = wishCards.find(x => x.id === wishId);
+              m = {
+                id: row.match_id,
+                wishId: wishId,
+                title: w ? w.title : '新對話',
+                username: w ? w.username : '用戶',
+                amount: w ? w.amount : 0,
+                messages: []
+              };
+              matches.unshift(m);
+            }
+
+            const alreadyExists = (m.messages || []).some(item => item._cloudId === row.id);
+            if (!alreadyExists) {
+              m.messages.push(restored);
+            }
+
+            const isViewingThisRoom = activeMatchId === m.id && !document.getElementById('chatRoomView')?.classList.contains('hidden');
+            if (isViewingThisRoom) {
+              renderChatMessages();
+            } else {
+              unreadMatchIds.add(m.id);
+              updateChatUnreadBadges();
+              showIncomingMessageAlert(m, restored);
+            }
+            renderMatchesList();
+          }
+        )
+        .subscribe();
+    }
 
     function buildMsgPayload(msg) {
       if (!msg) return {};
@@ -4201,6 +4315,8 @@
     applyFullLanguage();
     loadWishesFromCloud();
     subscribeWishesRealtime();
+    subscribeGlobalChatNotifications();
+updateChatUnreadBadges();
   </script>
 </body>
 </html>
