@@ -404,12 +404,12 @@
               <i class="fa-solid fa-xmark"></i>
             </button>
             <button onclick="openCardDetailModal()" class="w-11 h-11 rounded-full glass-elevated flex items-center justify-center theme-accent-text text-sm active:scale-90 transition">
-            <i class="fa-solid fa-file-shield"></i>
-          </button>
-          <button onclick="superWishAction()" class="hidden w-12 h-12 rounded-full glass-card flex items-center justify-center text-sky-400 text-lg active:scale-90 transition shadow-lg">
-            <i class="fa-solid fa-star"></i>
-          </button>
-          <button onclick="swipeCard('right')" class="w-14 h-14 rounded-full theme-accent-bg flex items-center justify-center text-xl active:scale-90 transition shadow-lg">
+              <i class="fa-solid fa-file-shield"></i>
+            </button>
+            <button onclick="superWishAction()" class="hidden w-12 h-12 rounded-full glass-card flex items-center justify-center text-sky-400 text-lg active:scale-90 transition shadow-lg">
+              <i class="fa-solid fa-star"></i>
+            </button>
+            <button onclick="swipeCard('right')" class="w-14 h-14 rounded-full theme-accent-bg flex items-center justify-center text-xl active:scale-90 transition shadow-lg">
               <i class="fa-solid fa-heart"></i>
             </button>
           </div>
@@ -422,6 +422,20 @@
       </section>
 
       <section id="tab-post" class="hidden space-y-4 pb-6">
+        <div id="unconfirmedWishLockBanner" class="hidden p-3.5 rounded-2xl border space-y-2" style="background-color: rgba(244, 63, 94, 0.14); border-color: rgba(244, 63, 94, 0.5);">
+          <div class="flex items-center gap-2 text-xs font-black text-rose-400">
+            <i class="fa-solid fa-lock"></i>
+            <span>你有未確認完成嘅進行中心願單，暫停發佈新貼文</span>
+          </div>
+          <p id="unconfirmedWishLockDesc" class="text-[11px] theme-muted leading-relaxed">
+            為防止一單多籌，請先完成或確認現有心願單（收到贊助後請於聊天室撳「確認已收妥圓夢」），確認後即可自動恢復發單。
+          </p>
+          <div class="flex gap-2 pt-0.5">
+            <button type="button" onclick="switchTab('chat')" class="px-3 py-1.5 rounded-xl theme-accent-bg text-[11px] font-black">前往對話確認</button>
+            <button type="button" onclick="switchTab('profile')" class="px-3 py-1.5 rounded-xl glass-elevated text-[11px] font-bold">查看我的心願</button>
+          </div>
+        </div>
+
         <div class="glass-card rounded-2xl p-4 space-y-3.5">
           <div class="flex items-center justify-between gap-2">
             <div>
@@ -429,8 +443,8 @@
               <p class="text-[11px] theme-muted" data-i18n="post_sub">生活急難唔限次數 · 每月上限 HK$6,000（每月 1 號重置）</p>
             </div>
             <span class="hidden text-[11px] px-2.5 py-1 rounded-full glass-elevated theme-accent-text font-bold shrink-0">
-            <span data-i18n="voucher_label">加推券</span>: <span id="voucherCountText">1</span>
-          </span>
+              <span data-i18n="voucher_label">加推券</span>: <span id="voucherCountText">1</span>
+            </span>
           </div>
 
           <div>
@@ -692,8 +706,8 @@
               </div>
               <h2 id="profileDisplayName" class="font-bold text-base mt-1.5 truncate">創始體驗伯樂 #8821</h2>
               <p class="text-[11px] theme-muted">
-              <span data-i18n="stat_completed">累計圓夢</span>: <span id="statCompletedCount" class="font-bold theme-accent-text">0</span>
-            </p>
+                <span data-i18n="stat_completed">累計圓夢</span>: <span id="statCompletedCount" class="font-bold theme-accent-text">0</span>
+              </p>
             </div>
           </div>
 
@@ -790,6 +804,40 @@
         <span class="text-[10px] font-semibold" data-i18n="tab_profile">我的</span>
       </button>
     </nav>
+  </div>
+
+  <!-- 彈窗：確認圓夢 / 上傳已支付憑證卡 -->
+  <div id="confirmFulfillModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-sm w-full p-5 space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-sm text-emerald-400 flex items-center gap-1.5">
+          <i class="fa-solid fa-award"></i>
+          <span>確認圓夢 · 雙向核實憑證</span>
+        </h3>
+        <button onclick="closeModal('confirmFulfillModal')" class="w-8 h-8 rounded-full glass-elevated flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <p class="text-[11px] theme-muted leading-relaxed">
+        上傳官方帳單繳費截圖或 FPS 轉帳參考憑證發送至聊天室，待許願者按下「確認已收妥圓夢」後即正式完成並鎖定圓夢紀錄。
+      </p>
+      <div>
+        <label class="block text-[11px] font-semibold mb-1">付款備註 / 參考編號（選填）</label>
+        <input id="fulfillProofNote" type="text" maxlength="80" placeholder="例如：已直接繳付機構 FPS 帳單 / 參考號 839201" class="w-full px-3 py-2 rounded-xl glass-elevated text-xs focus:outline-none" />
+      </div>
+      <div>
+        <label class="block text-[11px] font-semibold mb-1">上傳繳費 / 轉帳截圖（建議遮蓋個人戶口號碼）</label>
+        <label class="w-full h-24 rounded-xl glass-elevated border-dashed flex flex-col items-center justify-center cursor-pointer overflow-hidden relative">
+          <img id="fulfillProofPreview" src="" class="hidden w-full h-full object-cover" />
+          <div id="fulfillProofPlaceholder" class="flex flex-col items-center text-[11px] theme-muted">
+            <i class="fa-solid fa-receipt text-base theme-accent-text mb-1"></i>
+            <span>點擊選擇繳費憑證相片</span>
+          </div>
+          <input id="fulfillProofFile" type="file" accept="image/*" class="hidden" onchange="handleFulfillProofSelect(event)" />
+        </label>
+      </div>
+      <button type="button" onclick="sendFulfillProofCard()" class="w-full py-2.5 rounded-xl theme-accent-bg font-black text-xs shadow">
+        發送圓夢憑證卡並通知對方確認
+      </button>
+    </div>
   </div>
 
   <!-- 全屏相片／多圖燈箱檢視器 -->
@@ -1253,7 +1301,7 @@
       </div>
 
       <p class="text-[11px] theme-muted leading-relaxed">
-- 根據香港《商品説明條例》，數碼功能權益一經啟用即時交付，不具備現金價值亦不設退款（現為內測體驗模式，點擊確認即可直接領取測試）。
+        根據香港《商品説明條例》，數碼功能權益一經啟用即時交付，不具備現金價值亦不設退款（現為內測體驗模式，點擊確認即可直接領取測試）。
       </p>
 
       <div class="grid grid-cols-2 gap-2 pt-1">
@@ -1731,6 +1779,44 @@
       }).join('');
     }
 
+    // ==========================================
+    // 未確認舊單檢查（只鎖發新貼文，唔鎖帳號）
+    // ==========================================
+    function getUnconfirmedBlockingWish() {
+      const myUnfulfilled = wishCards.filter(w => w && w.isMine && !w.fulfilled);
+      if (myUnfulfilled.length > 0) {
+        return myUnfulfilled[0];
+      }
+      const pendingProofMatch = matches.find(m =>
+        m && Array.isArray(m.messages) &&
+        m.messages.some(msg => msg && msg.type === 'fulfill_proof' && msg.status === 'pending')
+      );
+      if (pendingProofMatch) {
+        return { id: pendingProofMatch.wishId, title: pendingProofMatch.title };
+      }
+      return null;
+    }
+
+    function updatePostLockBannerUI() {
+      const banner = document.getElementById('unconfirmedWishLockBanner');
+      const descEl = document.getElementById('unconfirmedWishLockDesc');
+      const pubBtn = document.getElementById('publishWishBtn');
+      if (!banner) return;
+
+      const blocking = getUnconfirmedBlockingWish();
+      if (!blocking) {
+        banner.classList.add('hidden');
+        if (pubBtn) pubBtn.classList.remove('opacity-50');
+        return;
+      }
+
+      banner.classList.remove('hidden');
+      if (descEl) {
+        descEl.textContent = `現有心願單「${blocking.title || '進行中心願'}」尚未確認圓夢，暫停發佈新貼文。請先於聊天室撳「確認已收妥圓夢」或喺「我的」處理完成後再發佈。`;
+      }
+      if (pubBtn) pubBtn.classList.add('opacity-50');
+    }
+
     function syncProfileUI() {
       document.getElementById('profileDisplayName').textContent = userState.anonMode ? '隱世黑金伯樂 #8821' : userState.name;
       const titleObj = TITLES_DICT[userState.equippedTitleKey] || TITLES_DICT.title_chief;
@@ -1759,6 +1845,7 @@
         document.getElementById('vipStatusBadge').classList.remove('hidden');
       }
       renderMyPostedWishes();
+      updatePostLockBannerUI();
     }
 
     function openMyWishChat(wishId) {
@@ -1773,6 +1860,7 @@
       const container = document.getElementById('myPostedWishesList');
       if (myWishes.length === 0) {
         container.innerHTML = `<p class="text-[11px] theme-muted text-center py-2">${t('post_sub')}</p>`;
+        updatePostLockBannerUI();
         return;
       }
       container.innerHTML = myWishes.map(w => {
@@ -1814,6 +1902,7 @@
           </div>
         `;
       }).join('');
+      updatePostLockBannerUI();
     }
 
     function markMyWishFulfilled(wishId) {
@@ -1825,7 +1914,8 @@
       renderMyPostedWishes();
       renderExploreView();
       updateEmergencyBannerUI();
-      showToast('已標記為已圓夢');
+      updatePostLockBannerUI();
+      showToast('已標記為已圓夢，發單權限已恢復');
     }
 
     let wishQasRealtimeChannel = null;
@@ -1962,11 +2052,12 @@
       if (!target) return;
       openThemeDialog({
         title: '刪除貼文',
-        message: `確定要刪除「${target.title}」嗎？刪除後會從列表移除，無法復原。`,
+        message: `確定要刪除「${target.title}」嗎？刪除後會從列表移除，無法復原（本月已用額度仍會按倒數計入）。`,
         showInput: false,
         confirmText: '確認刪除',
         dangerConfirm: true,
         onConfirm: async () => {
+          recordDeletedEmergencyAmount(target);
           wishCards = wishCards.filter(x => x.id !== wishId);
           saveLocalWishPhotosMap(wishCards);
           if (currentCardIndex >= getFilteredCards().length) {
@@ -1980,6 +2071,7 @@
           renderMyPostedWishes();
           renderExploreView();
           updateEmergencyBannerUI();
+          updatePostLockBannerUI();
           showToast('已刪除貼文');
         }
       });
@@ -2120,9 +2212,6 @@
       renderLeaderboard();
     }
 
-    // ==========================================
-    // 多張相片本機快取 + 全屏燈箱檢視
-    // ==========================================
     const WISH_PHOTOS_CACHE_KEY = 'sw_wish_photos_v1';
     let lightboxImages = [];
     let lightboxIndex = 0;
@@ -3357,6 +3446,13 @@
     }
 
     function publishWish() {
+      const blockingWish = getUnconfirmedBlockingWish();
+      if (blockingWish) {
+        updatePostLockBannerUI();
+        showToast(`你有未確認完成嘅心願「${blockingWish.title || '進行中心願'}」，請先確認完成先可以再發新貼文`);
+        return;
+      }
+
       const truthChecked = document.getElementById('wishTruthCheckbox').checked;
       if (!truthChecked) {
         showToast(t('warn_truth_unchecked'));
@@ -3446,6 +3542,7 @@
       renderPostBoostOptions();
       renderMyPostedWishes();
       updateEmergencyBannerUI();
+      updatePostLockBannerUI();
 
       switchTab('discover');
       filterCategory(categoryKey === 'cat_secondhand' ? 'cat_secondhand' : 'cat_all');
@@ -3646,6 +3743,7 @@
     function getMessagePreviewText(msg) {
       if (!msg) return '';
       if (msg.type === 'deleted') return '此信息已被刪除';
+      if (msg.type === 'fulfill_proof') return msg.status === 'confirmed' ? '[圓夢已確認]' : '[圓夢憑證卡 · 待確認]';
       if (msg.type === 'image') return '[相片]';
       if (msg.type === 'voice') return '[語音]';
       if (msg.type === 'gift') return '[禮品]';
@@ -3920,6 +4018,17 @@
     function renderChatMessages() {
       const m = matches.find(x => x.id === activeMatchId);
       if (!m) return;
+      const relatedWish = wishCards.find(c => c.id === m.wishId);
+      const norm = s => String(s || '').trim().toLowerCase();
+      const myName = userState && userState.anonMode ? 'anonymous' : norm(userState && userState.name);
+      const isWishOwner = Boolean(
+        relatedWish && (
+          relatedWish.isMine ||
+          (relatedWish.authorId && relatedWish.authorId === getCurrentUserId()) ||
+          (relatedWish.username && myName && norm(relatedWish.username) === myName)
+        )
+      );
+
       const box = document.getElementById('chatMessagesBox');
       box.innerHTML = m.messages.map((msg, idx) => {
         if (msg.type === 'deleted') {
@@ -3938,6 +4047,27 @@
         const pressAttrs = canRecall
           ? `style="-webkit-touch-callout:none;user-select:none;" ontouchstart="startLongPressAction(() => promptDeleteChatMessage(${idx}))" ontouchend="cancelLongPressAction()" ontouchmove="cancelLongPressAction()" onmousedown="startLongPressAction(() => promptDeleteChatMessage(${idx}))" onmouseup="cancelLongPressAction()" onmouseleave="cancelLongPressAction()" oncontextmenu="event.preventDefault(); promptDeleteChatMessage(${idx})"`
           : '';
+
+        if (msg.type === 'fulfill_proof') {
+          const isConfirmed = msg.status === 'confirmed';
+          return `
+            <div class="flex ${align}">
+              <div ${pressAttrs} class="p-3.5 rounded-2xl tier-blackgold max-w-[88%] space-y-2 text-xs">
+                <div class="flex items-center justify-between gap-2 font-black text-[11px] ${isConfirmed ? 'text-emerald-400' : 'text-amber-400'}">
+                  <span><i class="fa-solid fa-award mr-1"></i>${isConfirmed ? '圓夢已雙方確認完成' : '伯樂圓夢憑證卡 · 待確認'}</span>
+                  <span>HK$${m.amount.toLocaleString()}</span>
+                </div>
+                ${msg.note ? `<div class="text-[11px] text-slate-200">${msg.note}</div>` : ''}
+                ${msg.url ? `<img src="${msg.url}" onclick="if(!_longPressTriggered) openPhotoLightbox(['${msg.url}'], 0); _longPressTriggered=false;" class="rounded-xl max-h-40 w-full object-cover cursor-pointer border border-white/15" />` : ''}
+                ${isConfirmed
+                  ? `<div class="text-[10px] font-bold text-emerald-400"><i class="fa-solid fa-circle-check mr-1"></i>許願者已確認收妥，心願正式圓滿！</div>`
+                  : isWishOwner
+                    ? `<button type="button" onclick="confirmFulfillProofCard(${idx})" class="w-full py-2 rounded-xl theme-accent-bg text-[11px] font-black shadow">確認已收妥圓夢（解鎖發新單）</button>`
+                    : `<div class="text-[10px] text-amber-300 font-semibold">等待許願者確認收妥（未確認前系統已限制其發新貼文）</div>`
+                }
+              </div>
+            </div>`;
+        }
 
         if (msg.type === 'image') {
           return `
@@ -4066,7 +4196,132 @@
 
     function toggleVoiceRecord() { showToast('語音功能準備中'); }
     function toggleGiftDrawer() { document.getElementById('giftDrawer').classList.toggle('hidden'); }
-    function completeWishDeal() { showToast('已記錄圓夢確認'); }
+
+    let pendingFulfillProofImg = '';
+    function handleFulfillProofSelect(e) {
+      const file = e.target && e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        pendingFulfillProofImg = ev.target.result || '';
+        const prev = document.getElementById('fulfillProofPreview');
+        const ph = document.getElementById('fulfillProofPlaceholder');
+        if (prev && pendingFulfillProofImg) {
+          prev.src = pendingFulfillProofImg;
+          prev.classList.remove('hidden');
+          if (ph) ph.classList.add('hidden');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function completeWishDeal() {
+      if (!activeMatchId) return;
+      const m = matches.find(x => x.id === activeMatchId);
+      if (!m) return;
+      const w = wishCards.find(c => c.id === m.wishId);
+      const norm = s => String(s || '').trim().toLowerCase();
+      const myName = userState && userState.anonMode ? 'anonymous' : norm(userState && userState.name);
+      const isWishOwner = Boolean(
+        w && (
+          w.isMine ||
+          (w.authorId && w.authorId === getCurrentUserId()) ||
+          (w.username && myName && norm(w.username) === myName)
+        )
+      );
+
+      if (isWishOwner) {
+        const pendingIdx = (m.messages || []).findIndex(msg => msg && msg.type === 'fulfill_proof' && msg.status === 'pending');
+        if (pendingIdx !== -1) {
+          confirmFulfillProofCard(pendingIdx);
+          return;
+        }
+        openThemeDialog({
+          title: '確認已收妥圓夢',
+          message: `確定已收到贊助並完成「${m.title}」嗎？確認後心願單會標記為已圓夢，並自動恢復發佈新貼文權限。`,
+          showInput: false,
+          confirmText: '確認已圓夢',
+          onConfirm: () => {
+            if (w) markMyWishFulfilled(w.id);
+            const doneMsg = {
+              senderId: getCurrentUserId(),
+              sender: 'me',
+              type: 'fulfill_proof',
+              note: '許願者已確認圓夢完成',
+              url: '',
+              status: 'confirmed',
+              createdAt: Date.now()
+            };
+            m.messages.push(doneMsg);
+            saveMatchesLocal();
+            syncChatMessageToCloud(m, doneMsg);
+            renderChatMessages();
+            updatePostLockBannerUI();
+          }
+        });
+        return;
+      }
+
+      pendingFulfillProofImg = '';
+      const noteInput = document.getElementById('fulfillProofNote');
+      if (noteInput) noteInput.value = '';
+      const prev = document.getElementById('fulfillProofPreview');
+      const ph = document.getElementById('fulfillProofPlaceholder');
+      if (prev) { prev.src = ''; prev.classList.add('hidden'); }
+      if (ph) ph.classList.remove('hidden');
+      openModal('confirmFulfillModal');
+    }
+
+    function sendFulfillProofCard() {
+      if (!activeMatchId) return;
+      const m = matches.find(x => x.id === activeMatchId);
+      if (!m) return;
+      const note = (document.getElementById('fulfillProofNote')?.value || '').trim();
+      const check = scanContentSafety(note, 'chat');
+      if (!check.safe) { showToast(check.msg); return; }
+
+      const sentMsg = {
+        senderId: getCurrentUserId(),
+        sender: 'me',
+        type: 'fulfill_proof',
+        note: note || '已直接支付官方帳單／完成圓夢資助，請核對確認',
+        url: pendingFulfillProofImg || '',
+        status: 'pending',
+        createdAt: Date.now()
+      };
+      m.messages.push(sentMsg);
+      saveMatchesLocal();
+      syncChatMessageToCloud(m, sentMsg);
+      closeModal('confirmFulfillModal');
+      renderChatMessages();
+      updatePostLockBannerUI();
+      showToast('已發送圓夢憑證卡，待許願者確認收妥');
+    }
+
+    async function confirmFulfillProofCard(msgIdx) {
+      const m = matches.find(x => x.id === activeMatchId);
+      if (!m || !m.messages[msgIdx]) return;
+      const target = m.messages[msgIdx];
+      target.status = 'confirmed';
+      saveMatchesLocal();
+
+      const w = wishCards.find(c => c.id === m.wishId);
+      if (w) {
+        markMyWishFulfilled(w.id);
+      }
+      renderChatMessages();
+      renderMatchesList();
+      updatePostLockBannerUI();
+
+      if (supabaseClient && target._cloudId) {
+        await supabaseClient
+          .from('chat_messages')
+          .update({
+            payload: buildMsgPayload(target)
+          })
+          .eq('id', target._cloudId);
+      }
+    }
 
     const HONOR_SERIES = [
       { key: 'edu', name: { 'zh-HK': '學海明燈' }, iconClass: 'fa-graduation-cap' },
@@ -4343,6 +4598,7 @@
       });
 
       if (tabName === 'discover') loadWishesFromCloud();
+      if (tabName === 'post') updatePostLockBannerUI();
       if (tabName === 'chat') renderMatchesList();
       if (tabName === 'badges') { renderHonorCards(); renderLeaderboard(); renderGratitudeWall(); }
       if (tabName === 'profile') { syncProfileUI(); renderThemeGrid(); }
@@ -4609,6 +4865,7 @@
               updateChatUnreadBadges();
               showIncomingMessageAlert(m, restored);
             }
+            updatePostLockBannerUI();
             renderMatchesList();
           }
         )
@@ -4625,6 +4882,7 @@
               m.messages[idx] = restoreMsgFromRow(row);
               saveMatchesLocal();
               if (activeMatchId === m.id) renderChatMessages();
+              updatePostLockBannerUI();
               renderMatchesList();
             }
           }
@@ -4635,6 +4893,7 @@
     function buildMsgPayload(msg) {
       if (!msg) return {};
       if (msg.type === 'deleted') return { text: '此信息已被刪除' };
+      if (msg.type === 'fulfill_proof') return { note: msg.note || '', url: msg.url || '', status: msg.status || 'pending' };
       if (msg.type === 'image') return { url: msg.url || '' };
       if (msg.type === 'voice') return { url: msg.url || '', duration: msg.duration || 3 };
       if (msg.type === 'gift') return { giftId: msg.giftId, price: msg.price };
@@ -4659,6 +4918,7 @@
         _cloudId: row.id
       };
       if (base.type === 'deleted') return { ...base, text: '此信息已被刪除' };
+      if (base.type === 'fulfill_proof') return { ...base, note: p.note || '', url: p.url || '', status: p.status || 'pending' };
       if (base.type === 'image') return { ...base, url: p.url || '' };
       if (base.type === 'voice') return { ...base, url: p.url || '', duration: p.duration || 3 };
       if (base.type === 'gift') return { ...base, giftId: p.giftId, price: p.price };
@@ -4717,7 +4977,7 @@
         const restored = restoreMsgFromRow(row);
         if (existingById.has(row.id)) {
           const idx = existingById.get(row.id);
-          if (m.messages[idx].type !== restored.type) {
+          if (m.messages[idx].type !== restored.type || m.messages[idx].status !== restored.status) {
             m.messages[idx] = restored;
             changed = true;
           }
@@ -4730,6 +4990,7 @@
       if (changed) {
         saveMatchesLocal();
         if (activeMatchId === matchId) renderChatMessages();
+        updatePostLockBannerUI();
         renderMatchesList();
       }
     }
@@ -4763,6 +5024,7 @@
             m.messages.push(restoreMsgFromRow(row));
             saveMatchesLocal();
             if (activeMatchId === matchId) renderChatMessages();
+            updatePostLockBannerUI();
             renderMatchesList();
           }
         )
@@ -4784,6 +5046,7 @@
               m.messages[idx] = restoreMsgFromRow(row);
               saveMatchesLocal();
               if (activeMatchId === matchId) renderChatMessages();
+              updatePostLockBannerUI();
               renderMatchesList();
             }
           }
@@ -4799,6 +5062,7 @@
     subscribeGlobalChatNotifications();
     subscribeWishQasRealtime();
     updateChatUnreadBadges();
+    updatePostLockBannerUI();
   </script>
 </body>
 </html>
