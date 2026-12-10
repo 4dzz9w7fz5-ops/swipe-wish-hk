@@ -478,10 +478,12 @@
           </div>
 
           <div id="chatQuickPrompts" class="px-2.5 py-1.5 border-t flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0" style="border-color: var(--border-color);">
-          <button type="button" onclick="sendQuickPrompt(this.textContent)" class="px-2.5 py-1 rounded-full glass-elevated text-[10px] font-semibold whitespace-nowrap shrink-0 active:scale-95 transition">你好，想了解一下單據細節</button>
-          <button type="button" onclick="sendQuickPrompt(this.textContent)" class="px-2.5 py-1 rounded-full glass-elevated text-[10px] font-semibold whitespace-nowrap shrink-0 active:scale-95 transition">可否發送機構官方單據及 FPS 直付卡？</button>
-          <button type="button" onclick="sendQuickPrompt(this.textContent)" class="px-2.5 py-1 rounded-full glass-elevated text-[10px] font-semibold whitespace-nowrap shrink-0 active:scale-95 transition">已核實資料，我想支持你圓夢！</button>
-        </div>
+            <button type="button" onclick="sendQuickPrompt(this.textContent)" class="px-2.5 py-1 rounded-full glass-elevated text-[10px] font-semibold whitespace-nowrap shrink-0 active:scale-95 transition">你好，想了解一下單據細節</button>
+            <button type="button" onclick="sendQuickPrompt(this.textContent)" class="px-2.5 py-1 rounded-full glass-elevated text-[10px] font-semibold whitespace-nowrap shrink-0 active:scale-95 transition">可否發送機構官方單據及 FPS 直付卡？</button>
+            <button type="button" onclick="sendQuickPrompt(this.textContent)" class="px-2.5 py-1 rounded-full glass-elevated text-[10px] font-semibold whitespace-nowrap shrink-0 active:scale-95 transition">已核實資料，我想支持你圓夢！</button>
+          </div>
+
+          <div id="giftDrawer" class="hidden p-3 border-t glass-elevated space-y-2" style="border-color: var(--border-color);">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold theme-accent-text"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i><span data-i18n="gift_drawer_title">尊尚全屏特效禮品</span></span>
               <button onclick="toggleGiftDrawer()" class="text-xs theme-muted"><i class="fa-solid fa-xmark"></i></button>
