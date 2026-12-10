@@ -2473,7 +2473,9 @@
       const card = wishCards.find(c => c.id === cardId);
       if (!card) return;
       inspectingCardId = cardId;
+      const isOwner = Boolean(card.isMine || (card.authorId && card.authorId === getCurrentUserId()));
       const imgs = Array.isArray(card.images) && card.images.length > 0 ? card.images : [card.image];
+
       document.getElementById('cardDetailBody').innerHTML = `
         <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
           ${imgs.map((url, idx) => `
@@ -2502,16 +2504,51 @@
           </button>
         </div>
         <div class="pt-2 border-t space-y-2" style="border-color: var(--border-color);">
-          ${card.qas.map(item => `
-            <div class="p-2.5 rounded-xl glass-elevated space-y-1">
+          ${card.qas.map((item, qIdx) => `
+            <div class="p-2.5 rounded-xl glass-elevated space-y-1.5">
               <div class="font-bold text-[11px]">Q: ${item.q}</div>
               <div class="theme-accent-text text-[11px]">A: ${item.a}</div>
+              ${isOwner ? `
+                <div class="flex gap-1 pt-1">
+                  <input id="detail-reply-qa-${card.id}-${qIdx}" type="text" placeholder="輸入回答（A）..." class="flex-1 px-2 py-1 rounded bg-white/10 text-white text-[11px] focus:outline-none" />
+                  <button type="button" onclick="replyCardDetailQA('${card.id}', ${qIdx})" class="px-2.5 py-1 rounded theme-accent-bg text-[10px] font-bold">回答</button>
+                </div>
+              ` : ''}
             </div>
           `).join('')}
         </div>
       `;
       loadWishQasFromCloud(cardId);
       openModal('cardDetailModal');
+    }
+
+    async function replyCardDetailQA(wishId, qIdx) {
+      const input = document.getElementById(`detail-reply-qa-${wishId}-${qIdx}`);
+      if (!input) return;
+      const val = input.value.trim();
+      if (!val) return;
+      const check = scanContentSafety(val, 'public');
+      if (!check.safe) { showToast(check.msg); return; }
+
+      const w = wishCards.find(x => x.id === wishId);
+      if (!w || !w.qas[qIdx]) return;
+
+      w.qas[qIdx].a = val;
+      openSpecificCardDetail(wishId);
+      renderMyPostedWishes();
+      renderExploreView();
+
+      const qaId = w.qas[qIdx]._qaId;
+      if (supabaseClient && qaId) {
+        const { error } = await supabaseClient
+          .from('wish_qas')
+          .update({ answer: val })
+          .eq('id', qaId);
+        if (error) {
+          console.warn('Update wish_qas error:', error.message);
+          showToast('回答雲端同步失敗：' + error.message);
+        }
+      }
     }
 
     function startChatFromDetail(cardId) {
