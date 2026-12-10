@@ -2473,7 +2473,13 @@
       const card = wishCards.find(c => c.id === cardId);
       if (!card) return;
       inspectingCardId = cardId;
-      const isOwner = Boolean(card.isMine || (card.authorId && card.authorId === getCurrentUserId()));
+      const norm = s => String(s || '').trim().toLowerCase();
+      const myName = userState && userState.anonMode ? 'anonymous' : norm(userState && userState.name);
+      const isOwner = Boolean(
+        card.isMine ||
+        (card.authorId && card.authorId === getCurrentUserId()) ||
+        (card.username && myName && norm(card.username) === myName)
+      );
       const imgs = Array.isArray(card.images) && card.images.length > 0 ? card.images : [card.image];
 
       document.getElementById('cardDetailBody').innerHTML = `
@@ -2504,22 +2510,60 @@
           </button>
         </div>
         <div class="pt-2 border-t space-y-2" style="border-color: var(--border-color);">
-          ${card.qas.map((item, qIdx) => `
-            <div class="p-2.5 rounded-xl glass-elevated space-y-1.5">
-              <div class="font-bold text-[11px]">Q: ${item.q}</div>
-              <div class="theme-accent-text text-[11px]">A: ${item.a}</div>
-              ${isOwner ? `
-                <div class="flex gap-1 pt-1">
-                  <input id="detail-reply-qa-${card.id}-${qIdx}" type="text" placeholder="輸入回答（A）..." class="flex-1 px-2 py-1 rounded bg-white/10 text-white text-[11px] focus:outline-none" />
-                  <button type="button" onclick="replyCardDetailQA('${card.id}', ${qIdx})" class="px-2.5 py-1 rounded theme-accent-bg text-[10px] font-bold">回答</button>
+          ${card.qas.map((item, qIdx) => {
+            if (item.deleted) {
+              return `
+                <div class="p-2.5 rounded-xl glass-elevated text-center text-[11px] theme-muted italic">
+                  此信息已被刪除
                 </div>
-              ` : ''}
-            </div>
-          `).join('')}
+              `;
+            }
+            const canDeleteQa = item.askerId && item.askerId === getCurrentUserId() && isWithinThreeMinutes(item.createdAt);
+            return `
+              <div class="p-2.5 rounded-xl glass-elevated space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="font-bold text-[11px]">Q: ${item.q}</div>
+                  ${canDeleteQa ? `<button type="button" onclick="deletePublicQA('${card.id}', ${qIdx})" class="text-[10px] text-rose-400 underline shrink-0">刪除</button>` : ''}
+                </div>
+                <div class="theme-accent-text text-[11px]">A: ${item.a}</div>
+                ${isOwner ? `
+                  <div class="flex gap-1 pt-1">
+                    <input id="detail-reply-qa-${card.id}-${qIdx}" type="text" placeholder="輸入回答（A）..." class="flex-1 px-2 py-1 rounded bg-white/10 text-white text-[11px] focus:outline-none" />
+                    <button type="button" onclick="replyCardDetailQA('${card.id}', ${qIdx})" class="px-2.5 py-1 rounded theme-accent-bg text-[10px] font-bold">回答</button>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('')}
         </div>
       `;
       loadWishQasFromCloud(cardId);
       openModal('cardDetailModal');
+    }
+
+    async function deletePublicQA(wishId, qIdx) {
+      const w = wishCards.find(x => x.id === wishId);
+      if (!w || !w.qas[qIdx]) return;
+      const target = w.qas[qIdx];
+      if (!isWithinThreeMinutes(target.createdAt)) {
+        showToast('已超過 3 分鐘，無法刪除此訊息');
+        openSpecificCardDetail(wishId);
+        return;
+      }
+      target.deleted = true;
+      target.q = '此信息已被刪除';
+      target.a = '';
+      openSpecificCardDetail(wishId);
+      renderMyPostedWishes();
+      renderExploreView();
+
+      if (supabaseClient && target._qaId) {
+        await supabaseClient
+          .from('wish_qas')
+          .update({ question: '__DELETED__', answer: '' })
+          .eq('id', target._qaId);
+      }
+      showToast('此信息已被刪除');
     }
 
     async function replyCardDetailQA(wishId, qIdx) {
@@ -3460,8 +3504,17 @@
       if (!g) return;
 
       const m = matches.find(x => x.id === activeMatchId);
-      m.messages.push({ senderId: getCurrentUserId(), sender: 'me', type: 'gift', giftId: g.id, price: g.price });
+      const sentMsg = {
+        senderId: getCurrentUserId(),
+        sender: 'me',
+        type: 'gift',
+        giftId: g.id,
+        price: g.price,
+        createdAt: Date.now()
+      };
+      m.messages.push(sentMsg);
       saveMatchesLocal();
+      syncChatMessageToCloud(m, sentMsg);
       if (g.voucher) {
         userState.vouchers += 1;
         saveUserState();
@@ -3481,6 +3534,14 @@
       el.innerHTML = `<svg width="28" height="28" viewBox="0 0 24 24" fill="${color}"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
       document.body.appendChild(el);
       setTimeout(() => el.remove(), 1650);
+    }
+
+    const THREE_MINUTES_MS = 3 * 60 * 1000;
+    function isWithinThreeMinutes(ts) {
+      if (!ts) return false;
+      const ms = typeof ts === 'number' ? ts : Date.parse(ts);
+      if (!Number.isFinite(ms)) return false;
+      return (Date.now() - ms) <= THREE_MINUTES_MS;
     }
 
     const MATCHES_STORAGE_KEY = 'sw_matches_v1';
@@ -3508,6 +3569,17 @@
       openChatRoom(existing.id);
     }
 
+    function getMessagePreviewText(msg) {
+      if (!msg) return '';
+      if (msg.type === 'deleted') return '此信息已被刪除';
+      if (msg.type === 'image') return '[相片]';
+      if (msg.type === 'voice') return '[語音]';
+      if (msg.type === 'gift') return '[禮品]';
+      if (msg.type === 'fps_card') return `[FPS] ${msg.org}`;
+      if (msg.type === 'offer_card') return `[出價] HK$${msg.offerPrice}`;
+      return msg.text || '';
+    }
+
     function renderMatchesList() {
       const container = document.getElementById('matchesContainer');
       if (matches.length === 0) {
@@ -3516,7 +3588,7 @@
       }
       container.innerHTML = matches.map(m => {
         const lastMsg = m.messages[m.messages.length - 1] || { text: '' };
-        const preview = lastMsg.type === 'image' ? '[Photo]' : lastMsg.type === 'voice' ? '[Voice]' : lastMsg.type === 'gift' ? '[Gift]' : lastMsg.type === 'fps_card' ? `[FPS] ${lastMsg.org}` : lastMsg.type === 'offer_card' ? `[Offer] HK$${lastMsg.offerPrice}` : lastMsg.text;
+        const preview = getMessagePreviewText(lastMsg);
         const hasUnread = unreadMatchIds.has(m.id);
         return `
           <div onclick="openChatRoom('${m.id}')" class="glass-card rounded-2xl p-3.5 flex items-center justify-between cursor-pointer active:scale-98 transition ${hasUnread ? 'ring-1 ring-rose-500/60' : ''}">
@@ -3625,9 +3697,17 @@
       const check = scanContentSafety(meetup, 'chat');
       if (!check.safe) { showToast(check.msg); return; }
 
-      m.messages.push({ senderId: getCurrentUserId(), sender: 'me', type: 'offer_card', offerPrice, meetup, status: 'pending' });
+      const sentMsg = {
+        senderId: getCurrentUserId(),
+        sender: 'me',
+        type: 'offer_card',
+        offerPrice,
+        meetup,
+        status: 'pending',
+        createdAt: Date.now()
+      };
+      m.messages.push(sentMsg);
       saveMatchesLocal();
-      const sentMsg = m.messages[m.messages.length - 1];
       syncChatMessageToCloud(m, sentMsg);
       document.getElementById('offerMeetupInput').value = '';
       closeModal('offerModal');
@@ -3692,9 +3772,17 @@
       if (!check.safe) { showToast(check.msg); return; }
 
       const m = matches.find(x => x.id === activeMatchId);
-      m.messages.push({ senderId: getCurrentUserId(), sender: 'me', type: 'fps_card', org, refNo, amount });
+      const sentMsg = {
+        senderId: getCurrentUserId(),
+        sender: 'me',
+        type: 'fps_card',
+        org,
+        refNo,
+        amount,
+        createdAt: Date.now()
+      };
+      m.messages.push(sentMsg);
       saveMatchesLocal();
-      const sentMsg = m.messages[m.messages.length - 1];
       syncChatMessageToCloud(m, sentMsg);
       document.getElementById('fpsOrgInput').value = '';
       document.getElementById('fpsRefInput').value = '';
@@ -3703,21 +3791,87 @@
       renderChatMessages();
     }
 
+    async function deleteChatMessage(msgIdx) {
+      const m = matches.find(x => x.id === activeMatchId);
+      if (!m || !m.messages[msgIdx]) return;
+      const target = m.messages[msgIdx];
+      const isMine = target.sender === 'me' || (target.senderId && target.senderId === getCurrentUserId());
+      if (!isMine) return;
+
+      if (!isWithinThreeMinutes(target.createdAt)) {
+        showToast('已超過 3 分鐘，無法刪除此信息');
+        renderChatMessages();
+        return;
+      }
+
+      const cloudId = target._cloudId;
+      m.messages[msgIdx] = {
+        sender: target.sender,
+        senderId: target.senderId || getCurrentUserId(),
+        type: 'deleted',
+        text: '此信息已被刪除',
+        createdAt: target.createdAt,
+        _cloudId: cloudId
+      };
+      saveMatchesLocal();
+      renderChatMessages();
+      renderMatchesList();
+      showToast('此信息已被刪除');
+
+      if (supabaseClient && cloudId) {
+        const { error } = await supabaseClient
+          .from('chat_messages')
+          .update({
+            msg_type: 'deleted',
+            payload: { text: '此信息已被刪除' }
+          })
+          .eq('id', cloudId);
+        if (error) {
+          console.warn('Delete chat message cloud sync error:', error.message);
+        }
+      }
+    }
+
     function renderChatMessages() {
       const m = matches.find(x => x.id === activeMatchId);
       if (!m) return;
       const box = document.getElementById('chatMessagesBox');
       box.innerHTML = m.messages.map((msg, idx) => {
-        const isMe = msg.sender === 'me';
+        if (msg.type === 'deleted') {
+          return `
+            <div class="flex justify-center">
+              <span class="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[10px] theme-muted italic">
+                <i class="fa-solid fa-ban mr-1"></i>此信息已被刪除
+              </span>
+            </div>`;
+        }
+
+        const isMe = msg.sender === 'me' || (msg.senderId && msg.senderId === getCurrentUserId());
         const align = isMe ? 'justify-end' : 'justify-start';
         const bubbleClass = isMe ? 'theme-accent-bg font-medium' : 'glass-elevated';
+        const canRecall = isMe && isWithinThreeMinutes(msg.createdAt);
+        const deleteBtnHtml = canRecall
+          ? `<button type="button" onclick="deleteChatMessage(${idx})" class="text-[10px] opacity-80 hover:opacity-100 underline inline-flex items-center gap-0.5 ml-2"><i class="fa-solid fa-trash-can"></i>刪除</button>`
+          : '';
 
         if (msg.type === 'image') {
-          return `<div class="flex ${align}"><div class="p-1.5 rounded-2xl ${bubbleClass} max-w-[75%]"><img src="${msg.url}" onclick="openPhotoLightbox(['${msg.url}'], 0)" class="rounded-xl max-h-48 object-cover cursor-pointer" /></div></div>`;
+          return `
+            <div class="flex ${align}">
+              <div class="p-1.5 rounded-2xl ${bubbleClass} max-w-[75%] space-y-1">
+                <img src="${msg.url}" onclick="openPhotoLightbox(['${msg.url}'], 0)" class="rounded-xl max-h-48 object-cover cursor-pointer" />
+                ${canRecall ? `<div class="flex justify-end px-1">${deleteBtnHtml}</div>` : ''}
+              </div>
+            </div>`;
         }
         if (msg.type === 'gift') {
           const g = PAID_GIFTS.find(x => x.id === msg.giftId) || PAID_GIFTS[0];
-          return `<div class="flex justify-center"><div class="px-3.5 py-2 rounded-2xl tier-blackgold text-amber-300 text-[11px] font-bold text-center shadow inline-flex items-center gap-1.5"><i class="fa-solid fa-sparkles"></i><span>${g.name['zh-HK']} (HK$${msg.price})</span></div></div>`;
+          return `
+            <div class="flex flex-col items-center gap-1">
+              <div class="px-3.5 py-2 rounded-2xl tier-blackgold text-amber-300 text-[11px] font-bold text-center shadow inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-sparkles"></i><span>${g.name['zh-HK']} (HK$${msg.price})</span>
+              </div>
+              ${canRecall ? `<button type="button" onclick="deleteChatMessage(${idx})" class="text-[10px] text-rose-400 underline">刪除</button>` : ''}
+            </div>`;
         }
         if (msg.type === 'offer_card') {
           const isAccepted = msg.status === 'accepted';
@@ -3732,7 +3886,10 @@
                   <span class="text-sm text-white">HK$${msg.offerPrice.toLocaleString()}</span>
                 </div>
                 <div class="text-[11px] text-slate-300"><i class="fa-solid fa-location-dot text-amber-400 mr-1"></i>${msg.meetup}</div>
-                <div class="text-[10px] font-bold ${statusColor}">${statusLabel}</div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-bold ${statusColor}">${statusLabel}</span>
+                  ${canRecall ? `<button type="button" onclick="deleteChatMessage(${idx})" class="text-[10px] text-rose-400 underline">刪除</button>` : ''}
+                </div>
                 ${msg.status === 'pending' ? `
                   <div class="grid grid-cols-2 gap-1.5 pt-1">
                     <button onclick="respondOfferCard(${idx}, 'accepted')" class="py-1.5 rounded-lg theme-accent-bg text-[11px] font-black">${t('btn_accept_offer')}</button>
@@ -3755,6 +3912,7 @@
                   <span class="truncate">${msg.refNo}</span>
                   <button onclick="copyFpsRef('${msg.refNo}')" class="px-2 py-0.5 rounded theme-accent-bg text-[10px] font-black shrink-0">${t('btn_copy_ref')}</button>
                 </div>
+                ${canRecall ? `<div class="flex justify-end"><button type="button" onclick="deleteChatMessage(${idx})" class="text-[10px] text-rose-400 underline">刪除</button></div>` : ''}
               </div>
             </div>`;
         }
@@ -3763,10 +3921,11 @@
             <div class="px-3.5 py-2.5 rounded-2xl ${bubbleClass} max-w-[82%] text-xs leading-relaxed space-y-1">
               <div>${msg.text}</div>
               <div id="msg-tr-${idx}" class="hidden pt-1 border-t border-current/20 text-[11px] opacity-95 font-semibold"></div>
-              <div class="flex justify-end">
+              <div class="flex items-center justify-end gap-1">
                 <button onclick="translateChatBubble(${idx}, this)" class="text-[10px] opacity-75 hover:opacity-100 underline inline-flex items-center gap-1">
                   <i class="fa-solid fa-language"></i>${t('translate_btn')}
                 </button>
+                ${deleteBtnHtml}
               </div>
             </div>
           </div>`;
@@ -3785,9 +3944,15 @@
         return;
       }
       const m = matches.find(x => x.id === activeMatchId);
-      m.messages.push({ senderId: getCurrentUserId(), sender: 'me', type: 'text', text: txt });
+      const sentMsg = {
+        senderId: getCurrentUserId(),
+        sender: 'me',
+        type: 'text',
+        text: txt,
+        createdAt: Date.now()
+      };
+      m.messages.push(sentMsg);
       saveMatchesLocal();
-      const sentMsg = m.messages[m.messages.length - 1];
       syncChatMessageToCloud(m, sentMsg);
       input.value = '';
       renderChatMessages();
@@ -3806,9 +3971,15 @@
       const reader = new FileReader();
       reader.onload = ev => {
         const m = matches.find(x => x.id === activeMatchId);
-        m.messages.push({ senderId: getCurrentUserId(), sender: 'me', type: 'image', url: ev.target.result });
+        const sentMsg = {
+          senderId: getCurrentUserId(),
+          sender: 'me',
+          type: 'image',
+          url: ev.target.result,
+          createdAt: Date.now()
+        };
+        m.messages.push(sentMsg);
         saveMatchesLocal();
-        const sentMsg = m.messages[m.messages.length - 1];
         syncChatMessageToCloud(m, sentMsg);
         renderChatMessages();
       };
@@ -4305,11 +4476,7 @@
     }
 
     function showIncomingMessageAlert(matchObj, msgObj) {
-      const preview = msgObj.type === 'image' ? '發送咗一張相片'
-        : msgObj.type === 'fps_card' ? '發送咗 FPS 直付卡'
-        : msgObj.type === 'offer_card' ? `發送咗出價 HK$${msgObj.offerPrice}`
-        : (msgObj.text || '收到新訊息');
-
+      const preview = getMessagePreviewText(msgObj) || '收到新訊息';
       showChatToast(matchObj, preview);
     }
 
@@ -4367,11 +4534,29 @@
             renderMatchesList();
           }
         )
+        .on(
+          'postgres_changes',
+          { event: 'UPDATE', schema: 'public', table: 'chat_messages' },
+          (payload) => {
+            const row = payload.new;
+            if (!row || !row.id || !row.match_id) return;
+            const m = matches.find(x => x.id === row.match_id);
+            if (!m) return;
+            const idx = (m.messages || []).findIndex(item => item._cloudId === row.id);
+            if (idx !== -1) {
+              m.messages[idx] = restoreMsgFromRow(row);
+              saveMatchesLocal();
+              if (activeMatchId === m.id) renderChatMessages();
+              renderMatchesList();
+            }
+          }
+        )
         .subscribe();
     }
 
     function buildMsgPayload(msg) {
       if (!msg) return {};
+      if (msg.type === 'deleted') return { text: '此信息已被刪除' };
       if (msg.type === 'image') return { url: msg.url || '' };
       if (msg.type === 'voice') return { url: msg.url || '', duration: msg.duration || 3 };
       if (msg.type === 'gift') return { giftId: msg.giftId, price: msg.price };
@@ -4387,12 +4572,15 @@
       const resolvedSender = rowSenderId
         ? (rowSenderId === myUid ? 'me' : 'peer')
         : (row.sender === 'me' ? 'me' : 'peer');
+      const createdAtMs = row.created_at ? Date.parse(row.created_at) : Date.now();
       const base = {
         sender: resolvedSender,
         senderId: rowSenderId,
         type: row.msg_type || 'text',
+        createdAt: Number.isFinite(createdAtMs) ? createdAtMs : Date.now(),
         _cloudId: row.id
       };
+      if (base.type === 'deleted') return { ...base, text: '此信息已被刪除' };
       if (base.type === 'image') return { ...base, url: p.url || '' };
       if (base.type === 'voice') return { ...base, url: p.url || '', duration: p.duration || 3 };
       if (base.type === 'gift') return { ...base, giftId: p.giftId, price: p.price };
@@ -4424,6 +4612,7 @@
       }
       if (data && data.id) {
         msg._cloudId = data.id;
+        saveMatchesLocal();
       }
     }
 
@@ -4440,13 +4629,27 @@
 
       if (error || !Array.isArray(data)) return;
 
-      const existingIds = new Set((m.messages || []).map(x => x._cloudId).filter(Boolean));
-      const cloudMsgs = data
-        .filter(row => !existingIds.has(row.id))
-        .map(restoreMsgFromRow);
+      let changed = false;
+      const existingById = new Map();
+      (m.messages || []).forEach((item, idx) => {
+        if (item._cloudId) existingById.set(item._cloudId, idx);
+      });
 
-      if (cloudMsgs.length > 0) {
-        m.messages = [...(m.messages || []), ...cloudMsgs];
+      data.forEach(row => {
+        const restored = restoreMsgFromRow(row);
+        if (existingById.has(row.id)) {
+          const idx = existingById.get(row.id);
+          if (m.messages[idx].type !== restored.type) {
+            m.messages[idx] = restored;
+            changed = true;
+          }
+        } else {
+          m.messages.push(restored);
+          changed = true;
+        }
+      });
+
+      if (changed) {
         saveMatchesLocal();
         if (activeMatchId === matchId) renderChatMessages();
         renderMatchesList();
@@ -4483,6 +4686,28 @@
             saveMatchesLocal();
             if (activeMatchId === matchId) renderChatMessages();
             renderMatchesList();
+          }
+        )
+        .on(
+          'postgres_changes',
+          {
+            event: 'UPDATE',
+            schema: 'public',
+            table: 'chat_messages',
+            filter: `match_id=eq.${matchId}`
+          },
+          (payload) => {
+            const row = payload.new;
+            if (!row || !row.id) return;
+            const m = matches.find(x => x.id === matchId);
+            if (!m) return;
+            const idx = (m.messages || []).findIndex(item => item._cloudId === row.id);
+            if (idx !== -1) {
+              m.messages[idx] = restoreMsgFromRow(row);
+              saveMatchesLocal();
+              if (activeMatchId === matchId) renderChatMessages();
+              renderMatchesList();
+            }
           }
         )
         .subscribe();
