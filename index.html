@@ -3250,7 +3250,6 @@
       if (!Array.isArray(data)) return;
 
       wishCards = data.map(mapWishRowToCard);
-      wishCards.forEach(c => loadWishQasFromCloud(c.id));
       currentCardIndex = 0;
       renderMyPostedWishes();
       renderExploreView();
