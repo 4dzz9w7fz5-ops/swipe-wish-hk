@@ -314,7 +314,7 @@
             <button onclick="openCardDetailModal()" class="w-11 h-11 rounded-full glass-elevated flex items-center justify-center theme-accent-text text-sm active:scale-90 transition">
               <i class="fa-solid fa-file-shield"></i>
             </button>
-            <button onclick="superWishAction()" class="w-12 h-12 rounded-full glass-card flex items-center justify-center text-sky-400 text-lg active:scale-90 transition shadow-lg">
+            <button onclick="superWishAction()" class="hidden w-12 h-12 rounded-full glass-card flex items-center justify-center text-sky-400 text-lg active:scale-90 transition shadow-lg">
               <i class="fa-solid fa-star"></i>
             </button>
             <button onclick="swipeCard('right')" class="w-14 h-14 rounded-full theme-accent-bg flex items-center justify-center text-xl active:scale-90 transition shadow-lg">
@@ -369,7 +369,7 @@
             <div id="emergencyCountdownText" class="text-[11px] font-mono font-bold text-amber-400">距離下月 1 號重置倒數：計算中...</div>
           </div>
 
-          <div id="secondhandFieldsRow" class="grid grid-cols-2 gap-3">
+          <div id="secondhandFieldsRow" class="hidden grid grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold mb-1" data-i18n="post_label_cond">物品新舊程度</label>
               <select id="wishCondition" class="w-full px-3 py-2.5 rounded-xl glass-elevated text-xs focus:outline-none">
@@ -472,7 +472,7 @@
           <div class="px-3 py-1.5 bg-amber-500/10 text-[10px] text-amber-300 flex items-center justify-between gap-2">
             <span class="truncate" data-i18n="chat_notice">系統已攔截外部釣魚網址 · 過數前請先核實</span>
             <div class="flex items-center gap-2 shrink-0">
-              <button onclick="openOfferModal()" class="px-2 py-0.5 rounded theme-accent-bg font-black flex items-center gap-1">
+              <button on<button onclick="openOfferModal()" class="hidden px-2 py-0.5 rounded theme-accent-bg font-black flex items-center gap-1">
                 <i class="fa-solid fa-hand-holding-dollar"></i><span data-i18n="btn_make_offer">一鍵出價</span>
               </button>
               <button onclick="openModal('fpsCardModal')" class="underline font-bold flex items-center gap-1">
@@ -499,7 +499,7 @@
             <button id="voiceRecordBtn" onclick="toggleVoiceRecord()" class="w-8 h-8 rounded-full glass-elevated flex items-center justify-center shrink-0">
               <i class="fa-solid fa-microphone text-xs text-rose-400"></i>
             </button>
-            <button onclick="toggleGiftDrawer()" class="w-8 h-8 rounded-full glass-elevated flex items-center justify-center shrink-0">
+            <button onclick="toggleGiftDrawer()" class="hidden w-8 h-8 rounded-full glass-elevated flex items-center justify-center shrink-0">
               <i class="fa-solid fa-gift text-xs text-amber-400"></i>
             </button>
             <input id="chatInput" type="text" data-i18n-ph="ph_chat" placeholder="輸入訊息（禁止發送外部連結）..." onkeydown="if(event.key==='Enter') sendChatText()" class="flex-1 px-3 py-2 rounded-full glass-elevated text-xs focus:outline-none min-w-0" />
