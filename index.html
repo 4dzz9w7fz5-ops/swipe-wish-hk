@@ -4484,11 +4484,11 @@
         .map(restoreMsgFromRow);
 
       if (cloudMsgs.length > 0) {
-        if (cloudMsgs.length > 0) {
         m.messages = [...(m.messages || []), ...cloudMsgs];
         saveMatchesLocal();
         if (activeMatchId === matchId) renderChatMessages();
         renderMatchesList();
+      }
       }
 
     function subscribeChatRealtime(matchId) {
