@@ -2669,12 +2669,14 @@
       }
       userState.equippedTitleKey = key;
       saveUserState();
+      syncPatronStatsToCloud();
       showToast(`已佩戴銘牌：${t(key)}`);
     }
 
     function toggleAnonymousMode(checked) {
       userState.anonMode = checked;
       saveUserState();
+      syncPatronStatsToCloud();
       renderLeaderboard();
     }
 
@@ -4757,6 +4759,8 @@
         userState.categoryStats[catKey] = (Number(userState.categoryStats[catKey]) || 0) + 1;
       }
       saveUserState();
+      syncPatronStatsToCloud();
+      publishGratitudeWallEntry(matchObj, relatedWish);
       renderHonorCards();
       renderLeaderboard();
       showToast(`雙方已確認圓夢！你嘅累計圓夢已更新為 ${userState.completedCount} 次`);
@@ -4990,7 +4994,116 @@
       grid.innerHTML = cardsHtml.join('');
     }
 
+    // ==========================================
+    // Step 5: 雲端全港伯樂榜 + 圓夢感謝牆真實同步
+    // ==========================================
+    let cloudLeaderboardData = [];
+    let gratitudeWallData = [];
+    let honorRealtimeChannel = null;
     let leaderboardMode = 'weekly';
+
+    async function syncPatronStatsToCloud() {
+      if (!supabaseClient) return;
+      const uid = getCurrentUserId();
+      if (!uid || uid === 'guest') return;
+      const count = Number(userState.completedCount) || 0;
+      const displayName = userState.anonMode ? '隱世伯樂' : (userState.name || 'SwipeWish 伯樂');
+      const titleKey = userState.equippedTitleKey || getHighestUnlockedTitleKey();
+      try {
+        await supabaseClient.from('patron_stats').upsert({
+          user_id: uid,
+          display_name: displayName,
+          title_key: titleKey,
+          completed_count: count,
+          updated_at: new Date().toISOString()
+        });
+      } catch (e) {}
+    }
+
+    async function publishGratitudeWallEntry(matchObj, wishObj) {
+      if (!matchObj) return;
+      const donorName = userState.anonMode ? '隱世伯樂' : (userState.name || 'SwipeWish 伯樂');
+      const titleKey = userState.equippedTitleKey || getHighestUnlockedTitleKey();
+      const wishTitle = (wishObj && wishObj.title) || matchObj.title || '心願圓夢';
+      const amount = Number((wishObj && wishObj.amount) || matchObj.amount || 0);
+      const entryId = 'gw-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+
+      const item = {
+        id: entryId,
+        donor: donorName,
+        titleKey,
+        wishTitle,
+        amount,
+        createdAt: new Date().toISOString()
+      };
+      gratitudeWallData.unshift(item);
+      renderGratitudeWall();
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from('gratitude_wall').insert({
+            id: entryId,
+            donor_name: donorName,
+            title_key: titleKey,
+            wish_title: wishTitle,
+            amount
+          });
+        } catch (e) {}
+      }
+    }
+
+    async function loadLeaderboardFromCloud() {
+      if (!supabaseClient) return;
+      const { data, error } = await supabaseClient
+        .from('patron_stats')
+        .select('*')
+        .gt('completed_count', 0)
+        .order('completed_count', { ascending: false })
+        .order('updated_at', { ascending: true })
+        .limit(30);
+
+      if (error || !Array.isArray(data)) return;
+      cloudLeaderboardData = data;
+      renderLeaderboard();
+    }
+
+    async function loadGratitudeWallFromCloud() {
+      if (!supabaseClient) return;
+      const { data, error } = await supabaseClient
+        .from('gratitude_wall')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(40);
+
+      if (error || !Array.isArray(data)) return;
+      gratitudeWallData = data.map(r => ({
+        id: r.id,
+        donor: r.donor_name || 'SwipeWish 伯樂',
+        titleKey: r.title_key || 'title_novice',
+        wishTitle: r.wish_title || '',
+        amount: Number(r.amount) || 0,
+        createdAt: r.created_at || ''
+      }));
+      renderGratitudeWall();
+    }
+
+    function subscribeHonorRealtime() {
+      if (!supabaseClient) return;
+      if (honorRealtimeChannel) {
+        supabaseClient.removeChannel(honorRealtimeChannel);
+        honorRealtimeChannel = null;
+      }
+      honorRealtimeChannel = supabaseClient
+        .channel('public-honor-feed')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'patron_stats' }, () => {
+          loadLeaderboardFromCloud();
+        })
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'gratitude_wall' }, () => {
+          loadGratitudeWallFromCloud();
+        })
+        .subscribe();
+    }
+
     function switchLeaderboardMode(mode) {
       leaderboardMode = mode;
       document.getElementById('lbMode-weekly').className = mode === 'weekly' ? 'px-3 py-1 rounded-full text-xs font-bold theme-accent-bg' : 'px-3 py-1 rounded-full text-xs font-semibold glass-elevated';
@@ -4999,27 +5112,83 @@
     }
 
     function renderLeaderboard() {
-      const displayName = userState.anonMode ? '隱世伯樂 #8821' : userState.name;
-      document.getElementById('podiumContainer').innerHTML = `
-        <div class="col-span-3 glass-card rounded-2xl p-4 text-center space-y-1">
-          <div class="text-xs font-bold theme-accent-text">${displayName}</div>
-          <div class="text-[11px] theme-muted">${t('stat_completed')}：${userState.completedCount} 次</div>
-        </div>
-      `;
-      document.getElementById('leaderboardList').innerHTML = `<div class="glass-card rounded-xl p-3 text-center text-[11px] theme-muted">榜單會隨真實圓夢紀錄累積更新</div>`;
+      const podiumEl = document.getElementById('podiumContainer');
+      const listEl = document.getElementById('leaderboardList');
+      if (!podiumEl || !listEl) return;
+
+      let rows = [...cloudLeaderboardData];
+      if (leaderboardMode === 'weekly') {
+        const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+        const weeklyRows = rows.filter(r => !r.updated_at || Date.parse(r.updated_at) >= sevenDaysAgo);
+        if (weeklyRows.length > 0) rows = weeklyRows;
+      }
+
+      if (rows.length === 0) {
+        const myName = userState.anonMode ? '隱世伯樂 #8821' : userState.name;
+        podiumEl.innerHTML = `
+          <div class="col-span-3 glass-card rounded-2xl p-4 text-center space-y-1">
+            <div class="text-xs font-bold theme-accent-text">${myName}</div>
+            <div class="text-[11px] theme-muted">${t('stat_completed')}：${userState.completedCount} 次</div>
+          </div>
+        `;
+        listEl.innerHTML = `<div class="glass-card rounded-xl p-3 text-center text-[11px] theme-muted">暫未有其他雲端圓夢排名紀錄，完成首宗雙方確認圓夢即可上榜！</div>`;
+        return;
+      }
+
+      const top3 = rows.slice(0, 3);
+      const podiumOrder = [top3[1], top3[0], top3[2]];
+      const podiumHeights = ['h-24', 'h-28 tier-gold', 'h-20'];
+      const podiumRanks = ['2', '1', '3'];
+      const podiumColors = ['text-slate-300', 'text-amber-400', 'text-amber-600'];
+
+      podiumEl.innerHTML = podiumOrder.map((p, idx) => {
+        if (!p) return `<div></div>`;
+        const crestTitle = t(p.title_key || 'title_novice');
+        return `
+          <div class="glass-card rounded-2xl p-2.5 ${podiumHeights[idx]} flex flex-col items-center justify-center text-center space-y-1">
+            <span class="text-xs font-black ${podiumColors[idx]}">#${podiumRanks[idx]}</span>
+            <div class="text-[11px] font-bold truncate w-full">${p.display_name || '伯樂'}</div>
+            <div class="text-[9px] theme-accent-text truncate w-full">${crestTitle}</div>
+            <div class="text-[10px] font-black text-white">${p.completed_count} 次</div>
+          </div>
+        `;
+      }).join('');
+
+      const rest = rows.slice(3);
+      listEl.innerHTML = rest.length > 0
+        ? rest.map((r, i) => `
+            <div class="glass-card rounded-xl p-3 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-6 text-xs font-black theme-muted text-center">#${i + 4}</span>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold truncate">${r.display_name || '伯樂'}</div>
+                  <div class="text-[10px] theme-accent-text truncate">${t(r.title_key || 'title_novice')}</div>
+                </div>
+              </div>
+              <span class="text-xs font-black theme-accent-text shrink-0">${r.completed_count} 次</span>
+            </div>
+          `).join('')
+        : `<div class="glass-card rounded-xl p-3 text-center text-[11px] theme-muted">共 ${rows.length} 位伯樂已登榜 · 持續圓夢衝擊殿堂！</div>`;
     }
 
-    let gratitudeWallData = [];
     function renderGratitudeWall() {
       const el = document.getElementById('gratitudeWallList');
+      if (!el) return;
       if (gratitudeWallData.length === 0) {
         el.innerHTML = `<div class="glass-card rounded-2xl p-6 text-center text-xs theme-muted">暫時未有已確認圓夢紀錄</div>`;
         return;
       }
       el.innerHTML = gratitudeWallData.map(g => `
-        <div class="glass-card rounded-2xl p-3.5 space-y-1">
-          <div class="text-xs font-bold theme-accent-text">${g.donor}</div>
-          <p class="text-xs">${g.wishTitle}</p>
+        <div class="glass-card rounded-2xl p-3.5 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <i class="fa-solid fa-heart text-rose-400 text-xs shrink-0"></i>
+              <span class="text-xs font-bold theme-accent-text truncate">${g.donor}</span>
+            </div>
+            <span class="text-[10px] px-2 py-0.5 rounded-full glass-elevated theme-accent-text font-bold shrink-0">${t(g.titleKey || 'title_novice')}</span>
+          </div>
+          <p class="text-xs font-medium">${g.wishTitle}</p>
+          ${g.amount ? `<div class="text-[10px] theme-muted">圓夢金額：HK$${Number(g.amount).toLocaleString()}</div>` : ''}
         </div>
       `).join('');
     }
@@ -5029,6 +5198,8 @@
         document.getElementById('honorSub-' + s).classList.toggle('hidden', s !== sub);
         document.getElementById('subBtn-' + s).className = s === sub ? 'py-2 rounded-lg text-xs font-bold theme-accent-bg' : 'py-2 rounded-lg text-xs font-semibold theme-muted';
       });
+      if (sub === 'leaderboard') loadLeaderboardFromCloud();
+      if (sub === 'wall') loadGratitudeWallFromCloud();
     }
 
     let isAuthSubmitting = false;
@@ -5087,6 +5258,7 @@
         syncHeaderAuthButton(true);
         closeModal('authModal');
         loadWishesFromCloud();
+        if ((Number(userState.completedCount) || 0) > 0) syncPatronStatsToCloud();
         showToast(`歡迎回來，${userState.name}`);
       } catch (err) {
         showToast('連線逾時或網絡不穩，請再試一次');
@@ -5217,7 +5389,11 @@
       if (tabName === 'discover') loadWishesFromCloud();
       if (tabName === 'post') updatePostLockBannerUI();
       if (tabName === 'chat') renderMatchesList();
-      if (tabName === 'badges') { renderHonorCards(); renderLeaderboard(); renderGratitudeWall(); }
+      if (tabName === 'badges') {
+        renderHonorCards();
+        loadLeaderboardFromCloud();
+        loadGratitudeWallFromCloud();
+      }
       if (tabName === 'profile') { syncProfileUI(); renderThemeGrid(); }
     }
 
@@ -5310,6 +5486,7 @@
           if (newName && newName.trim()) {
             userState.name = newName.trim().slice(0, 24);
             saveUserState();
+            syncPatronStatsToCloud();
             var nickEl = document.getElementById('settingNickPreview');
             if (nickEl) nickEl.textContent = userState.name;
             showToast('暱稱已更新');
@@ -5745,9 +5922,12 @@
     applyThemeVisuals(initialThemeObj);
     applyFullLanguage();
     loadWishesFromCloud();
+    loadLeaderboardFromCloud();
+    loadGratitudeWallFromCloud();
     subscribeWishesRealtime();
     subscribeGlobalChatNotifications();
     subscribeWishQasRealtime();
+    subscribeHonorRealtime();
     updateChatUnreadBadges();
     updatePostLockBannerUI();
     scanMatchesForPatronCredits();
