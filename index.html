@@ -1,4 +1,7 @@
-<!DOCTYPE html>
+with open('index.html', 'w', encoding='utf-8') as f:
+    pass
+
+code = """<!DOCTYPE html>
 <html lang="zh-HK">
 <head>
   <meta charset="UTF-8" />
@@ -973,7 +976,17 @@
         <input id="fulfillProofNote" type="text" maxlength="80" placeholder="例如：已直接繳付機構 FPS 帳單 / 參考號 839201" class="w-full px-3 py-2 rounded-xl glass-elevated text-xs focus:outline-none" />
       </div>
       <div>
-        <label class="block text-[11px] font-semibold mb-1">上傳繳費 / 轉帳截圖（建議遮蓋個人戶口號碼）</label>
+        <div class="flex items-center justify-between mb-1">
+          <label class="block text-[11px] font-semibold">上傳繳費 / 轉帳截圖（建議遮蓋個人戶口號碼）</label>
+          <div id="fulfillProofActions" class="hidden flex items-center gap-1.5">
+            <button type="button" onclick="openFulfillProofMosaic()" class="px-2 py-0.5 rounded bg-amber-500/90 text-black text-[10px] font-black">
+              <i class="fa-solid fa-braille mr-0.5"></i>打格
+            </button>
+            <button type="button" onclick="clearFulfillProofImg()" class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 border border-rose-500/40 text-[10px] font-bold">
+              清除
+            </button>
+          </div>
+        </div>
         <label class="w-full h-24 rounded-xl glass-elevated border-dashed flex flex-col items-center justify-center cursor-pointer overflow-hidden relative">
           <img id="fulfillProofPreview" src="" class="hidden w-full h-full object-cover" />
           <div id="fulfillProofPlaceholder" class="flex flex-col items-center text-[11px] theme-muted">
@@ -2153,7 +2166,7 @@
         legal_summary_2: '2. 反洗黑钱及反诈骗（第455及210章）：严禁洗钱、钓鱼链接及伪造单据，违规纪录将转交香港警方及 JFIU 跟进。',
         preview_badge: '预览试戴中', btn_exit: '退出',
         phil_title: 'SwipeWish HK 品牌理念', phil_quote: '「千里马常有，而伯乐不常有；让真实才华与迫切需要被看见。」',
-        phil_p1: '在这座节奏急促的城市，许多有潜质的大学生、追梦音乐人以及遇到突发难关的市民，往往只差一位愿意伸出援手的伯乐。',
+        phil_p1: '在这座节奏急促的城市，许多有潜质的大学生、追梦音乐人以及遇到突发难关的市民，往往只差一位愿意伸出援手的伯樂。',
         phil_p2: 'SwipeWish HK 致力建立高雅、透明、讲求真实单据核实的点对点互助社群，不经中间抽成，并为每位热心赞助人刻下专属荣誉印记。',
         phil_btn: '开始探索',
         detail_modal_title: '心愿详情与核实问答', btn_ask: '提问',
@@ -4047,6 +4060,37 @@
       img.src = src;
     }
 
+    function openFulfillProofMosaic() {
+      if (!pendingFulfillProofImg) return;
+      mosaicEditingIndex = 0;
+      mosaicEditingTarget = 'fulfill';
+      mosaicHistory = [];
+      setMosaicBrushSize(6);
+
+      const canvas = document.getElementById('mosaicCanvas');
+      const ctx = canvas.getContext('2d');
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        const maxDim = 900;
+        let w = img.naturalWidth || img.width;
+        let h = img.naturalHeight || img.height;
+        if (w > maxDim || h > maxDim) {
+          const ratio = Math.min(maxDim / w, maxDim / h);
+          w = Math.round(w * ratio);
+          h = Math.round(h * ratio);
+        }
+        canvas.width = w;
+        canvas.height = h;
+        ctx.drawImage(img, 0, 0, w, h);
+        mosaicSourceImg = img;
+        mosaicHistory.push(canvas.toDataURL('image/jpeg', 0.92));
+        bindMosaicCanvasEvents();
+        document.getElementById('mosaicModal').classList.remove('hidden');
+      };
+      img.src = pendingFulfillProofImg;
+    }
+
     function closeMosaicModal() {
       document.getElementById('mosaicModal').classList.add('hidden');
       mosaicEditingIndex = null;
@@ -4157,6 +4201,9 @@
       if (mosaicEditingTarget === 'edit') {
         editPendingImages[mosaicEditingIndex] = resultUrl;
         renderEditWishPhotoGallery();
+      } else if (mosaicEditingTarget === 'fulfill') {
+        pendingFulfillProofImg = resultUrl;
+        syncFulfillProofPreviewUI();
       } else {
         pendingWishImages[mosaicEditingIndex] = resultUrl;
         renderWishPhotoGallery();
@@ -4596,13 +4643,18 @@
         showToast('請先登入先可以開始 1 對 1 對話');
         return;
       }
-      let existing = matches.find(m => m.wishId === card.id);
+      const canonicalRoomId = 'm-' + card.id;
+      let existing = matches.find(m => m.id === canonicalRoomId || m.wishId === card.id);
       if (!existing) {
         existing = {
-          id: 'm-' + card.id, wishId: card.id, title: card.title, username: card.username, amount: card.amount,
+          id: canonicalRoomId, wishId: card.id, title: card.title, username: card.username, amount: card.amount,
           messages: [{ sender: 'peer', type: 'text', text: `感謝關注「${card.title}」，歡迎核實單據或直接出價協商。` }]
         };
         matches.unshift(existing);
+        saveMatchesLocal();
+      } else {
+        existing.id = canonicalRoomId;
+        existing.wishId = card.id;
         saveMatchesLocal();
       }
       switchTab('chat');
@@ -5168,19 +5220,42 @@
     }
 
     let pendingFulfillProofImg = '';
+
+    function syncFulfillProofPreviewUI() {
+      const prev = document.getElementById('fulfillProofPreview');
+      const ph = document.getElementById('fulfillProofPlaceholder');
+      const actions = document.getElementById('fulfillProofActions');
+      if (pendingFulfillProofImg) {
+        if (prev) {
+          prev.src = pendingFulfillProofImg;
+          prev.classList.remove('hidden');
+        }
+        if (ph) ph.classList.add('hidden');
+        if (actions) actions.classList.remove('hidden');
+      } else {
+        if (prev) {
+          prev.src = '';
+          prev.classList.add('hidden');
+        }
+        if (ph) ph.classList.remove('hidden');
+        if (actions) actions.classList.add('hidden');
+      }
+    }
+
+    function clearFulfillProofImg() {
+      pendingFulfillProofImg = '';
+      const fileEl = document.getElementById('fulfillProofFile');
+      if (fileEl) fileEl.value = '';
+      syncFulfillProofPreviewUI();
+    }
+
     function handleFulfillProofSelect(e) {
       const file = e.target && e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = ev => {
         pendingFulfillProofImg = ev.target.result || '';
-        const prev = document.getElementById('fulfillProofPreview');
-        const ph = document.getElementById('fulfillProofPlaceholder');
-        if (prev && pendingFulfillProofImg) {
-          prev.src = pendingFulfillProofImg;
-          prev.classList.remove('hidden');
-          if (ph) ph.classList.add('hidden');
-        }
+        syncFulfillProofPreviewUI();
       };
       reader.readAsDataURL(file);
     }
@@ -5214,10 +5289,7 @@
       pendingFulfillProofImg = '';
       const noteInput = document.getElementById('fulfillProofNote');
       if (noteInput) noteInput.value = '';
-      const prev = document.getElementById('fulfillProofPreview');
-      const ph = document.getElementById('fulfillProofPlaceholder');
-      if (prev) { prev.src = ''; prev.classList.add('hidden'); }
-      if (ph) ph.classList.remove('hidden');
+      syncFulfillProofPreviewUI();
       openModal('confirmFulfillModal');
     }
 
@@ -5867,7 +5939,11 @@
 
       if (tabName === 'discover') loadWishesFromCloud();
       if (tabName === 'post') updatePostLockBannerUI();
-      if (tabName === 'chat') renderMatchesList();
+      if (tabName === 'chat') {
+        renderMatchesList();
+        const myWishes = wishCards.filter(w => w && isWishCardOwner(w));
+        myWishes.forEach(w => loadChatMessagesFromCloud('m-' + w.id));
+      }
       if (tabName === 'badges') {
         renderHonorCards();
         loadLeaderboardFromCloud();
@@ -6250,8 +6326,20 @@
 
     async function loadChatMessagesFromCloud(matchId) {
       if (!supabaseClient || !matchId) return;
-      const m = matches.find(x => x.id === matchId);
-      if (!m) return;
+      let m = matches.find(x => x.id === matchId);
+      if (!m) {
+        const wishId = matchId.startsWith('m-') ? matchId.slice(2) : '';
+        const w = wishCards.find(x => x.id === wishId);
+        m = {
+          id: matchId,
+          wishId,
+          title: w ? w.title : '心願對話',
+          username: w ? w.username : '用戶',
+          amount: w ? w.amount : 0,
+          messages: []
+        };
+        matches.unshift(m);
+      }
 
       const { data, error } = await supabaseClient
         .from('chat_messages')
@@ -6271,7 +6359,11 @@
         const restored = restoreMsgFromRow(row);
         if (existingById.has(row.id)) {
           const idx = existingById.get(row.id);
-          if (m.messages[idx].type !== restored.type || m.messages[idx].status !== restored.status) {
+          if (
+            m.messages[idx].type !== restored.type ||
+            m.messages[idx].status !== restored.status ||
+            m.messages[idx].url !== restored.url
+          ) {
             m.messages[idx] = restored;
             changed = true;
           }
@@ -6283,11 +6375,11 @@
 
       if (changed) {
         saveMatchesLocal();
-        if (activeMatchId === matchId) renderChatMessages();
-        scanMatchesForPatronCredits();
-        updatePostLockBannerUI();
-        renderMatchesList();
       }
+      if (activeMatchId === matchId) renderChatMessages();
+      scanMatchesForPatronCredits();
+      updatePostLockBannerUI();
+      renderMatchesList();
     }
 
     function subscribeChatRealtime(matchId) {
@@ -6434,7 +6526,6 @@
     let isOrientationResetting = false;
 
     function resetShellLayoutAfterTurn() {
-      // 1. 強制將視口捲動與縮放座標歸零，解決 iOS 橫轉直點擊偏移
       window.scrollTo(0, 0);
       document.documentElement.scrollTop = 0;
       document.body.scrollTop = 0;
@@ -6445,7 +6536,6 @@
         shell.style.bottom = '';
         shell.style.width = '';
         shell.style.maxWidth = '';
-        // 強制觸發 WebKit 重新計算點擊命中區（Hit-Testing Layer）
         shell.style.transform = 'translateZ(0)';
         void shell.offsetHeight;
         shell.style.transform = '';
@@ -6501,3 +6591,8 @@
   </script>
 </body>
 </html>
+"""
+
+with open('index.html', 'w', encoding='utf-8') as f:
+    f.write(code)
+print("Successfully wrote index.html, length:", len(code))
