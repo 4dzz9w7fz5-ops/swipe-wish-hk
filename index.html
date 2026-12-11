@@ -2104,7 +2104,7 @@
         ob_s2_desc: '许愿者发单时可上传最多 5 张单据证明，用内置「打格」画笔涂黑香港身份证号码、银行户口及住址，只需保留机构名称及金额即可。',
         ob_s3_badge: 'STEP 3 · 双向确认圆梦',
         ob_s3_title: '发出凭证卡 · 解锁荣誉铭牌',
-        ob_s3_desc: '伯乐支付后于聊天室点「确认圆梦」发送凭证卡，待许愿者点「确认已收妥」后，伯乐即累计圆梦次数并解锁 42 张荣誉卡及专属铭牌（未确认旧单前不可发新贴文）。',
+        ob_s3_desc: '伯乐支付后于聊天室点「确认圆梦」发送凭证卡，待许願者点「确认已收妥」后，伯乐即累计圆梦次数并解锁 42 张荣誉卡及专属铭牌（未确认旧单前不可发新贴文）。',
         verified_receipt_tag: '已附单据核实', direct_fps_badge: '支持官方FPS直付',
         cond_service: '官方单据',
         status_reserved: '洽谈中', btn_chat_now: '立即私信沟通',
@@ -2145,7 +2145,7 @@
         phil_p2: 'SwipeWish HK 致力建立高雅、透明、讲求真实单据核实的点对点互助社群，不经中间抽成，并为每位热心赞助人刻下专属荣誉印记。',
         phil_btn: '开始探索',
         detail_modal_title: '心愿详情与核实问答', btn_ask: '提问',
-        auth_title: '登录 / 注册 SwipeWish HK', btn_login: '登录', btn_signup: '注册',
+        auth_title: '登录 / 旋转 SwipeWish HK', btn_login: '登录', btn_signup: '注册',
         btn_agree: '我已阅读并同意上述条款',
         ph_title: '例如：城大护理系 Year 2 实习教材费', ph_story: '说明真实情况，可提供官方缴费单或相关单据核实...',
         ph_chat: '输入消息（禁止发送外部链接）...', ph_qa: '公开提问核实细节...', ph_nick: '昵称', ph_email: '电邮地址', ph_pwd: '密码（至少 6 位）',
@@ -2205,6 +2205,8 @@
       isVip: false,
       anonMode: false,
       completedCount: 0,
+      weeklyCount: 0,
+      weekKey: '',
       categoryStats: { cat_tuition: 0, cat_talent: 0, cat_emergency: 0, cat_pets: 0 },
       vouchers: 0,
       equippedTitleKey: 'title_novice',
@@ -2232,6 +2234,8 @@
       const prevUid = userState && userState.userId ? String(userState.userId) : '';
       if (newUid && prevUid && String(newUid) !== prevUid) {
         userState.completedCount = 0;
+        userState.weeklyCount = 0;
+        userState.weekKey = '';
         userState.categoryStats = { cat_tuition: 0, cat_talent: 0, cat_emergency: 0, cat_pets: 0 };
         userState.vouchers = 0;
         userState.equippedTitleKey = 'title_novice';
@@ -3497,7 +3501,7 @@
           .eq('id', qaId);
         if (error) {
           console.warn('Update wish_qas error:', error.message);
-          showToast('回答雲端同步失敗：' + error.message);
+          showToast('回覆雲端同步失敗：' + error.message);
         }
       }
     }
@@ -5066,34 +5070,79 @@
       } catch (e) {}
     }
 
-    -- 1. 新增本週圓夢次數欄位及排序索引
-alter table public.patron_stats
-add column if not exists weekly_count integer not null default 0;
+    function getCurrentWeekStartMs(date = new Date()) {
+      const d = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0, 0);
+      const day = d.getDay();
+      const diffToMonday = day === 0 ? 6 : day - 1;
+      d.setDate(d.getDate() - diffToMonday);
+      return d.getTime();
+    }
 
-create index if not exists idx_patron_stats_weekly
-on public.patron_stats (weekly_count desc, completed_count desc, updated_at desc);
+    function getCurrentWeekKey(date = new Date()) {
+      const monday = new Date(getCurrentWeekStartMs(date));
+      const y = monday.getFullYear();
+      const m = String(monday.getMonth() + 1).padStart(2, '0');
+      const day = String(monday.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
 
--- 2. 先按需要同步或設定初始數值（例如將現有 completed_count 寫入 weekly_count）
-update public.patron_stats
-set weekly_count = completed_count,
-    updated_at = now()
-where completed_count > 0;
+    function ensureWeeklyResetState(date = new Date()) {
+      const weekKey = getCurrentWeekKey(date);
+      if (userState.weekKey !== weekKey) {
+        userState.weekKey = weekKey;
+        userState.weeklyCount = 0;
+        saveUserState();
+      } else if (typeof userState.weeklyCount !== 'number') {
+        userState.weeklyCount = 0;
+      }
+      return weekKey;
+    }
 
--- 3. 如果你今次執行嘅目的係要「清零重計」，先保留下面呢段；如果唔想清零，就刪走下面呢個 update
-update public.patron_stats
-set weekly_count = 0,
-    updated_at = now();
+    function isRowInCurrentWeek(row, nowDate = new Date()) {
+      if (!row || !row.updated_at) return true;
+      const updatedMs = Date.parse(row.updated_at);
+      if (!Number.isFinite(updatedMs)) return true;
+      return updatedMs >= getCurrentWeekStartMs(nowDate);
+    }
 
--- 4. 最後查返成個榜單出嚟核對
-select
-  user_id,
-  display_name,
-  title_key,
-  completed_count,
-  weekly_count,
-  updated_at
-from public.patron_stats
-order by weekly_count desc, completed_count desc, updated_at desc;
+    function getEffectiveWeeklyCount(row, nowDate = new Date()) {
+      if (!row) return 0;
+      if (!isRowInCurrentWeek(row, nowDate)) return 0;
+      return Math.max(0, Number(row.weekly_count) || 0);
+    }
+
+    function creditPatronForConfirmedFulfill(matchObj, proofMsg) {
+      if (!matchObj || !proofMsg || proofMsg.type !== 'fulfill_proof' || proofMsg.status !== 'confirmed') return false;
+      const proofId = proofMsg.proofId || proofMsg._cloudId;
+      if (!proofId) return false;
+
+      const myUid = getCurrentUserId();
+      const donorId = proofMsg.donorId || proofMsg.senderId || (proofMsg.sender === 'me' ? myUid : '');
+      if (!donorId || donorId !== myUid) return false;
+
+      const relatedWish = wishCards.find(c => c.id === matchObj.wishId);
+      if (isWishCardOwner(relatedWish)) return false;
+
+      const credited = getCreditedFulfillIds();
+      if (credited.has(String(proofId))) return false;
+
+      ensureWeeklyResetState();
+      markFulfillCredited(proofId);
+      userState.completedCount = (Number(userState.completedCount) || 0) + 1;
+      userState.weeklyCount = (Number(userState.weeklyCount) || 0) + 1;
+
+      const catKey = proofMsg.categoryKey || (relatedWish && relatedWish.categoryKey) || '';
+      if (catKey && userState.categoryStats && Object.prototype.hasOwnProperty.call(userState.categoryStats, catKey)) {
+        userState.categoryStats[catKey] = (Number(userState.categoryStats[catKey]) || 0) + 1;
+      }
+      saveUserState();
+      syncPatronStatsToCloud();
+      publishGratitudeWallEntry(matchObj, relatedWish);
+      renderHonorCards();
+      renderLeaderboard();
+      showToast(`雙方已確認圓夢！累計圓夢 ${userState.completedCount} 次（本週新增 ${userState.weeklyCount} 次）`);
+      return true;
+    }
 
     function scanMatchesForPatronCredits() {
       (matches || []).forEach(m => {
@@ -5332,7 +5381,9 @@ order by weekly_count desc, completed_count desc, updated_at desc;
       if (!supabaseClient) return;
       const uid = getCurrentUserId();
       if (!uid || uid === 'guest') return;
+      ensureWeeklyResetState();
       const count = Number(userState.completedCount) || 0;
+      const weeklyCount = Number(userState.weeklyCount) || 0;
       const displayName = userState.anonMode ? '隱世伯樂' : (userState.name || 'SwipeWish 伯樂');
       const titleKey = userState.equippedTitleKey || getHighestUnlockedTitleKey();
       try {
@@ -5341,6 +5392,7 @@ order by weekly_count desc, completed_count desc, updated_at desc;
           display_name: displayName,
           title_key: titleKey,
           completed_count: count,
+          weekly_count: weeklyCount,
           updated_at: new Date().toISOString()
         });
       } catch (e) {}
@@ -5383,7 +5435,7 @@ order by weekly_count desc, completed_count desc, updated_at desc;
       const { data, error } = await supabaseClient
         .from('patron_stats')
         .select('*')
-        .gt('completed_count', 0)
+        .order('weekly_count', { ascending: false })
         .order('completed_count', { ascending: false })
         .order('updated_at', { ascending: true })
         .limit(30);
@@ -5442,22 +5494,44 @@ order by weekly_count desc, completed_count desc, updated_at desc;
       const listEl = document.getElementById('leaderboardList');
       if (!podiumEl || !listEl) return;
 
-      let rows = [...cloudLeaderboardData];
+      const now = new Date();
+      let rows = [];
+
       if (leaderboardMode === 'weekly') {
-        const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
-        const weeklyRows = rows.filter(r => !r.updated_at || Date.parse(r.updated_at) >= sevenDaysAgo);
-        if (weeklyRows.length > 0) rows = weeklyRows;
+        rows = [...cloudLeaderboardData]
+          .map(r => ({ ...r, _displayCount: getEffectiveWeeklyCount(r, now) }))
+          .filter(r => r._displayCount > 0)
+          .sort((a, b) =>
+            b._displayCount - a._displayCount ||
+            (Number(b.completed_count) || 0) - (Number(a.completed_count) || 0)
+          );
+      } else {
+        rows = [...cloudLeaderboardData]
+          .map(r => ({ ...r, _displayCount: Number(r.completed_count) || 0 }))
+          .filter(r => r._displayCount > 0)
+          .sort((a, b) =>
+            b._displayCount - a._displayCount ||
+            (Number(b.weekly_count) || 0) - (Number(a.weekly_count) || 0)
+          );
       }
 
       if (rows.length === 0) {
+        ensureWeeklyResetState(now);
         const myName = userState.anonMode ? '隱世伯樂' : userState.name;
+        const countLabel = leaderboardMode === 'weekly'
+          ? `本週新增：${Number(userState.weeklyCount) || 0} 次`
+          : `${t('stat_completed')}：${Number(userState.completedCount) || 0} 次`;
         podiumEl.innerHTML = `
           <div class="col-span-3 glass-card rounded-2xl p-4 text-center space-y-1">
             <div class="text-xs font-bold theme-accent-text">${myName}</div>
-            <div class="text-[11px] theme-muted">${t('stat_completed')}：${userState.completedCount} 次</div>
+            <div class="text-[11px] theme-muted">${countLabel}</div>
           </div>
         `;
-        listEl.innerHTML = `<div class="glass-card rounded-xl p-3 text-center text-[11px] theme-muted">暫未有其他雲端圓夢排名紀錄，完成首宗雙方確認圓夢即可上榜！</div>`;
+        listEl.innerHTML = `<div class="glass-card rounded-xl p-3 text-center text-[11px] theme-muted">${
+          leaderboardMode === 'weekly'
+            ? '本週暫未有新增圓夢紀錄，完成新一週圓夢即可上榜！'
+            : '暫未有其他雲端圓夢排名紀錄，完成首宗雙方確認圓夢即可上榜！'
+        }</div>`;
         return;
       }
 
@@ -5466,6 +5540,7 @@ order by weekly_count desc, completed_count desc, updated_at desc;
       const podiumHeights = ['min-h-[104px]', 'min-h-[120px] tier-gold', 'min-h-[96px]'];
       const podiumRanks = ['2', '1', '3'];
       const podiumColors = ['text-slate-300', 'text-amber-400', 'text-amber-600'];
+      const unitSuffix = leaderboardMode === 'weekly' ? ' 週增' : ' 次';
 
       podiumEl.innerHTML = podiumOrder.map((p, idx) => {
         if (!p) return `<div></div>`;
@@ -5475,7 +5550,7 @@ order by weekly_count desc, completed_count desc, updated_at desc;
             <span class="text-xs font-black leading-tight ${podiumColors[idx]}">#${podiumRanks[idx]}</span>
             <div class="text-[11px] font-bold leading-tight break-words w-full">${p.display_name || '伯樂'}</div>
             <div class="text-[9px] leading-tight theme-accent-text break-words w-full">${crestTitle}</div>
-            <div class="text-[10px] font-black leading-tight text-white pt-0.5">${p.completed_count} 次</div>
+            <div class="text-[10px] font-black leading-tight text-white pt-0.5">${p._displayCount}${unitSuffix}</div>
           </div>
         `;
       }).join('');
@@ -5491,7 +5566,7 @@ order by weekly_count desc, completed_count desc, updated_at desc;
                   <div class="text-[10px] theme-accent-text truncate">${t(r.title_key || 'title_novice')}</div>
                 </div>
               </div>
-              <span class="text-xs font-black theme-accent-text shrink-0">${r.completed_count} 次</span>
+              <span class="text-xs font-black theme-accent-text shrink-0">${r._displayCount}${unitSuffix}</span>
             </div>
           `).join('')
         : `<div class="glass-card rounded-xl p-3 text-center text-[11px] theme-muted">共 ${rows.length} 位伯樂已登榜 · 持續圓夢衝擊殿堂！</div>`;
@@ -5641,7 +5716,7 @@ order by weekly_count desc, completed_count desc, updated_at desc;
       if (!uid || uid === 'guest') return null;
       const { data, error } = await supabaseClient
         .from('patron_stats')
-        .select('user_id, display_name, title_key, completed_count, updated_at')
+        .select('user_id, display_name, title_key, completed_count, weekly_count, updated_at')
         .eq('user_id', uid)
         .maybeSingle();
       if (error) {
@@ -5652,6 +5727,7 @@ order by weekly_count desc, completed_count desc, updated_at desc;
 
       const cloudCount = Math.max(0, Number(data.completed_count) || 0);
       userState.completedCount = cloudCount;
+      userState.weeklyCount = getEffectiveWeeklyCount(data);
 
       if (data.display_name && !userState.anonMode) {
         userState.name = String(data.display_name).slice(0, 24);
@@ -5940,6 +6016,8 @@ order by weekly_count desc, completed_count desc, updated_at desc;
       userState.userId = '';
       userState.name = 'SwipeWish 新用戶';
       userState.completedCount = 0;
+      userState.weeklyCount = 0;
+      userState.weekKey = '';
       userState.categoryStats = { cat_tuition: 0, cat_talent: 0, cat_emergency: 0, cat_pets: 0 };
       userState.equippedTitleKey = 'title_novice';
       userState.avatarUrl = '';
@@ -6325,6 +6403,7 @@ order by weekly_count desc, completed_count desc, updated_at desc;
       renderOnboardingStep();
     }
 
+    ensureWeeklyResetState();
     const initialThemeObj = THEMES.find(t => t.id === userState.activeTheme) || THEMES[0];
     applyThemeVisuals(initialThemeObj);
     applyFullLanguage();
