@@ -6419,6 +6419,40 @@
     scanMatchesForPatronCredits();
     loadSavedLoginCredentials();
 
+    let isOrientationResetting = false;
+    function handleOrientationChangeSafely() {
+      if (isOrientationResetting) return;
+      isOrientationResetting = true;
+
+      cropDragging = false;
+      mosaicDrawing = false;
+
+      const topCard = document.getElementById('topSwipeCard');
+      if (topCard) {
+        topCard.classList.remove('dragging');
+        topCard.style.transform = 'translateX(0) rotate(0)';
+        topCard.style.opacity = '1';
+      }
+
+      requestAnimationFrame(() => {
+        const scrollArea = document.getElementById('mainScrollArea');
+        if (scrollArea) {
+          scrollArea.style.overflow = 'hidden';
+          void scrollArea.offsetHeight;
+          scrollArea.style.overflow = '';
+        }
+        if (typeof renderExploreView === 'function') renderExploreView();
+        if (typeof renderLeaderboard === 'function') renderLeaderboard();
+        isOrientationResetting = false;
+      });
+    }
+
+    window.addEventListener('orientationchange', handleOrientationChangeSafely, { passive: true });
+    window.addEventListener('resize', () => {
+      clearTimeout(window._swResizeTimer);
+      window._swResizeTimer = setTimeout(handleOrientationChangeSafely, 120);
+    }, { passive: true });
+
     if (!localStorage.getItem(ONBOARDING_SEEN_KEY)) {
       setTimeout(() => openOnboardingGuide(), 500);
     }
