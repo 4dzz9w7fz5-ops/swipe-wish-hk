@@ -781,6 +781,62 @@
     </nav>
   </div>
 
+  <!-- 彈窗：貼文作者專屬編輯視窗 -->
+  <div id="editWishModal" class="hidden fixed inset-0 z-[9995] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-sm w-full p-5 space-y-3.5 max-h-[88vh] overflow-y-auto no-scrollbar">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-sm theme-accent-text flex items-center gap-1.5">
+          <i class="fa-solid fa-pen-to-square"></i>
+          <span>編輯我的心願貼文</span>
+        </h3>
+        <button type="button" onclick="closeModal('editWishModal')" class="w-8 h-8 rounded-full glass-elevated flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <input id="editWishId" type="hidden" />
+
+      <div>
+        <label class="block text-xs font-semibold mb-1">標題</label>
+        <input id="editWishTitle" type="text" maxlength="100" class="w-full px-3.5 py-2.5 rounded-xl glass-elevated text-sm focus:outline-none" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">分類</label>
+          <select id="editWishCategory" class="w-full px-3 py-2.5 rounded-xl glass-elevated text-sm focus:outline-none"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">目標金額 (HK$)</label>
+          <input id="editWishAmount" type="number" min="1" class="w-full px-3.5 py-2.5 rounded-xl glass-elevated text-sm focus:outline-none" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold mb-1">交收 / 直付方式</label>
+        <input id="editWishMeetup" type="text" maxlength="40" placeholder="例如：官方 FPS 直付 / 九龍塘站" class="w-full px-3.5 py-2.5 rounded-xl glass-elevated text-xs focus:outline-none" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold mb-1">心願故事與核實方式</label>
+        <textarea id="editWishStory" rows="4" maxlength="1000" class="w-full px-3.5 py-2.5 rounded-xl glass-elevated text-sm focus:outline-none"></textarea>
+      </div>
+
+      <label class="p-2.5 rounded-xl glass-elevated flex items-center justify-between gap-2 cursor-pointer">
+        <div class="flex items-center gap-2 min-w-0">
+          <i class="fa-solid fa-qrcode theme-accent-text text-sm shrink-0"></i>
+          <div class="text-xs font-bold truncate">支援官方帳單直付（FPS / PPS）</div>
+        </div>
+        <input id="editWishDirectFps" type="checkbox" class="w-5 h-5 accent-amber-500 shrink-0" />
+      </label>
+
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button type="button" onclick="closeModal('editWishModal')" class="py-2.5 rounded-xl glass-elevated text-xs font-bold">取消</button>
+        <button type="button" onclick="saveEditedWish()" class="py-2.5 rounded-xl theme-accent-bg text-xs font-black shadow">儲存修改</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 彈窗：確認圓夢 / 上傳已支付憑證卡 -->
   <div id="confirmFulfillModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass-card rounded-3xl max-w-sm w-full p-5 space-y-3.5">
@@ -842,7 +898,7 @@
     </div>
   </div>
 
-  <!-- 新手 3 步教學導覽彈窗（首次開啟自動彈出，亦可按右上角「教學」重溫） -->
+  <!-- 新手 3 步教學導覽彈窗 -->
   <div id="onboardingGuideModal" class="hidden fixed inset-0 z-[9998] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass-card rounded-3xl max-w-sm w-full p-5 space-y-4">
       <div class="flex items-center justify-between">
@@ -1429,7 +1485,7 @@
         btn_reload_cloud: '重新載入雲端貼文',
         empty_chats: '暫時未有配對對話，喺「探索」右滑心願即可開始對話。',
         profile_header_title: '我的帳戶', btn_settings: '設定',
-        btn_chat: '對話', btn_delete: '刪除',
+        btn_chat: '對話', btn_edit: '編輯', btn_delete: '刪除',
         theme_obsidian: '黑金私人會所', theme_alpine: '瑞士雪山白金',
         title_novice: '初露鋒芒伯樂', title_bronze: '青銅星火伯樂', title_silver: '白銀暖心伯樂',
         title_warm: '黃金圓夢贊助人', title_edu: '白金學海明燈', title_art: '鑽石藝術推手', title_chief: '黑金首席伯樂',
@@ -1539,7 +1595,7 @@
         btn_reload_cloud: 'Reload Cloud Posts',
         empty_chats: 'No matched chats yet. Swipe right on a wish in Explore to connect.',
         profile_header_title: 'My Account', btn_settings: 'Settings',
-        btn_chat: 'Chat', btn_delete: 'Delete',
+        btn_chat: 'Chat', btn_edit: 'Edit', btn_delete: 'Delete',
         theme_obsidian: 'Obsidian Gold Club', theme_alpine: 'Swiss Alpine Platinum',
         title_novice: 'Rising Patron', title_bronze: 'Bronze Spark Patron', title_silver: 'Silver Warm Patron',
         title_warm: 'Gold Wish Supporter', title_edu: 'Platinum Scholar Beacon', title_art: 'Diamond Arts Patron', title_chief: 'Black-Gold Chief Patron',
@@ -1612,7 +1668,7 @@
         btn_reload_cloud: '重新载入云端贴文',
         empty_chats: '暂时未有配对对话，在「探索」右滑心愿即可开始对话。',
         profile_header_title: '我的账户', btn_settings: '设置',
-        btn_chat: '对话', btn_delete: '删除',
+        btn_chat: '对话', btn_edit: '编辑', btn_delete: '删除',
         theme_obsidian: '黑金私人会所', theme_alpine: '瑞士雪山白金',
         title_novice: '初露锋芒伯乐', title_bronze: '青铜星火伯乐', title_silver: '白银暖心伯乐',
         title_warm: '黄金圆梦赞助人', title_edu: '白金学海明灯', title_art: '钻石艺术推手', title_chief: '黑金首席伯乐',
@@ -1747,6 +1803,18 @@
       localStorage.setItem('sw_user_state_v11', JSON.stringify(userState));
     }
 
+    function isWishCardOwner(card) {
+      if (!card) return false;
+      const myUid = getCurrentUserId();
+      if (card.authorId) {
+        return String(card.authorId) === myUid;
+      }
+      if (card.isMine) return true;
+      const norm = s => String(s || '').trim().toLowerCase();
+      const myName = userState && userState.anonMode ? 'anonymous' : norm(userState && userState.name);
+      return Boolean(card.username && myName && norm(card.username) === myName);
+    }
+
     const TITLES_DICT = {
       title_novice: { req: 0, tierFrame: 'tier-bronze' },
       title_bronze: { req: 1, tierFrame: 'tier-bronze' },
@@ -1845,7 +1913,7 @@
     }
 
     function getUnconfirmedBlockingWish() {
-      const myUnfulfilled = wishCards.filter(w => w && w.isMine && !w.fulfilled);
+      const myUnfulfilled = wishCards.filter(w => w && isWishCardOwner(w) && !w.fulfilled);
       if (myUnfulfilled.length > 0) {
         return myUnfulfilled[0];
       }
@@ -1930,8 +1998,111 @@
       createMatchAndOpenChat(w);
     }
 
+    // ==========================================
+    // 貼文作者專屬「編輯貼文」功能（其他人不可編輯）
+    // ==========================================
+    function openEditWishModal(wishId) {
+      const w = wishCards.find(x => x.id === wishId);
+      if (!w) return;
+      if (!isWishCardOwner(w)) {
+        showToast('只有貼文發佈者本人可以編輯此貼文');
+        return;
+      }
+
+      const postCats = ['cat_tuition', 'cat_talent', 'cat_emergency', 'cat_pets'];
+      const catSel = document.getElementById('editWishCategory');
+      if (catSel) {
+        catSel.innerHTML = postCats.map(c => `<option value="${c}">${t(c)}</option>`).join('');
+        catSel.value = postCats.includes(w.categoryKey) ? w.categoryKey : 'cat_tuition';
+      }
+
+      document.getElementById('editWishId').value = w.id;
+      document.getElementById('editWishTitle').value = w.title || '';
+      document.getElementById('editWishAmount').value = Number(w.amount) || '';
+      document.getElementById('editWishMeetup').value = w.meetup || 'HK';
+      document.getElementById('editWishStory').value = w.story || '';
+      document.getElementById('editWishDirectFps').checked = w.directFps !== false;
+      openModal('editWishModal');
+    }
+
+    async function saveEditedWish() {
+      const wishId = document.getElementById('editWishId').value;
+      const w = wishCards.find(x => x.id === wishId);
+      if (!w) return;
+      if (!isWishCardOwner(w)) {
+        showToast('只有貼文發佈者本人可以編輯此貼文');
+        closeModal('editWishModal');
+        return;
+      }
+
+      const newTitle = document.getElementById('editWishTitle').value.trim();
+      const newCategory = document.getElementById('editWishCategory').value;
+      const newAmount = parseInt(document.getElementById('editWishAmount').value, 10) || 0;
+      const newMeetup = document.getElementById('editWishMeetup').value.trim() || 'HK';
+      const newStory = document.getElementById('editWishStory').value.trim();
+      const newDirectFps = document.getElementById('editWishDirectFps').checked;
+
+      if (!newTitle || !newStory || newAmount <= 0) {
+        showToast('請填寫完整標題、有效金額及內容說明');
+        return;
+      }
+
+      if (newCategory === 'cat_emergency') {
+        const otherPosts = wishCards.filter(x => x.id !== w.id);
+        const check = validateEmergencyPost(newAmount, otherPosts);
+        if (!check.ok) {
+          showToast(check.message);
+          return;
+        }
+      }
+
+      const bypassCheck = detectCrossCategoryEmergencyBypass(newCategory, newTitle, newStory);
+      if (bypassCheck.blocked) {
+        showToast(bypassCheck.message);
+        return;
+      }
+
+      if (newCategory === 'cat_pets' && newAmount > 25000) {
+        showToast('「毛孩圓夢」每次最高申請金額為 HK$25,000，請調整金額後再儲存。');
+        return;
+      }
+
+      const checkSafety = scanContentSafety(newTitle + ' ' + newStory + ' ' + newMeetup, 'public');
+      if (!checkSafety.safe) {
+        showToast(checkSafety.msg);
+        return;
+      }
+
+      w.title = newTitle;
+      w.categoryKey = newCategory;
+      w.amount = newAmount;
+      w.meetup = newMeetup;
+      w.story = newStory;
+      w.directFps = newDirectFps;
+
+      matches.forEach(m => {
+        if (m && m.wishId === w.id) {
+          m.title = newTitle;
+          m.amount = newAmount;
+        }
+      });
+      saveMatchesLocal();
+
+      await syncWishToCloud(w);
+      closeModal('editWishModal');
+      renderMyPostedWishes();
+      renderExploreView();
+      renderMatchesList();
+      updateEmergencyBannerUI();
+
+      if (inspectingCardId === w.id && !document.getElementById('cardDetailModal')?.classList.contains('hidden')) {
+        openSpecificCardDetail(w.id);
+      }
+      showToast('貼文修改已儲存並同步');
+    }
+
     function renderMyPostedWishes() {
-      const myWishes = wishCards.filter(w => w.isMine);
+      const myWishes = wishCards.filter(w => isWishCardOwner(w));
       document.getElementById('myWishesCountBadge').textContent = myWishes.length;
       const container = document.getElementById('myPostedWishesList');
       if (myWishes.length === 0) {
@@ -1962,10 +2133,11 @@
                 </div>
               </div>
             `).join('')}
-            <div class="flex items-center gap-1.5 pt-1">
+            <div class="flex items-center flex-wrap gap-1.5 pt-1">
               <button type="button" onclick="openMyWishChat('${w.id}')" class="px-2.5 py-1.5 rounded-lg glass-card text-[10px] font-bold theme-accent-text flex items-center justify-center gap-1">
                 <i class="fa-solid fa-comment-dots"></i><span>${t('btn_chat')}</span>
               </button>
+              ${!w.fulfilled ? `<button type="button" onclick="openEditWishModal('${w.id}')" class="px-2.5 py-1.5 rounded-lg glass-card text-[10px] font-bold text-amber-300 flex items-center justify-center gap-1"><i class="fa-solid fa-pen-to-square"></i><span>${t('btn_edit')}</span></button>` : ''}
               <button onclick="generateWishShareCard('${w.id}')" class="px-2.5 py-1.5 rounded-lg theme-accent-bg text-[10px] font-bold flex items-center justify-center gap-1">
                 <i class="fa-solid fa-share-nodes"></i>${t('btn_honor_card')}
               </button>
@@ -1983,7 +2155,7 @@
 
     function markMyWishFulfilled(wishId) {
       const w = wishCards.find(x => x.id === wishId);
-      if (!w) return;
+      if (!w || !isWishCardOwner(w)) return;
       w.fulfilled = true;
       w.reserved = false;
       syncWishToCloud(w);
@@ -2094,7 +2266,7 @@
       if (!check.safe) { showToast(check.msg); return; }
 
       const w = wishCards.find(x => x.id === wishId);
-      if (!w || !w.qas[qIdx]) return;
+      if (!w || !w.qas[qIdx] || !isWishCardOwner(w)) return;
 
       w.qas[qIdx].a = val;
       renderMyPostedWishes();
@@ -2115,7 +2287,7 @@
 
     function toggleMyWishReserved(wishId) {
       const w = wishCards.find(x => x.id === wishId);
-      if (w) {
+      if (w && isWishCardOwner(w)) {
         w.reserved = !w.reserved;
         syncWishToCloud(w);
         renderMyPostedWishes();
@@ -2125,7 +2297,7 @@
 
     function deleteMyPostedWish(wishId) {
       const target = wishCards.find(x => x.id === wishId);
-      if (!target) return;
+      if (!target || !isWishCardOwner(target)) return;
       openThemeDialog({
         title: '刪除貼文',
         message: `確定要刪除「${target.title}」嗎？刪除後會從列表移除，無法復原（本月已用額度仍會按倒數計入）。`,
@@ -2681,13 +2853,7 @@
       const card = wishCards.find(c => c.id === cardId);
       if (!card) return;
       inspectingCardId = cardId;
-      const norm = s => String(s || '').trim().toLowerCase();
-      const myName = userState && userState.anonMode ? 'anonymous' : norm(userState && userState.name);
-      const isOwner = Boolean(
-        card.isMine ||
-        (card.authorId && card.authorId === getCurrentUserId()) ||
-        (card.username && myName && norm(card.username) === myName)
-      );
+      const isOwner = isWishCardOwner(card);
       const imgs = Array.isArray(card.images) && card.images.length > 0 ? card.images : [card.image];
 
       document.getElementById('cardDetailBody').innerHTML = `
@@ -2706,6 +2872,7 @@
         <div class="flex items-center gap-1.5 flex-wrap">
           <span class="px-2 py-0.5 rounded glass-elevated text-[10px] font-bold">${t(card.condKey || 'cond_service')}</span>
           ${card.meetup ? `<span class="px-2 py-0.5 rounded glass-elevated text-[10px] font-bold"><i class="fa-solid fa-location-dot theme-accent-text mr-1"></i>${card.meetup}</span>` : ''}
+          ${isOwner && !card.fulfilled ? `<button type="button" onclick="openEditWishModal('${card.id}')" class="ml-auto px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[10px] font-bold"><i class="fa-solid fa-pen-to-square mr-1"></i>編輯此貼文</button>` : ''}
         </div>
         <h4 class="font-bold text-sm">${card.title}</h4>
         <p class="theme-muted leading-relaxed">${card.story}</p>
@@ -2783,7 +2950,7 @@
       if (!check.safe) { showToast(check.msg); return; }
 
       const w = wishCards.find(x => x.id === wishId);
-      if (!w || !w.qas[qIdx]) return;
+      if (!w || !w.qas[qIdx] || !isWishCardOwner(w)) return;
 
       w.qas[qIdx].a = val;
       openSpecificCardDetail(wishId);
@@ -2808,9 +2975,6 @@
       if (card) createMatchAndOpenChat(card);
     }
 
-    // ==========================================
-    // 專屬榮譽卡生成器 + WhatsApp / IG / Threads / 相簿儲存
-    // ==========================================
     let currentShareText = 'SwipeWish HK — 點對點伯樂圓夢平台 https://swipe-wish-hk-weld.vercel.app';
     let lastGeneratedCardBlob = null;
     let lastGeneratedCardDataUrl = '';
@@ -3083,7 +3247,7 @@
     }
 
     function recordDeletedEmergencyAmount(item, date = new Date()) {
-      if (!item || !item.isMine || item.categoryKey !== 'cat_emergency') return;
+      if (!item || !isWishCardOwner(item) || item.categoryKey !== 'cat_emergency') return;
       const amt = Number(item.amount) || 0;
       if (amt <= 0) return;
       const monthKey = item.monthKey || (item.createdAt ? getCurrentMonthKey(new Date(item.createdAt)) : getCurrentMonthKey(date));
@@ -3120,7 +3284,7 @@
       const activeListUsed = posts
         .filter(item =>
           item &&
-          item.isMine &&
+          isWishCardOwner(item) &&
           item.categoryKey === 'cat_emergency' &&
           !recordedIds.has(item.id) &&
           (item.monthKey === currentMonth || (item.createdAt && String(item.createdAt).startsWith(currentMonth)))
@@ -4135,15 +4299,7 @@
       const m = matches.find(x => x.id === activeMatchId);
       if (!m) return;
       const relatedWish = wishCards.find(c => c.id === m.wishId);
-      const norm = s => String(s || '').trim().toLowerCase();
-      const myName = userState && userState.anonMode ? 'anonymous' : norm(userState && userState.name);
-      const isWishOwner = Boolean(
-        relatedWish && (
-          relatedWish.isMine ||
-          (relatedWish.authorId && relatedWish.authorId === getCurrentUserId()) ||
-          (relatedWish.username && myName && norm(relatedWish.username) === myName)
-        )
-      );
+      const isWishOwner = isWishCardOwner(relatedWish);
 
       const box = document.getElementById('chatMessagesBox');
       box.innerHTML = m.messages.map((msg, idx) => {
@@ -4343,16 +4499,7 @@
       if (!donorId || donorId !== myUid) return false;
 
       const relatedWish = wishCards.find(c => c.id === matchObj.wishId);
-      const norm = s => String(s || '').trim().toLowerCase();
-      const myName = userState && userState.anonMode ? 'anonymous' : norm(userState && userState.name);
-      const isWishOwner = Boolean(
-        relatedWish && (
-          relatedWish.isMine ||
-          (relatedWish.authorId && relatedWish.authorId === myUid) ||
-          (relatedWish.username && myName && norm(relatedWish.username) === myName)
-        )
-      );
-      if (isWishOwner) return false;
+      if (isWishCardOwner(relatedWish)) return false;
 
       const credited = getCreditedFulfillIds();
       if (credited.has(String(proofId))) return false;
@@ -4404,15 +4551,7 @@
       const m = matches.find(x => x.id === activeMatchId);
       if (!m) return;
       const w = wishCards.find(c => c.id === m.wishId);
-      const norm = s => String(s || '').trim().toLowerCase();
-      const myName = userState && userState.anonMode ? 'anonymous' : norm(userState && userState.name);
-      const isWishOwner = Boolean(
-        w && (
-          w.isMine ||
-          (w.authorId && w.authorId === getCurrentUserId()) ||
-          (w.username && myName && norm(w.username) === myName)
-        )
-      );
+      const isWishOwner = isWishCardOwner(w);
 
       if (isWishOwner) {
         const pendingIdx = (m.messages || []).findIndex(msg => msg && msg.type === 'fulfill_proof' && msg.status === 'pending');
@@ -4448,16 +4587,7 @@
       const m = matches.find(x => x.id === activeMatchId);
       if (!m) return;
       const w = wishCards.find(c => c.id === m.wishId);
-      const norm = s => String(s || '').trim().toLowerCase();
-      const myName = userState && userState.anonMode ? 'anonymous' : norm(userState && userState.name);
-      const isWishOwner = Boolean(
-        w && (
-          w.isMine ||
-          (w.authorId && w.authorId === getCurrentUserId()) ||
-          (w.username && myName && norm(w.username) === myName)
-        )
-      );
-      if (isWishOwner) {
+      if (isWishCardOwner(w)) {
         showToast('貼文發佈者不可向自己發送圓夢憑證卡');
         closeModal('confirmFulfillModal');
         return;
@@ -4495,16 +4625,7 @@
       if (!m || !m.messages[msgIdx]) return;
       const target = m.messages[msgIdx];
       const w = wishCards.find(c => c.id === m.wishId);
-      const norm = s => String(s || '').trim().toLowerCase();
-      const myName = userState && userState.anonMode ? 'anonymous' : norm(userState && userState.name);
-      const isWishOwner = Boolean(
-        w && (
-          w.isMine ||
-          (w.authorId && w.authorId === getCurrentUserId()) ||
-          (w.username && myName && norm(w.username) === myName)
-        )
-      );
-      if (!isWishOwner) {
+      if (!isWishCardOwner(w)) {
         showToast('只有該心願單發佈者可以確認收妥');
         return;
       }
@@ -4676,6 +4797,7 @@
       saveUserState();
       syncHeaderAuthButton(true);
       closeModal('authModal');
+      loadWishesFromCloud();
       showToast(`歡迎回來，${userState.name}`);
     }
 
@@ -4720,6 +4842,7 @@
       saveUserState();
       syncHeaderAuthButton(true);
       closeModal('authModal');
+      loadWishesFromCloud();
       return true;
     }
 
@@ -4947,9 +5070,11 @@
         try { await supabaseClient.auth.signOut(); } catch (e) {}
       }
       userState.isLoggedIn = false;
+      userState.userId = '';
       userState.name = '訪客體驗伯樂';
       saveUserState();
       syncHeaderAuthButton(false);
+      loadWishesFromCloud();
       document.getElementById('settingsModal').classList.add('hidden');
       showToast('已安全登出');
     }
