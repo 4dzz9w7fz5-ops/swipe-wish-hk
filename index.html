@@ -5587,7 +5587,7 @@
         hideAuthLandingPage();
         closeModal('authModal');
         loadWishesFromCloud();
-        restoreMyPatronStatsFromCloud();
+        await restoreMyPatronStatsFromCloud();
         showToast(`歡迎回來，${userState.name}`);
       } catch (err) {
         showToast('連線逾時或網絡不穩，請再試一次');
@@ -5636,30 +5636,40 @@
     }
 
     async function restoreMyPatronStatsFromCloud() {
-      if (!supabaseClient) return;
+      if (!supabaseClient) return null;
       const uid = getCurrentUserId();
-      if (!uid || uid === 'guest') return;
+      if (!uid || uid === 'guest') return null;
       const { data, error } = await supabaseClient
         .from('patron_stats')
-        .select('*')
+        .select('user_id, display_name, title_key, completed_count, updated_at')
         .eq('user_id', uid)
         .maybeSingle();
-      if (error || !data) return;
-      const cloudCount = Number(data.completed_count) || 0;
-      if (cloudCount > (Number(userState.completedCount) || 0)) {
-        userState.completedCount = cloudCount;
-        if (data.title_key && isTitleUnlocked(data.title_key)) {
-          userState.equippedTitleKey = data.title_key;
-        } else {
-          userState.equippedTitleKey = getHighestUnlockedTitleKey();
-        }
-        saveUserState();
-        renderHonorCards();
-        renderLeaderboard();
+      if (error) {
+        console.warn('Restore patron_stats error:', error.message);
+        return null;
       }
+      if (!data) return null;
+
+      const cloudCount = Math.max(0, Number(data.completed_count) || 0);
+      userState.completedCount = cloudCount;
+
+      if (data.display_name && !userState.anonMode) {
+        userState.name = String(data.display_name).slice(0, 24);
+      }
+
+      if (data.title_key && TITLES_DICT[data.title_key] && isTitleUnlocked(data.title_key)) {
+        userState.equippedTitleKey = data.title_key;
+      } else {
+        userState.equippedTitleKey = getHighestUnlockedTitleKey();
+      }
+
+      saveUserState();
+      renderHonorCards();
+      renderLeaderboard();
+      return data;
     }
 
-    function applySessionToUserState(session) {
+    async function applySessionToUserState(session) {
       if (!session || !session.user) return false;
       userState.isLoggedIn = true;
       if (session.user.id) {
@@ -5675,7 +5685,7 @@
       hideAuthLandingPage();
       closeModal('authModal');
       loadWishesFromCloud();
-      restoreMyPatronStatsFromCloud();
+      await restoreMyPatronStatsFromCloud();
       return true;
     }
 
