@@ -5586,6 +5586,29 @@
       hideAuthLandingPage();
       closeModal('authModal');
       loadWishesFromCloud();
+      async function restoreMyPatronStatsFromCloud() {
+      if (!supabaseClient) return;
+      const uid = getCurrentUserId();
+      if (!uid || uid === 'guest') return;
+      const { data, error } = await supabaseClient
+        .from('patron_stats')
+        .select('*')
+        .eq('user_id', uid)
+        .maybeSingle();
+      if (error || !data) return;
+      const cloudCount = Number(data.completed_count) || 0;
+      if (cloudCount > (Number(userState.completedCount) || 0)) {
+        userState.completedCount = cloudCount;
+        if (data.title_key && isTitleUnlocked(data.title_key)) {
+          userState.equippedTitleKey = data.title_key;
+        } else {
+          userState.equippedTitleKey = getHighestUnlockedTitleKey();
+        }
+        saveUserState();
+        renderHonorCards();
+        renderLeaderboard();
+      }
+    }
       return true;
     }
 
