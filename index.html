@@ -4771,34 +4771,66 @@
       });
     }
 
+    let isAuthSubmitting = false;
+
     async function handleAuth(mode) {
+      if (isAuthSubmitting) return;
+
       const nick = document.getElementById('authNickname').value.trim();
       const email = document.getElementById('authEmail').value.trim();
       const password = document.getElementById('authPassword').value.trim();
+      const authModalEl = document.getElementById('authModal');
+      const actionBtns = authModalEl ? authModalEl.querySelectorAll('button') : [];
+
       if (!email || password.length < 6) {
         showToast('請輸入有效電郵及至少 6 位密碼');
         return;
       }
-      let res = null;
-      if (supabaseClient) {
-        res = mode === 'signup'
-          ? await supabaseClient.auth.signUp({ email, password })
-          : await supabaseClient.auth.signInWithPassword({ email, password });
-        if (res.error) { showToast(res.error.message); return; }
+
+      isAuthSubmitting = true;
+      actionBtns.forEach(b => { b.disabled = true; b.classList.add('opacity-60'); });
+      showToast(mode === 'signup' ? '註冊中，請稍候...' : '登入中，請稍候...');
+
+      try {
+        let res = null;
+        if (supabaseClient) {
+          res = mode === 'signup'
+            ? await supabaseClient.auth.signUp({ email, password })
+            : await supabaseClient.auth.signInWithPassword({ email, password });
+          if (res.error) {
+            showToast(res.error.message);
+            return;
+          }
+        }
+
+        userState.isLoggedIn = true;
+        if (nick) {
+          userState.name = nick.slice(0, 24);
+        } else if (!userState.name || userState.name === '創始體驗伯樂 #8821' || userState.name === '訪客體驗伯樂') {
+          userState.name = email.split('@')[0].slice(0, 24);
+        }
+
+        if (res && res.data && res.data.user && res.data.user.id) {
+          setCurrentUserId(res.data.user.id);
+        } else {
+          setCurrentUserId('email:' + email.toLowerCase());
+        }
+
+        if (document.activeElement && typeof document.activeElement.blur === 'function') {
+          document.activeElement.blur();
+        }
+
+        saveUserState();
+        syncHeaderAuthButton(true);
+        closeModal('authModal');
+        loadWishesFromCloud();
+        showToast(`歡迎回來，${userState.name}`);
+      } catch (err) {
+        showToast('連線逾時或網絡不穩，請再試一次');
+      } finally {
+        isAuthSubmitting = false;
+        actionBtns.forEach(b => { b.disabled = false; b.classList.remove('opacity-60'); });
       }
-      userState.isLoggedIn = true;
-      if (nick) userState.name = nick.slice(0, 24);
-      else userState.name = email.split('@')[0].slice(0, 24);
-      if (res && res.data && res.data.user && res.data.user.id) {
-        setCurrentUserId(res.data.user.id);
-      } else {
-        setCurrentUserId('email:' + email.toLowerCase());
-      }
-      saveUserState();
-      syncHeaderAuthButton(true);
-      closeModal('authModal');
-      loadWishesFromCloud();
-      showToast(`歡迎回來，${userState.name}`);
     }
 
     async function socialLogin(provider) {
