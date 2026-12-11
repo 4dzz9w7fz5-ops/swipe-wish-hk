@@ -5522,7 +5522,7 @@
         hideAuthLandingPage();
         closeModal('authModal');
         loadWishesFromCloud();
-        if ((Number(userState.completedCount) || 0) > 0) syncPatronStatsToCloud();
+        restoreMyPatronStatsFromCloud();
         showToast(`歡迎回來，${userState.name}`);
       } catch (err) {
         showToast('連線逾時或網絡不穩，請再試一次');
@@ -5570,23 +5570,7 @@
       showAuthLandingPage();
     }
 
-    function applySessionToUserState(session) {
-      if (!session || !session.user) return false;
-      userState.isLoggedIn = true;
-      if (session.user.id) {
-        resetUserProgressForNewAccount(session.user.id);
-        setCurrentUserId(session.user.id);
-      }
-      const metaName = session.user.user_metadata?.full_name || session.user.user_metadata?.name || (session.user.email ? session.user.email.split('@')[0] : '');
-      if (metaName && (!userState.name || userState.name === 'SwipeWish 新用戶' || userState.name === '訪客體驗伯樂')) {
-        userState.name = metaName.slice(0, 24);
-      }
-      saveUserState();
-      syncHeaderAuthButton(true);
-      hideAuthLandingPage();
-      closeModal('authModal');
-      loadWishesFromCloud();
-      async function restoreMyPatronStatsFromCloud() {
+    async function restoreMyPatronStatsFromCloud() {
       if (!supabaseClient) return;
       const uid = getCurrentUserId();
       if (!uid || uid === 'guest') return;
@@ -5609,6 +5593,24 @@
         renderLeaderboard();
       }
     }
+
+    function applySessionToUserState(session) {
+      if (!session || !session.user) return false;
+      userState.isLoggedIn = true;
+      if (session.user.id) {
+        resetUserProgressForNewAccount(session.user.id);
+        setCurrentUserId(session.user.id);
+      }
+      const metaName = session.user.user_metadata?.full_name || session.user.user_metadata?.name || (session.user.email ? session.user.email.split('@')[0] : '');
+      if (metaName && (!userState.name || userState.name === 'SwipeWish 新用戶' || userState.name === '訪客體驗伯樂')) {
+        userState.name = metaName.slice(0, 24);
+      }
+      saveUserState();
+      syncHeaderAuthButton(true);
+      hideAuthLandingPage();
+      closeModal('authModal');
+      loadWishesFromCloud();
+      restoreMyPatronStatsFromCloud();
       return true;
     }
 
