@@ -351,7 +351,7 @@
         </button>
         <button type="button" onclick="openModal('philosophyModal')" class="px-2.5 py-1 rounded-lg glass-elevated text-[11px] font-semibold flex items-center gap-1">
           <i class="fa-solid fa-compass theme-accent-text"></i>
-          <span>理念</span>
+          <span data-i18n="nav_philosophy">理念</span>
         </button>
       </div>
     </div>
@@ -363,41 +363,41 @@
         </div>
         <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full crest-pill text-[10px] font-bold text-amber-300">
           <i class="fa-solid fa-shield-halved text-amber-400"></i>
-          <span>零資金託管 · 官方 FPS 直付核實</span>
+          <span data-i18n="landing_pill">零資金託管 · 官方 FPS 直付核實</span>
         </div>
-        <h2 class="text-xl font-black tracking-tight">讓真實才華與迫切需要被看見</h2>
-        <p class="text-xs theme-muted leading-relaxed px-2">
+        <h2 class="text-xl font-black tracking-tight" data-i18n="landing_headline">讓真實才華與迫切需要被看見</h2>
+        <p class="text-xs theme-muted leading-relaxed px-2" data-i18n="landing_sub">
           香港點對點伯樂圓夢社群 · 登入後即可發佈心願、核實單據及進行 1 對 1 安全協商
         </p>
       </div>
 
       <div class="glass-card rounded-3xl p-5 space-y-3.5">
         <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl glass-elevated">
-          <button type="button" id="landingTabLogin" onclick="switchLandingAuthMode('login')" class="py-2 rounded-lg text-xs font-black theme-accent-bg transition">登入帳號</button>
-          <button type="button" id="landingTabSignup" onclick="switchLandingAuthMode('signup')" class="py-2 rounded-lg text-xs font-bold theme-muted transition">註冊新帳號</button>
+          <button type="button" id="landingTabLogin" onclick="switchLandingAuthMode('login')" class="py-2 rounded-lg text-xs font-black theme-accent-bg transition" data-i18n="landing_tab_login">登入帳號</button>
+          <button type="button" id="landingTabSignup" onclick="switchLandingAuthMode('signup')" class="py-2 rounded-lg text-xs font-bold theme-muted transition" data-i18n="landing_tab_signup">註冊新帳號</button>
         </div>
 
         <div id="landingNickWrap" class="hidden">
-          <label class="block text-[11px] font-semibold mb-1 theme-muted">顯示暱稱</label>
-          <input id="landingAuthNickname" type="text" maxlength="24" autocomplete="off" placeholder="例如：熱心伯樂 / 城大同學" class="w-full px-3.5 py-2.5 rounded-xl glass-elevated text-xs focus:outline-none" />
+          <label class="block text-[11px] font-semibold mb-1 theme-muted" data-i18n="landing_label_nick">顯示暱稱</label>
+          <input id="landingAuthNickname" type="text" maxlength="24" autocomplete="off" data-i18n-ph="landing_ph_nick" placeholder="例如：熱心伯樂 / 城大同學" class="w-full px-3.5 py-2.5 rounded-xl glass-elevated text-xs focus:outline-none" />
         </div>
 
         <div>
-          <label class="block text-[11px] font-semibold mb-1 theme-muted">電郵地址</label>
+          <label class="block text-[11px] font-semibold mb-1 theme-muted" data-i18n="landing_label_email">電郵地址</label>
           <input id="landingAuthEmail" type="email" autocomplete="off" placeholder="name@example.com" class="w-full px-3.5 py-2.5 rounded-xl glass-elevated text-xs focus:outline-none" />
         </div>
 
         <div>
-          <label class="block text-[11px] font-semibold mb-1 theme-muted">密碼（至少 6 位）</label>
-          <input id="landingAuthPassword" type="password" autocomplete="new-password" placeholder="請輸入密碼" onkeydown="if(event.key==='Enter') submitLandingAuth()" class="w-full px-3.5 py-2.5 rounded-xl glass-elevated text-xs focus:outline-none" />
+          <label class="block text-[11px] font-semibold mb-1 theme-muted" data-i18n="landing_label_pwd">密碼（至少 6 位）</label>
+          <input id="landingAuthPassword" type="password" autocomplete="new-password" data-i18n-ph="landing_ph_pwd" placeholder="請輸入密碼" onkeydown="if(event.key==='Enter') submitLandingAuth()" class="w-full px-3.5 py-2.5 rounded-xl glass-elevated text-xs focus:outline-none" />
         </div>
 
         <div class="flex items-center justify-between pt-0.5">
           <label class="inline-flex items-center gap-2 cursor-pointer select-none">
             <input id="rememberCredsCheckbox" type="checkbox" onchange="handleRememberCredsToggle(this.checked)" class="w-4 h-4 accent-amber-500 rounded" />
-            <span class="text-[11px] theme-muted">記住電郵及密碼</span>
+            <span class="text-[11px] theme-muted" data-i18n="landing_remember">記住電郵及密碼</span>
           </label>
-          <button type="button" id="clearSavedCredsBtn" onclick="clearSavedLoginCredentials()" class="hidden text-[10px] text-rose-400 underline">
+          <button type="button" id="clearSavedCredsBtn" onclick="clearSavedLoginCredentials()" class="hidden text-[10px] text-rose-400 underline" data-i18n="landing_clear_saved">
             清除已記住資料
           </button>
         </div>
@@ -408,7 +408,7 @@
 
         <div class="relative flex py-1 items-center">
           <div class="flex-grow border-t" style="border-color: var(--border-color);"></div>
-          <span class="shrink mx-3 text-[10px] theme-muted">或每次重新選擇第三方帳號</span>
+          <span class="shrink mx-3 text-[10px] theme-muted" data-i18n="landing_or_social">或使用第三方帳號繼續</span>
           <div class="flex-grow border-t" style="border-color: var(--border-color);"></div>
         </div>
 
@@ -423,17 +423,17 @@
               <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
               <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
             </svg>
-            <span>Google（重選帳號）</span>
+            <span>Google</span>
           </button>
         </div>
       </div>
 
       <div class="text-center space-y-2">
-        <button type="button" onclick="enterGuestBrowseMode()" class="text-xs font-bold theme-accent-text underline">
+        <button type="button" onclick="enterGuestBrowseMode()" class="text-xs font-bold theme-accent-text underline" data-i18n="landing_guest_btn">
           先以訪客身份瀏覽公開心願 →
         </button>
         <p class="text-[10px] theme-muted">
-          繼續即代表同意 <button type="button" onclick="openModal('termsModal')" class="underline">香港法律合規及免責條款</button>
+          <span data-i18n="landing_agree_prefix">繼續即代表同意</span> <button type="button" onclick="openModal('termsModal')" class="underline" data-i18n="landing_terms_link">香港法律合規及免責條款</button>
         </p>
       </div>
     </div>
@@ -1543,7 +1543,6 @@
     const SUPABASE_KEY = 'sb_publishable_ZzG_jylaukAJf86gaI5lZg_RiSkLJW3';
     const STORAGE_BUCKET = 'card-images';
 
-    // 清除舊版 v11 測試假數，全部帳號還原為 0 起始狀態
     try {
       localStorage.removeItem('sw_user_state_v11');
       localStorage.removeItem('sw_matches_v1');
@@ -1557,9 +1556,6 @@
       supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     }
 
-    // ==========================================
-    // 記住密碼開關（由用戶自己決定記唔記住）
-    // ==========================================
     const SAVED_CREDS_KEY = 'sw_saved_login_creds_v1';
 
     function loadSavedLoginCredentials() {
@@ -1616,12 +1612,9 @@
       if (clearBtn) clearBtn.classList.add('hidden');
       if (emailEl) emailEl.value = '';
       if (pwdEl) pwdEl.value = '';
-      showToast('已清除已記住嘅登入資料');
+      showToast(t('landing_cleared_toast'));
     }
 
-    // ==========================================
-    // 獨立全屏登入頁控制（未登入或登出後自動開啟）
-    // ==========================================
     let landingAuthMode = 'login';
     let guestBrowseAllowed = false;
 
@@ -1646,7 +1639,7 @@
         nickWrap.classList.toggle('hidden', landingAuthMode !== 'signup');
       }
       if (submitBtn) {
-        submitBtn.textContent = landingAuthMode === 'signup' ? '立即註冊並進入' : '立即登入';
+        submitBtn.textContent = landingAuthMode === 'signup' ? t('landing_submit_signup') : t('landing_submit_login');
       }
     }
 
@@ -1657,6 +1650,7 @@
       const langEl = document.getElementById('landingLangLabel');
       const mainLangEl = document.getElementById('langLabel');
       if (langEl && mainLangEl) langEl.textContent = mainLangEl.textContent;
+      switchLandingAuthMode(landingAuthMode);
       loadSavedLoginCredentials();
     }
 
@@ -1669,7 +1663,7 @@
       guestBrowseAllowed = true;
       hideAuthLandingPage();
       switchTab('discover');
-      showToast('已進入訪客瀏覽模式，發單或對話前需先登入');
+      showToast(t('landing_guest_toast'));
     }
 
     async function submitLandingAuth() {
@@ -1685,7 +1679,7 @@
       if (submitBtn) {
         submitBtn.disabled = true;
         submitBtn.classList.add('opacity-60');
-        submitBtn.textContent = landingAuthMode === 'signup' ? '註冊中...' : '登入中...';
+        submitBtn.textContent = landingAuthMode === 'signup' ? t('landing_submitting_signup') : t('landing_submitting_login');
       }
 
       try {
@@ -1694,7 +1688,7 @@
         if (submitBtn) {
           submitBtn.disabled = false;
           submitBtn.classList.remove('opacity-60');
-          submitBtn.textContent = landingAuthMode === 'signup' ? '立即註冊並進入' : '立即登入';
+          submitBtn.textContent = landingAuthMode === 'signup' ? t('landing_submit_signup') : t('landing_submit_login');
         }
       }
     }
@@ -1832,6 +1826,28 @@
     const I18N = {
       'zh-HK': {
         label: '繁', tagline: '零資金託管 · 點對點伯樂圓夢平台', nav_guide: '教學', nav_philosophy: '理念', nav_login: '登入',
+        landing_pill: '零資金託管 · 官方 FPS 直付核實',
+        landing_headline: '讓真實才華與迫切需要被看見',
+        landing_sub: '香港點對點伯樂圓夢社群 · 登入後即可發佈心願、核實單據及進行 1 對 1 安全協商',
+        landing_tab_login: '登入帳號',
+        landing_tab_signup: '註冊新帳號',
+        landing_label_nick: '顯示暱稱',
+        landing_ph_nick: '例如：熱心伯樂 / 城大同學',
+        landing_label_email: '電郵地址',
+        landing_label_pwd: '密碼（至少 6 位）',
+        landing_ph_pwd: '請輸入密碼',
+        landing_remember: '記住電郵及密碼',
+        landing_clear_saved: '清除已記住資料',
+        landing_cleared_toast: '已清除已記住嘅登入資料',
+        landing_submit_login: '立即登入',
+        landing_submit_signup: '立即註冊並進入',
+        landing_submitting_login: '登入中...',
+        landing_submitting_signup: '註冊中...',
+        landing_or_social: '或使用第三方帳號繼續',
+        landing_guest_btn: '先以訪客身份瀏覽公開心願 →',
+        landing_guest_toast: '已進入訪客瀏覽模式，發單或對話前需先登入',
+        landing_agree_prefix: '繼續即代表同意',
+        landing_terms_link: '香港法律合規及免責條款',
         tab_discover: '探索', tab_post: '貼單', tab_chat: '對話', tab_badges: '伯樂榜', tab_profile: '我的',
         cat_all: '全部心願', cat_tuition: '大專學費', cat_talent: '才藝進修', cat_emergency: '生活急難', cat_pets: '毛孩圓夢', cat_secondhand: '精選心願',
         ph_search: '搜尋心願標題、內容、地點...',
@@ -1943,6 +1959,28 @@
       },
       'en': {
         label: 'EN', tagline: 'Non-Custodial · P2P Patron & Wish Matching', nav_guide: 'Guide', nav_philosophy: 'Mission', nav_login: 'Sign In',
+        landing_pill: 'Non-Custodial · Official FPS Bill Pay',
+        landing_headline: 'Let Real Talent & Urgent Needs Be Seen',
+        landing_sub: 'Hong Kong P2P Patron & Wish Community · Sign in to post wishes, verify receipts, and chat 1-on-1',
+        landing_tab_login: 'Sign In',
+        landing_tab_signup: 'Sign Up',
+        landing_label_nick: 'Display Nickname',
+        landing_ph_nick: 'e.g. Kind Patron / CityU Student',
+        landing_label_email: 'Email Address',
+        landing_label_pwd: 'Password (min 6 chars)',
+        landing_ph_pwd: 'Enter password',
+        landing_remember: 'Remember email & password',
+        landing_clear_saved: 'Clear saved login',
+        landing_cleared_toast: 'Saved login credentials cleared',
+        landing_submit_login: 'Sign In Now',
+        landing_submit_signup: 'Create Account & Enter',
+        landing_submitting_login: 'Signing in...',
+        landing_submitting_signup: 'Registering...',
+        landing_or_social: 'Or continue with',
+        landing_guest_btn: 'Browse public wishes as Guest →',
+        landing_guest_toast: 'Browsing as Guest. Please sign in to post or chat.',
+        landing_agree_prefix: 'By continuing, you agree to',
+        landing_terms_link: 'HK Legal & Compliance Terms',
         tab_discover: 'Explore', tab_post: 'Post', tab_chat: 'Chats', tab_badges: 'Patrons', tab_profile: 'Profile',
         cat_all: 'All Wishes', cat_tuition: 'Tuition', cat_talent: 'Arts & Skills', cat_emergency: 'Urgent Aid', cat_pets: 'Pet Aid', cat_secondhand: 'Featured Wishes',
         filter_receipt: 'Receipt Verified',
@@ -2004,7 +2042,10 @@
         legal_summary_1: '1. Non-custodial & non-charity (Cap. 584, 615 & 112): Info matching only; no fund custody and no tax deduction.',
         legal_summary_2: '2. Anti-money laundering & anti-scam (Cap. 455 & 210): No laundering, phishing links, or fake receipts; violations reported to HKPF & JFIU.',
         preview_badge: 'Previewing', btn_exit: 'Exit',
-        phil_title: 'SwipeWish HK Mission', phil_btn: 'Start Exploring',
+        phil_title: 'SwipeWish HK Mission', phil_quote: '"Talented horses are common, yet discerning patrons are rare; let real talent and urgent needs be seen."',
+        phil_p1: 'In fast-paced Hong Kong, many promising students, aspiring musicians, and citizens facing sudden emergencies only need one willing patron to lend a hand.',
+        phil_p2: 'SwipeWish HK is dedicated to building an elegant, transparent P2P mutual-aid community with real receipt verification, zero platform fees, and exclusive honor crests for every patron.',
+        phil_btn: 'Start Exploring',
         detail_modal_title: 'Wish Details & Verification Q&A', btn_ask: 'Ask',
         auth_title: 'Sign In / Register', btn_login: 'Sign In', btn_signup: 'Register',
         btn_agree: 'I Have Read and Agree',
@@ -2016,6 +2057,28 @@
       },
       'zh-CN': {
         label: '简', tagline: '零资金托管 · 点对点伯乐圆梦平台', nav_guide: '教学', nav_philosophy: '理念', nav_login: '登录',
+        landing_pill: '零资金托管 · 官方 FPS 直付核实',
+        landing_headline: '让真实才华与迫切需要被看见',
+        landing_sub: '香港点对点伯乐圆梦社群 · 登录后即可发布心愿、核实单据及进行 1 对 1 安全协商',
+        landing_tab_login: '登录账号',
+        landing_tab_signup: '注册新账号',
+        landing_label_nick: '显示昵称',
+        landing_ph_nick: '例如：热心伯乐 / 城大同学',
+        landing_label_email: '电邮地址',
+        landing_label_pwd: '密码（至少 6 位）',
+        landing_ph_pwd: '请输入密码',
+        landing_remember: '记住电邮及密码',
+        landing_clear_saved: '清除已记住资料',
+        landing_cleared_toast: '已清除已记住的登录资料',
+        landing_submit_login: '立即登录',
+        landing_submit_signup: '立即注册并进入',
+        landing_submitting_login: '登录中...',
+        landing_submitting_signup: '注册中...',
+        landing_or_social: '或使用第三方账号继续',
+        landing_guest_btn: '先以访客身份浏览公开心愿 →',
+        landing_guest_toast: '已进入访客浏览模式，发单或对话前需先登录',
+        landing_agree_prefix: '继续即代表同意',
+        landing_terms_link: '香港法律合规及免责条款',
         tab_discover: '探索', tab_post: '发单', tab_chat: '对话', tab_badges: '伯乐榜', tab_profile: '我的',
         cat_all: '全部心愿', cat_tuition: '高校学费', cat_talent: '才艺进修', cat_emergency: '生活急难', cat_pets: '毛孩圆梦', cat_secondhand: '精选心愿',
         filter_receipt: '已附单据',
@@ -2077,7 +2140,10 @@
         legal_summary_1: '1. 零资金托管及非慈善机构（第584、615及112章）：本平台仅提供资讯配对，绝不经手款项，用户间赠与不可扣税。',
         legal_summary_2: '2. 反洗黑钱及反诈骗（第455及210章）：严禁洗钱、钓鱼链接及伪造单据，违规纪录将转交香港警方及 JFIU 跟进。',
         preview_badge: '预览试戴中', btn_exit: '退出',
-        phil_title: 'SwipeWish HK 品牌理念', phil_btn: '开始探索',
+        phil_title: 'SwipeWish HK 品牌理念', phil_quote: '「千里马常有，而伯乐不常有；让真实才华与迫切需要被看见。」',
+        phil_p1: '在这座节奏急促的城市，许多有潜质的大学生、追梦音乐人以及遇到突发难关的市民，往往只差一位愿意伸出援手的伯乐。',
+        phil_p2: 'SwipeWish HK 致力建立高雅、透明、讲求真实单据核实的点对点互助社群，不经中间抽成，并为每位热心赞助人刻下专属荣誉印记。',
+        phil_btn: '开始探索',
         detail_modal_title: '心愿详情与核实问答', btn_ask: '提问',
         auth_title: '登录 / 注册 SwipeWish HK', btn_login: '登录', btn_signup: '注册',
         btn_agree: '我已阅读并同意上述条款',
@@ -5494,7 +5560,6 @@
           }
         }
 
-        // 依用戶剔選決定記住定唔記住密碼
         saveLoginCredentialsIfChecked(email, password);
 
         userState.isLoggedIn = true;
@@ -5661,6 +5726,7 @@
         });
       }
 
+      switchLandingAuthMode(landingAuthMode);
       renderCategoryBar();
       renderPostBoostOptions();
       renderExploreView();
@@ -5871,7 +5937,6 @@
       saveUserState();
       syncHeaderAuthButton(false);
 
-      // 若用戶冇剔「記住密碼」，登出時一併清空輸入框
       const cb = document.getElementById('rememberCredsCheckbox');
       if (!cb || !cb.checked) {
         const emailEl = document.getElementById('landingAuthEmail');
