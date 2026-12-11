@@ -1453,9 +1453,6 @@
       supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     }
 
-    // ==========================================
-    // Step 4: Supabase Storage 圖片壓縮與上傳工具
-    // ==========================================
     function dataUrlToJpegBlob(dataUrl, maxDim = 1280, quality = 0.84) {
       return new Promise((resolve) => {
         if (!dataUrl || typeof dataUrl !== 'string') {
@@ -2125,9 +2122,6 @@
       createMatchAndOpenChat(w);
     }
 
-    // ==========================================
-    // 貼文作者專屬「編輯貼文」功能（含相片增刪與打格仔）
-    // ==========================================
     let editPendingImages = [];
     let isSavingEditedWish = false;
 
@@ -5132,15 +5126,13 @@
       openModal('authModal');
     }
 
-    if (session.user.id) {
-        resetUserProgressForNewAccount(session.user.id);
-        setCurrentUserId(session.user.id);
-      }
-
     function applySessionToUserState(session) {
       if (!session || !session.user) return false;
       userState.isLoggedIn = true;
-      if (session.user.id) setCurrentUserId(session.user.id);
+      if (session.user.id) {
+        resetUserProgressForNewAccount(session.user.id);
+        setCurrentUserId(session.user.id);
+      }
       const metaName = session.user.user_metadata?.full_name || session.user.user_metadata?.name || (session.user.email ? session.user.email.split('@')[0] : '');
       if (metaName && (!userState.name || userState.name === '創始體驗伯樂 #8821' || userState.name === '訪客體驗伯樂')) {
         userState.name = metaName.slice(0, 24);
