@@ -1,6 +1,3 @@
-with open('index.html', 'w', encoding='utf-8') as f:
-    pass
-
 code = """<!DOCTYPE html>
 <html lang="zh-HK">
 <head>
@@ -190,101 +187,188 @@ code = """<!DOCTYPE html>
       100% { background-position: 0% 50%; }
     }
 
+    @keyframes lolMistSoft {
+      0%, 100% { transform: translate(-10%, -8%) scale(1); opacity: 0.42; }
+      50% { transform: translate(10%, 8%) scale(1.12); opacity: 0.65; }
+    }
+
+    @keyframes lolMistMid {
+      0% { transform: translate(-16%, -12%) scale(1) rotate(0deg); opacity: 0.52; }
+      50% { transform: translate(16%, 12%) scale(1.22) rotate(12deg); opacity: 0.82; }
+      100% { transform: translate(-16%, -12%) scale(1) rotate(0deg); opacity: 0.52; }
+    }
+
+    @keyframes lolMistHigh {
+      0% { transform: translate(-24%, -18%) scale(0.95) rotate(-8deg); opacity: 0.65; }
+      50% { transform: translate(24%, 18%) scale(1.36) rotate(18deg); opacity: 0.98; }
+      100% { transform: translate(-24%, -18%) scale(0.95) rotate(-8deg); opacity: 0.65; }
+    }
+
+    @keyframes lolInnerDrift {
+      0% { transform: translate(12%, 10%) scale(1.05); opacity: 0.35; }
+      50% { transform: translate(-12%, -10%) scale(0.92); opacity: 0.70; }
+      100% { transform: translate(12%, 10%) scale(1.05); opacity: 0.35; }
+    }
+
+    @keyframes lolBlackgoldBorderSweep {
+      0% { filter: hue-rotate(0deg) brightness(1); }
+      50% { filter: hue-rotate(16deg) brightness(1.22); }
+      100% { filter: hue-rotate(0deg) brightness(1); }
+    }
+
+    .honor-card-lol {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      border-radius: 16px;
+      border: 1.5px solid var(--crest-border, #cd7f32);
+      box-shadow: var(--crest-glow, 0 0 12px rgba(205, 127, 50, 0.25));
+    }
+
+    .honor-card-lol::before {
+      content: "";
+      position: absolute;
+      inset: -42%;
+      border-radius: 44%;
+      background:
+        radial-gradient(circle at 26% 30%, var(--mist-1, rgba(205,127,50,0.25)), transparent 54%),
+        radial-gradient(circle at 76% 72%, var(--mist-2, rgba(180,83,9,0.16)), transparent 58%);
+      filter: blur(var(--mist-blur, 10px));
+      pointer-events: none;
+      z-index: 0;
+      animation: var(--mist-anim, lolMistSoft) var(--mist-speed, 8s) ease-in-out infinite;
+    }
+
+    .honor-card-lol::after {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 13px;
+      border: var(--inner-border, 1px solid rgba(255,255,255,0.14));
+      background: radial-gradient(circle at 82% 16%, var(--mist-3, rgba(255,255,255,0.08)), transparent 48%);
+      pointer-events: none;
+      z-index: 0;
+      animation: lolInnerDrift var(--inner-speed, 9s) ease-in-out infinite;
+    }
+
     .honor-lv-bronze {
-      border: 1.5px solid #cd7f32;
-      background: linear-gradient(145deg, rgba(34, 21, 12, 0.92), rgba(68, 39, 18, 0.88));
-      box-shadow: 0 0 12px rgba(205, 127, 50, 0.25);
-      animation: tierShimmerSoft 4.5s ease-in-out infinite;
+      --mist-1: rgba(205, 127, 50, 0.26);
+      --mist-2: rgba(146, 64, 14, 0.16);
+      --mist-3: rgba(251, 146, 60, 0.08);
+      --mist-blur: 9px;
+      --mist-speed: 9s;
+      --inner-speed: 10s;
+      --mist-anim: lolMistSoft;
+      --crest-border: #b87333;
+      --inner-border: 1px solid rgba(205, 127, 50, 0.28);
+      --crest-glow: 0 0 12px rgba(184, 115, 51, 0.24);
+      background: linear-gradient(155deg, rgba(26, 17, 11, 0.96), rgba(48, 28, 15, 0.92));
     }
 
     .honor-lv-silver {
-      border: 1.5px solid #cbd5e1;
-      background:
-        radial-gradient(circle at 20% 20%, rgba(186, 230, 253, 0.16), transparent 55%),
-        linear-gradient(145deg, rgba(30, 41, 59, 0.92), rgba(71, 85, 105, 0.85));
-      box-shadow: 0 0 16px rgba(203, 213, 225, 0.35);
-      animation: tierShimmerSoft 3.8s ease-in-out infinite;
+      --mist-1: rgba(203, 213, 225, 0.34);
+      --mist-2: rgba(148, 163, 184, 0.22);
+      --mist-3: rgba(241, 245, 249, 0.14);
+      --mist-blur: 10px;
+      --mist-speed: 7.5s;
+      --inner-speed: 8.5s;
+      --mist-anim: lolMistSoft;
+      --crest-border: #cbd5e1;
+      --inner-border: 1px solid rgba(226, 232, 240, 0.42);
+      --crest-glow: 0 0 18px rgba(203, 213, 225, 0.34);
+      background: linear-gradient(155deg, rgba(22, 29, 42, 0.96), rgba(51, 65, 85, 0.90));
     }
 
     .honor-lv-gold {
-      position: relative;
-      overflow: hidden;
-      border: 1.5px solid #fbbf24;
-      background:
-        radial-gradient(circle at 15% 20%, rgba(251, 191, 36, 0.28), transparent 50%),
-        radial-gradient(circle at 85% 75%, rgba(244, 114, 182, 0.16), transparent 55%),
-        linear-gradient(135deg, rgba(45, 30, 8, 0.92), rgba(92, 58, 12, 0.88));
-      background-size: 160% 160%;
-      box-shadow: 0 0 22px rgba(251, 191, 36, 0.45);
-      animation: tierAuraFlow 6s ease infinite;
+      --mist-1: rgba(251, 191, 36, 0.44);
+      --mist-2: rgba(234, 179, 8, 0.28);
+      --mist-3: rgba(254, 240, 138, 0.20);
+      --mist-blur: 11px;
+      --mist-speed: 6.2s;
+      --inner-speed: 7.2s;
+      --mist-anim: lolMistMid;
+      --crest-border: #f59e0b;
+      --inner-border: 1px solid rgba(251, 191, 36, 0.58);
+      --crest-glow: 0 0 24px rgba(245, 158, 11, 0.46);
+      background: linear-gradient(155deg, rgba(38, 25, 6, 0.96), rgba(82, 52, 10, 0.92));
     }
 
     .honor-lv-platinum {
-      position: relative;
-      overflow: hidden;
-      border: 1.5px solid transparent;
-      background:
-        radial-gradient(circle at 20% 20%, rgba(244, 114, 182, 0.28), transparent 48%),
-        radial-gradient(circle at 80% 30%, rgba(56, 189, 248, 0.28), transparent 50%),
-        radial-gradient(circle at 50% 85%, rgba(192, 132, 252, 0.25), transparent 52%),
-        linear-gradient(135deg, rgba(23, 27, 46, 0.94), rgba(49, 46, 129, 0.88));
-      background-size: 200% 200%;
-      box-shadow: 0 0 26px rgba(168, 85, 247, 0.38), 0 0 18px rgba(56, 189, 248, 0.28);
-      animation: tierAuraFlow 4.5s ease infinite;
+      --mist-1: rgba(125, 211, 252, 0.46);
+      --mist-2: rgba(196, 181, 253, 0.36);
+      --mist-3: rgba(224, 242, 254, 0.24);
+      --mist-blur: 12px;
+      --mist-speed: 5.2s;
+      --inner-speed: 6s;
+      --mist-anim: lolMistMid;
+      --crest-border: #93c5fd;
+      --inner-border: 1.5px solid rgba(186, 230, 253, 0.68);
+      --crest-glow: 0 0 28px rgba(125, 211, 252, 0.48), 0 0 16px rgba(167, 139, 250, 0.28);
+      background: linear-gradient(155deg, rgba(17, 26, 48, 0.97), rgba(49, 46, 129, 0.90));
     }
 
     .honor-lv-diamond {
-      position: relative;
-      overflow: hidden;
-      border: 2px solid transparent;
-      background:
-        radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.42), transparent 45%),
-        radial-gradient(circle at 85% 25%, rgba(232, 121, 249, 0.38), transparent 48%),
-        radial-gradient(circle at 50% 85%, rgba(45, 212, 191, 0.36), transparent 50%),
-        linear-gradient(135deg, rgba(9, 18, 42, 0.96), rgba(30, 27, 75, 0.92), rgba(8, 47, 73, 0.94));
-      background-size: 240% 240%;
-      box-shadow:
-        0 0 28px rgba(56, 189, 248, 0.55),
-        0 0 38px rgba(232, 121, 249, 0.32),
-        inset 0 0 16px rgba(125, 211, 252, 0.25);
-      animation: tierAuraFlow 3.2s linear infinite;
+      --mist-1: rgba(56, 189, 248, 0.56);
+      --mist-2: rgba(232, 121, 249, 0.44);
+      --mist-3: rgba(125, 211, 252, 0.32);
+      --mist-blur: 13px;
+      --mist-speed: 4.2s;
+      --inner-speed: 4.8s;
+      --mist-anim: lolMistHigh;
+      --crest-border: #38bdf8;
+      --inner-border: 1.5px solid rgba(125, 211, 252, 0.88);
+      --crest-glow: 0 0 34px rgba(56, 189, 248, 0.62), 0 0 22px rgba(232, 121, 249, 0.36);
+      background: linear-gradient(155deg, rgba(8, 20, 48, 0.98), rgba(30, 64, 175, 0.55), rgba(15, 23, 42, 0.97));
     }
 
     .honor-lv-blackgold {
-      position: relative;
-      overflow: hidden;
-      border: 2px solid transparent;
-      background:
-        radial-gradient(circle at 12% 18%, rgba(251, 113, 133, 0.45), transparent 42%),
-        radial-gradient(circle at 88% 22%, rgba(34, 211, 238, 0.45), transparent 44%),
-        radial-gradient(circle at 50% 50%, rgba(168, 85, 247, 0.35), transparent 55%),
-        radial-gradient(circle at 25% 88%, rgba(250, 204, 21, 0.42), transparent 46%),
-        radial-gradient(circle at 80% 85%, rgba(52, 211, 153, 0.38), transparent 48%),
-        linear-gradient(125deg, #090714, #1e1035, #0b2239, #291509, #090714);
-      background-size: 320% 320%;
-      box-shadow:
-        0 0 34px rgba(244, 114, 182, 0.5),
-        0 0 48px rgba(56, 189, 248, 0.42),
-        0 0 24px rgba(251, 191, 36, 0.45),
-        inset 0 0 20px rgba(255, 255, 255, 0.16);
-      animation: tierAuraFlow 2.2s linear infinite;
+      --mist-1: rgba(250, 204, 21, 0.58);
+      --mist-2: rgba(244, 114, 182, 0.44);
+      --mist-3: rgba(56, 189, 248, 0.30);
+      --mist-blur: 14px;
+      --mist-speed: 3.4s;
+      --inner-speed: 4s;
+      --mist-anim: lolMistHigh;
+      --crest-border: #facc15;
+      --inner-border: 2px solid rgba(254, 240, 138, 0.92);
+      --crest-glow: 0 0 40px rgba(250, 204, 21, 0.68), 0 0 26px rgba(244, 114, 182, 0.38), inset 0 0 16px rgba(250, 204, 21, 0.24);
+      background: linear-gradient(150deg, rgba(10, 8, 6, 0.98), rgba(56, 36, 8, 0.95), rgba(24, 16, 38, 0.96));
+      animation: lolBlackgoldBorderSweep 3.8s ease-in-out infinite;
     }
 
-    .honor-lv-platinum::before,
-    .honor-lv-diamond::before,
-    .honor-lv-blackgold::before {
+    .honor-starter-card {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      border-radius: 18px;
+      border: 1.5px solid rgba(52, 211, 153, 0.72);
+      background: linear-gradient(145deg, rgba(9, 26, 26, 0.96), rgba(16, 42, 48, 0.92));
+      box-shadow: 0 0 22px rgba(45, 212, 191, 0.28);
+    }
+
+    .honor-starter-card::before {
       content: "";
       position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      padding: 1.5px;
-      background: linear-gradient(120deg, #f472b6, #38bdf8, #a78bfa, #34d399, #facc15, #f472b6);
-      background-size: 320% 320%;
-      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      -webkit-mask-composite: xor;
-      mask-composite: exclude;
+      inset: -35%;
+      border-radius: 45%;
+      background:
+        radial-gradient(circle at 25% 35%, rgba(45, 212, 191, 0.34), transparent 55%),
+        radial-gradient(circle at 78% 70%, rgba(251, 191, 36, 0.20), transparent 58%);
+      filter: blur(11px);
       pointer-events: none;
-      animation: tierAuraFlow 2.6s linear infinite;
+      z-index: 0;
+      animation: lolMistSoft 8s ease-in-out infinite;
+    }
+
+    .honor-starter-card::after {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 15px;
+      border: 1px solid rgba(153, 246, 228, 0.32);
+      pointer-events: none;
+      z-index: 0;
+      animation: lolInnerDrift 9.5s ease-in-out infinite;
     }
 
     .iridescent-high-text {
@@ -751,6 +835,22 @@ code = """<!DOCTYPE html>
         </div>
 
         <div id="honorSub-cards" class="space-y-3">
+          <div onclick="openStarterHonorCard()" class="honor-starter-card p-3.5 flex items-center justify-between gap-3 cursor-pointer active:scale-98 transition">
+            <div class="relative z-10 flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-teal-400/15 border border-teal-300/40 flex items-center justify-center text-teal-300 shrink-0">
+                <i class="fa-solid fa-seedling text-base"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="text-[10px] font-black tracking-wider text-teal-300 uppercase">NEW MEMBER · 初出茅廬</div>
+                <div class="text-xs font-bold text-white truncate">初出茅廬 · 星火啟程卡</div>
+                <div class="text-[10px] text-teal-100/75 truncate">新帳戶專屬榮譽卡 · 點擊生成分享卡</div>
+              </div>
+            </div>
+            <span class="relative z-10 px-2.5 py-1 rounded-full bg-teal-400/20 border border-teal-300/40 text-teal-200 text-[10px] font-black shrink-0">
+              已解鎖 <i class="fa-solid fa-share-nodes ml-0.5"></i>
+            </span>
+          </div>
+
           <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-3">
             <div>
               <h2 class="font-bold text-sm" data-i18n="honor_book_title">六階榮譽圖鑑（42 張）</h2>
@@ -2192,7 +2292,7 @@ code = """<!DOCTYPE html>
 
     const translationCache = {};
     async function translateTextLive(text) {
-      const hasChinese = /[\u4e00-\u9fa5]/.test(text);
+      const hasChinese = /[一-龥]/.test(text);
       const sourceLang = hasChinese ? 'zh-CN' : 'en';
       const targetLang = hasChinese ? 'en' : 'zh-TW';
       const cacheKey = `${sourceLang}->${targetLang}::${text}`;
@@ -3662,7 +3762,8 @@ code = """<!DOCTYPE html>
       document.getElementById('downloadPosterLink').href = dataUrl;
       canvas.toBlob(b => { lastGeneratedCardBlob = b; }, 'image/png');
 
-      currentShareText = `SwipeWish HK · ${titleLine}（${amountOrRank}）\nhttps://swipe-wish-hk-weld.vercel.app`;
+      currentShareText = `SwipeWish HK · ${titleLine}（${amountOrRank}）
+https://swipe-wish-hk-weld.vercel.app`;
       openModal('posterModal');
     }
 
@@ -3689,6 +3790,18 @@ code = """<!DOCTYPE html>
         'SWIPEWISH HONOR CARD',
         '#fbbf24',
         tierMap[userState.equippedTitleKey] || 0
+      );
+    }
+
+    function openStarterHonorCard() {
+      const displayName = userState.anonMode ? '隱世伯樂' : (userState.name || 'SwipeWish 新用戶');
+      openHonorCardModal(
+        '初出茅廬 · 星火啟程卡',
+        displayName,
+        'NEW PATRON',
+        'STARTER HONOR CARD',
+        '#2dd4bf',
+        0
       );
     }
 
@@ -5416,7 +5529,7 @@ code = """<!DOCTYPE html>
     function getHonorTierStyleClass(tierIdx, unlocked) {
       if (!unlocked) return 'glass-card opacity-45';
       const mapByIdx = ['honor-lv-bronze', 'honor-lv-silver', 'honor-lv-gold', 'honor-lv-platinum', 'honor-lv-diamond', 'honor-lv-blackgold'];
-      return mapByIdx[tierIdx] || 'honor-lv-bronze';
+      return 'honor-card-lol ' + (mapByIdx[tierIdx] || 'honor-lv-bronze');
     }
 
     function renderHonorCards(seriesFilter = activeHonorSeries) {
@@ -6595,4 +6708,4 @@ code = """<!DOCTYPE html>
 
 with open('index.html', 'w', encoding='utf-8') as f:
     f.write(code)
-print("Successfully wrote index.html, length:", len(code))
+print("Saved clean index.html, bytes:", len(code))
