@@ -336,7 +336,7 @@
   </div>
 
   <!-- ==========================================
-       獨立全屏登入 / 註冊專頁（未登入或登出後自動顯示）
+       獨立全屏登入 / 註冊專頁（不強制記住 Google，可自選記唔記住密碼）
        ========================================== -->
   <div id="authLandingPage" class="fixed inset-0 z-[9980] overflow-y-auto no-scrollbar flex flex-col justify-between max-w-md mx-auto px-5 pt-header-safe pb-8" style="background-color: var(--bg-main);">
     <div class="flex items-center justify-between">
@@ -379,17 +379,27 @@
 
         <div id="landingNickWrap" class="hidden">
           <label class="block text-[11px] font-semibold mb-1 theme-muted">顯示暱稱</label>
-          <input id="landingAuthNickname" type="text" maxlength="24" placeholder="例如：熱心伯樂 / 城大同學" class="w-full px-3.5 py-2.5 rounded-xl glass-elevated text-xs focus:outline-none" />
+          <input id="landingAuthNickname" type="text" maxlength="24" autocomplete="off" placeholder="例如：熱心伯樂 / 城大同學" class="w-full px-3.5 py-2.5 rounded-xl glass-elevated text-xs focus:outline-none" />
         </div>
 
         <div>
           <label class="block text-[11px] font-semibold mb-1 theme-muted">電郵地址</label>
-          <input id="landingAuthEmail" type="email" placeholder="name@example.com" class="w-full px-3.5 py-2.5 rounded-xl glass-elevated text-xs focus:outline-none" />
+          <input id="landingAuthEmail" type="email" autocomplete="off" placeholder="name@example.com" class="w-full px-3.5 py-2.5 rounded-xl glass-elevated text-xs focus:outline-none" />
         </div>
 
         <div>
           <label class="block text-[11px] font-semibold mb-1 theme-muted">密碼（至少 6 位）</label>
-          <input id="landingAuthPassword" type="password" placeholder="請輸入密碼" onkeydown="if(event.key==='Enter') submitLandingAuth()" class="w-full px-3.5 py-2.5 rounded-xl glass-elevated text-xs focus:outline-none" />
+          <input id="landingAuthPassword" type="password" autocomplete="new-password" placeholder="請輸入密碼" onkeydown="if(event.key==='Enter') submitLandingAuth()" class="w-full px-3.5 py-2.5 rounded-xl glass-elevated text-xs focus:outline-none" />
+        </div>
+
+        <div class="flex items-center justify-between pt-0.5">
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+            <input id="rememberCredsCheckbox" type="checkbox" onchange="handleRememberCredsToggle(this.checked)" class="w-4 h-4 accent-amber-500 rounded" />
+            <span class="text-[11px] theme-muted">記住電郵及密碼</span>
+          </label>
+          <button type="button" id="clearSavedCredsBtn" onclick="clearSavedLoginCredentials()" class="hidden text-[10px] text-rose-400 underline">
+            清除已記住資料
+          </button>
         </div>
 
         <button type="button" id="landingAuthSubmitBtn" onclick="submitLandingAuth()" class="w-full py-3 rounded-xl theme-accent-bg font-black text-xs shadow-lg active:scale-98 transition">
@@ -398,7 +408,7 @@
 
         <div class="relative flex py-1 items-center">
           <div class="flex-grow border-t" style="border-color: var(--border-color);"></div>
-          <span class="shrink mx-3 text-[10px] theme-muted">或使用第三方帳號繼續</span>
+          <span class="shrink mx-3 text-[10px] theme-muted">或每次重新選擇第三方帳號</span>
           <div class="flex-grow border-t" style="border-color: var(--border-color);"></div>
         </div>
 
@@ -413,7 +423,7 @@
               <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
               <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
             </svg>
-            <span>Google</span>
+            <span>Google（重選帳號）</span>
           </button>
         </div>
       </div>
@@ -1055,9 +1065,9 @@
         <h3 class="font-bold text-base" data-i18n="auth_title">登入 / 註冊 SwipeWish HK</h3>
         <button onclick="closeModal('authModal')" class="w-8 h-8 rounded-full glass-elevated flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <input id="authNickname" type="text" data-i18n-ph="ph_nick" placeholder="暱稱" class="w-full px-3.5 py-2.5 rounded-xl glass-elevated text-xs focus:outline-none" />
-      <input id="authEmail" type="email" data-i18n-ph="ph_email" placeholder="電郵地址" class="w-full px-3.5 py-2.5 rounded-xl glass-elevated text-xs focus:outline-none" />
-      <input id="authPassword" type="password" data-i18n-ph="ph_pwd" placeholder="密碼（至少 6 位）" class="w-full px-3.5 py-2.5 rounded-xl glass-elevated text-xs focus:outline-none" />
+      <input id="authNickname" type="text" autocomplete="off" data-i18n-ph="ph_nick" placeholder="暱稱" class="w-full px-3.5 py-2.5 rounded-xl glass-elevated text-xs focus:outline-none" />
+      <input id="authEmail" type="email" autocomplete="off" data-i18n-ph="ph_email" placeholder="電郵地址" class="w-full px-3.5 py-2.5 rounded-xl glass-elevated text-xs focus:outline-none" />
+      <input id="authPassword" type="password" autocomplete="new-password" data-i18n-ph="ph_pwd" placeholder="密碼（至少 6 位）" class="w-full px-3.5 py-2.5 rounded-xl glass-elevated text-xs focus:outline-none" />
       <div class="grid grid-cols-2 gap-2">
         <button type="button" onclick="handleAuth('login')" class="py-2.5 rounded-xl glass-elevated font-bold text-xs" data-i18n="btn_login">登入</button>
         <button type="button" onclick="handleAuth('signup')" class="py-2.5 rounded-xl theme-accent-bg font-bold text-xs" data-i18n="btn_signup">註冊</button>
@@ -1533,9 +1543,80 @@
     const SUPABASE_KEY = 'sb_publishable_ZzG_jylaukAJf86gaI5lZg_RiSkLJW3';
     const STORAGE_BUCKET = 'card-images';
 
+    // 清除舊版 v11 測試假數，全部帳號還原為 0 起始狀態
+    try {
+      localStorage.removeItem('sw_user_state_v11');
+      localStorage.removeItem('sw_matches_v1');
+      localStorage.removeItem('sw_credited_fulfill_ids_v1');
+      localStorage.removeItem('sw_emergency_ledger_v1');
+      localStorage.removeItem('sw_wish_photos_v1');
+    } catch (e) {}
+
     let supabaseClient = null;
     if (SUPABASE_URL.startsWith('http') && SUPABASE_KEY.startsWith('sb_')) {
       supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    }
+
+    // ==========================================
+    // 記住密碼開關（由用戶自己決定記唔記住）
+    // ==========================================
+    const SAVED_CREDS_KEY = 'sw_saved_login_creds_v1';
+
+    function loadSavedLoginCredentials() {
+      try {
+        const raw = localStorage.getItem(SAVED_CREDS_KEY);
+        const cb = document.getElementById('rememberCredsCheckbox');
+        const clearBtn = document.getElementById('clearSavedCredsBtn');
+        const emailEl = document.getElementById('landingAuthEmail');
+        const pwdEl = document.getElementById('landingAuthPassword');
+        if (!raw) {
+          if (cb) cb.checked = false;
+          if (clearBtn) clearBtn.classList.add('hidden');
+          return;
+        }
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.email) {
+          if (emailEl) emailEl.value = parsed.email;
+          if (pwdEl && parsed.password) pwdEl.value = parsed.password;
+          if (cb) cb.checked = true;
+          if (clearBtn) clearBtn.classList.remove('hidden');
+        }
+      } catch (e) {}
+    }
+
+    function saveLoginCredentialsIfChecked(email, password) {
+      const cb = document.getElementById('rememberCredsCheckbox');
+      const clearBtn = document.getElementById('clearSavedCredsBtn');
+      if (cb && cb.checked && email) {
+        try {
+          localStorage.setItem(SAVED_CREDS_KEY, JSON.stringify({ email, password }));
+          if (clearBtn) clearBtn.classList.remove('hidden');
+        } catch (e) {}
+      } else {
+        try {
+          localStorage.removeItem(SAVED_CREDS_KEY);
+          if (clearBtn) clearBtn.classList.add('hidden');
+        } catch (e) {}
+      }
+    }
+
+    function handleRememberCredsToggle(checked) {
+      if (!checked) {
+        clearSavedLoginCredentials();
+      }
+    }
+
+    function clearSavedLoginCredentials() {
+      try { localStorage.removeItem(SAVED_CREDS_KEY); } catch (e) {}
+      const cb = document.getElementById('rememberCredsCheckbox');
+      const clearBtn = document.getElementById('clearSavedCredsBtn');
+      const emailEl = document.getElementById('landingAuthEmail');
+      const pwdEl = document.getElementById('landingAuthPassword');
+      if (cb) cb.checked = false;
+      if (clearBtn) clearBtn.classList.add('hidden');
+      if (emailEl) emailEl.value = '';
+      if (pwdEl) pwdEl.value = '';
+      showToast('已清除已記住嘅登入資料');
     }
 
     // ==========================================
@@ -1576,6 +1657,7 @@
       const langEl = document.getElementById('landingLangLabel');
       const mainLangEl = document.getElementById('langLabel');
       if (langEl && mainLangEl) langEl.textContent = mainLangEl.textContent;
+      loadSavedLoginCredentials();
     }
 
     function hideAuthLandingPage() {
@@ -2049,8 +2131,10 @@
       { id: 'obsidian-gold', nameKey: 'theme_obsidian', price: 0, bg: '#07090e', card: 'rgba(16, 20, 32, 0.65)', elev: 'rgba(26, 33, 52, 0.72)', text: '#f8fafc', muted: '#94a3b8', accent: '#d4af37', accent2: '#f3e5ab', accentText: '#07090e', beast: 'minimal' },
       { id: 'alpine-platinum', nameKey: 'theme_alpine', price: 0, bg: '#eef1f5', card: 'rgba(255, 255, 255, 0.74)', elev: 'rgba(235, 240, 246, 0.82)', text: '#0f172a', muted: '#475569', accent: '#b45309', accent2: '#d97706', accentText: '#ffffff', beast: 'minimal' }
     ];
-    let userState = JSON.parse(localStorage.getItem('sw_user_state_v11')) || {
-      name: '創始體驗伯樂 #8821',
+
+    const USER_STATE_KEY = 'sw_user_state_v12';
+    let userState = JSON.parse(localStorage.getItem(USER_STATE_KEY)) || {
+      name: 'SwipeWish 新用戶',
       avatarUrl: '',
       isVip: false,
       anonMode: false,
@@ -2075,7 +2159,7 @@
     function setCurrentUserId(uid) {
       if (!uid) return;
       userState.userId = String(uid);
-      localStorage.setItem('sw_user_state_v11', JSON.stringify(userState));
+      localStorage.setItem(USER_STATE_KEY, JSON.stringify(userState));
     }
 
     function resetUserProgressForNewAccount(newUid) {
@@ -2136,7 +2220,7 @@
     let previewingThemeId = null;
     function saveUserState() {
       userState.isVip = false;
-      localStorage.setItem('sw_user_state_v11', JSON.stringify(userState));
+      localStorage.setItem(USER_STATE_KEY, JSON.stringify(userState));
       syncProfileUI();
     }
 
@@ -2236,7 +2320,7 @@
     }
 
     function syncProfileUI() {
-      document.getElementById('profileDisplayName').textContent = userState.anonMode ? '隱世伯樂 #8821' : userState.name;
+      document.getElementById('profileDisplayName').textContent = userState.anonMode ? '隱世伯樂' : userState.name;
 
       if (!TITLES_DICT[userState.equippedTitleKey] || !isTitleUnlocked(userState.equippedTitleKey)) {
         userState.equippedTitleKey = getHighestUnlockedTitleKey();
@@ -2849,7 +2933,7 @@
       renderLeaderboard();
     }
 
-    const WISH_PHOTOS_CACHE_KEY = 'sw_wish_photos_v1';
+    const WISH_PHOTOS_CACHE_KEY = 'sw_wish_photos_v2';
     let lightboxImages = [];
     let lightboxIndex = 0;
 
@@ -3501,7 +3585,7 @@
 
     function generatePersonalHonorCard() {
       const titleName = t(userState.equippedTitleKey || 'title_novice');
-      const displayName = userState.anonMode ? 'Patron #8821' : userState.name;
+      const displayName = userState.anonMode ? '隱世伯樂' : userState.name;
       const tierMap = { title_novice: 0, title_bronze: 0, title_silver: 1, title_warm: 2, title_edu: 3, title_art: 4, title_chief: 5 };
       openHonorCardModal(
         titleName,
@@ -3523,7 +3607,7 @@
         showToast(`${t('card_locked_hint')} (${seriesCount}/${tier.req})`);
         return;
       }
-      const displayName = userState.anonMode ? 'Patron #8821' : userState.name;
+      const displayName = userState.anonMode ? '隱世伯樂' : userState.name;
       openHonorCardModal(
         `${s.name['zh-HK']} · ${tier.name['zh-HK']}`,
         displayName,
@@ -3618,7 +3702,7 @@
     }
 
     const MONTHLY_EMERGENCY_LIMIT_HKD = 6000;
-    const EMERGENCY_LEDGER_KEY = 'sw_emergency_ledger_v1';
+    const EMERGENCY_LEDGER_KEY = 'sw_emergency_ledger_v2';
 
     function getEmergencyLedger() {
       try {
@@ -4279,7 +4363,7 @@
 
       const centerBadge = document.createElement('div');
       centerBadge.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity 0.5s;';
-      const senderLabel = userState.anonMode ? 'Patron #8821' : userState.name;
+      const senderLabel = userState.anonMode ? '隱世伯樂' : userState.name;
       centerBadge.innerHTML = `
         <div class="p-6 rounded-3xl tier-blackgold text-center shadow-2xl transform scale-110">
           <div class="scale-150 mb-3">${gift.svg}</div>
@@ -4358,7 +4442,7 @@
 
     function triggerGlobalCrownBanner(gift) {
       const banner = document.getElementById('globalServerBanner');
-      const senderLabel = userState.anonMode ? 'Patron #8821' : userState.name;
+      const senderLabel = userState.anonMode ? '隱世伯樂' : userState.name;
       const msg = `${senderLabel} 剛剛送出「${gift.name['zh-HK']}」(HK$${gift.price})！`;
       document.getElementById('globalServerText').textContent = msg;
       banner.classList.remove('hidden', 'server-banner-active');
@@ -4413,7 +4497,7 @@
       return (Date.now() - ms) <= THREE_MINUTES_MS;
     }
 
-    const MATCHES_STORAGE_KEY = 'sw_matches_v1';
+    const MATCHES_STORAGE_KEY = 'sw_matches_v2';
     let matches = JSON.parse(localStorage.getItem(MATCHES_STORAGE_KEY) || '[]');
     let activeMatchId = null;
 
@@ -4896,7 +4980,7 @@
     function toggleVoiceRecord() { showToast('語音功能準備中'); }
     function toggleGiftDrawer() { document.getElementById('giftDrawer').classList.toggle('hidden'); }
 
-    const CREDITED_FULFILL_KEY = 'sw_credited_fulfill_ids_v1';
+    const CREDITED_FULFILL_KEY = 'sw_credited_fulfill_ids_v2';
 
     function getCreditedFulfillIds() {
       try {
@@ -5300,7 +5384,7 @@
       }
 
       if (rows.length === 0) {
-        const myName = userState.anonMode ? '隱世伯樂 #8821' : userState.name;
+        const myName = userState.anonMode ? '隱世伯樂' : userState.name;
         podiumEl.innerHTML = `
           <div class="col-span-3 glass-card rounded-2xl p-4 text-center space-y-1">
             <div class="text-xs font-bold theme-accent-text">${myName}</div>
@@ -5410,10 +5494,13 @@
           }
         }
 
+        // 依用戶剔選決定記住定唔記住密碼
+        saveLoginCredentialsIfChecked(email, password);
+
         userState.isLoggedIn = true;
         if (nick) {
           userState.name = nick.slice(0, 24);
-        } else if (!userState.name || userState.name === '創始體驗伯樂 #8821' || userState.name === '訪客體驗伯樂') {
+        } else if (!userState.name || userState.name === 'SwipeWish 新用戶' || userState.name === '訪客體驗伯樂') {
           userState.name = email.split('@')[0].slice(0, 24);
         }
 
@@ -5450,9 +5537,17 @@
         showToast('未連接 Supabase');
         return;
       }
+      const oauthOpts = {
+        redirectTo: window.location.origin
+      };
+      if (provider === 'google') {
+        oauthOpts.queryParams = {
+          prompt: 'select_account'
+        };
+      }
       const { error } = await supabaseClient.auth.signInWithOAuth({
         provider,
-        options: { redirectTo: window.location.origin }
+        options: oauthOpts
       });
       if (error) showToast(error.message);
     }
@@ -5483,7 +5578,7 @@
         setCurrentUserId(session.user.id);
       }
       const metaName = session.user.user_metadata?.full_name || session.user.user_metadata?.name || (session.user.email ? session.user.email.split('@')[0] : '');
-      if (metaName && (!userState.name || userState.name === '創始體驗伯樂 #8821' || userState.name === '訪客體驗伯樂')) {
+      if (metaName && (!userState.name || userState.name === 'SwipeWish 新用戶' || userState.name === '訪客體驗伯樂')) {
         userState.name = metaName.slice(0, 24);
       }
       saveUserState();
@@ -5672,7 +5767,7 @@
       openThemeDialog({
         title: '編輯檔案',
         message: '請輸入新顯示暱稱：',
-        placeholder: '例如：創始體驗伯樂 #8821',
+        placeholder: '例如：熱心伯樂',
         defaultValue: userState.name || '',
         showInput: true,
         confirmText: '儲存暱稱',
@@ -5725,9 +5820,10 @@
           if (typeof supabaseClient !== 'undefined' && supabaseClient) {
             try { await supabaseClient.auth.signOut(); } catch (e) {}
           }
-          localStorage.removeItem('sw_user_state_v11');
+          localStorage.removeItem(USER_STATE_KEY);
           localStorage.removeItem('sw_reports_log');
-          localStorage.removeItem('sw_wish_photos_v1');
+          localStorage.removeItem(WISH_PHOTOS_CACHE_KEY);
+          localStorage.removeItem(SAVED_CREDS_KEY);
           showToast('帳號資料已清除');
           setTimeout(function() { location.reload(); }, 800);
         }
@@ -5736,14 +5832,29 @@
 
     async function handleLogout() {
       if (typeof supabaseClient !== 'undefined' && supabaseClient) {
-        try { await supabaseClient.auth.signOut(); } catch (e) {}
+        try { await supabaseClient.auth.signOut({ scope: 'global' }); } catch (e) {}
       }
       userState.isLoggedIn = false;
       userState.userId = '';
-      userState.name = '訪客體驗伯樂';
+      userState.name = 'SwipeWish 新用戶';
+      userState.completedCount = 0;
+      userState.categoryStats = { cat_tuition: 0, cat_talent: 0, cat_emergency: 0, cat_pets: 0 };
+      userState.equippedTitleKey = 'title_novice';
+      userState.avatarUrl = '';
+      matches = [];
+      saveMatchesLocal();
       saveUserState();
       syncHeaderAuthButton(false);
-      loadWishesFromCloud();
+
+      // 若用戶冇剔「記住密碼」，登出時一併清空輸入框
+      const cb = document.getElementById('rememberCredsCheckbox');
+      if (!cb || !cb.checked) {
+        const emailEl = document.getElementById('landingAuthEmail');
+        const pwdEl = document.getElementById('landingAuthPassword');
+        if (emailEl) emailEl.value = '';
+        if (pwdEl) pwdEl.value = '';
+      }
+
       document.getElementById('settingsModal').classList.add('hidden');
       showAuthLandingPage();
       showToast('已安全登出');
@@ -6126,6 +6237,7 @@
     updateChatUnreadBadges();
     updatePostLockBannerUI();
     scanMatchesForPatronCredits();
+    loadSavedLoginCredentials();
 
     if (!localStorage.getItem(ONBOARDING_SEEN_KEY)) {
       setTimeout(() => openOnboardingGuide(), 500);
