@@ -781,7 +781,7 @@
     </nav>
   </div>
 
-  <!-- 彈窗：貼文作者專屬編輯視窗 -->
+  <!-- 彈窗：貼文作者專屬編輯視窗（含增刪／打格仔換相） -->
   <div id="editWishModal" class="hidden fixed inset-0 z-[9995] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass-card rounded-3xl max-w-sm w-full p-5 space-y-3.5 max-h-[88vh] overflow-y-auto no-scrollbar">
       <div class="flex items-center justify-between">
@@ -819,7 +819,18 @@
 
       <div>
         <label class="block text-xs font-semibold mb-1">心願故事與核實方式</label>
-        <textarea id="editWishStory" rows="4" maxlength="1000" class="w-full px-3.5 py-2.5 rounded-xl glass-elevated text-sm focus:outline-none"></textarea>
+        <textarea id="editWishStory" rows="3" maxlength="1000" class="w-full px-3.5 py-2.5 rounded-xl glass-elevated text-sm focus:outline-none"></textarea>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <label class="text-xs font-semibold">單據 / 證明相片（最多 5 張）</label>
+          <label for="editWishImageInput" class="px-2.5 py-1 rounded-full glass-elevated theme-accent-text text-[10px] font-bold cursor-pointer">
+            <i class="fa-solid fa-plus mr-1"></i>新增相片
+          </label>
+          <input id="editWishImageInput" type="file" accept="image/*" multiple class="hidden" onchange="handleEditWishImageSelect(event)" />
+        </div>
+        <div id="editWishPhotoGallery" class="grid grid-cols-3 gap-2"></div>
       </div>
 
       <label class="p-2.5 rounded-xl glass-elevated flex items-center justify-between gap-2 cursor-pointer">
@@ -832,7 +843,7 @@
 
       <div class="grid grid-cols-2 gap-2 pt-1">
         <button type="button" onclick="closeModal('editWishModal')" class="py-2.5 rounded-xl glass-elevated text-xs font-bold">取消</button>
-        <button type="button" onclick="saveEditedWish()" class="py-2.5 rounded-xl theme-accent-bg text-xs font-black shadow">儲存修改</button>
+        <button id="saveEditedWishBtn" type="button" onclick="saveEditedWish()" class="py-2.5 rounded-xl theme-accent-bg text-xs font-black shadow">儲存修改</button>
       </div>
     </div>
   </div>
@@ -865,7 +876,7 @@
           <input id="fulfillProofFile" type="file" accept="image/*" class="hidden" onchange="handleFulfillProofSelect(event)" />
         </label>
       </div>
-      <button type="button" onclick="sendFulfillProofCard()" class="w-full py-2.5 rounded-xl theme-accent-bg font-black text-xs shadow">
+      <button id="sendFulfillProofBtn" type="button" onclick="sendFulfillProofCard()" class="w-full py-2.5 rounded-xl theme-accent-bg font-black text-xs shadow">
         發送圓夢憑證卡並通知對方確認
       </button>
     </div>
@@ -1425,7 +1436,7 @@
 
       <div class="grid grid-cols-2 gap-2.5 pt-1">
         <button type="button" onclick="closeAvatarCropper()" class="py-2.5 rounded-xl glass-elevated text-xs font-bold">取消</button>
-        <button type="button" onclick="confirmAvatarCrop()" class="py-2.5 rounded-xl theme-accent-bg text-xs font-black shadow">確認使用</button>
+        <button id="confirmAvatarCropBtn" type="button" onclick="confirmAvatarCrop()" class="py-2.5 rounded-xl theme-accent-bg text-xs font-black shadow">確認使用</button>
       </div>
     </div>
   </div>
@@ -1435,10 +1446,113 @@
   <script>
     const SUPABASE_URL = 'https://fnhgrdaclssaiwmhtaxf.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_ZzG_jylaukAJf86gaI5lZg_RiSkLJW3';
+    const STORAGE_BUCKET = 'card-images';
 
     let supabaseClient = null;
     if (SUPABASE_URL.startsWith('http') && SUPABASE_KEY.startsWith('sb_')) {
       supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    }
+
+    // ==========================================
+    // Step 4: Supabase Storage 圖片壓縮與上傳工具
+    // ==========================================
+    function dataUrlToJpegBlob(dataUrl, maxDim = 1280, quality = 0.84) {
+      return new Promise((resolve) => {
+        if (!dataUrl || typeof dataUrl !== 'string') {
+          resolve(null);
+          return;
+        }
+        const img = new Image();
+        img.onload = () => {
+          let w = img.naturalWidth || img.width || 800;
+          let h = img.naturalHeight || img.height || 800;
+          if (w > maxDim || h > maxDim) {
+            const ratio = Math.min(maxDim / w, maxDim / h);
+            w = Math.round(w * ratio);
+            h = Math.round(h * ratio);
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          canvas.toBlob((blob) => resolve(blob), 'image/jpeg', quality);
+        };
+        img.onerror = () => resolve(null);
+        img.src = dataUrl;
+      });
+    }
+
+    async function uploadImageToStorage(source, folder = 'wishes') {
+      if (!source) return '';
+      if (typeof source === 'string' && source.startsWith('http')) {
+        return source;
+      }
+      if (!supabaseClient) {
+        return typeof source === 'string' ? source : '';
+      }
+
+      try {
+        let blob = null;
+        if (source instanceof Blob) {
+          blob = source;
+        } else if (typeof source === 'string' && source.startsWith('data:')) {
+          blob = await dataUrlToJpegBlob(source, folder === 'avatars' ? 400 : 1280, 0.85);
+        }
+        if (!blob) return '';
+
+        const uidSafe = getCurrentUserId().replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 28) || 'anon';
+        const fileName = `${folder}/${uidSafe}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}.jpg`;
+
+        const { error } = await supabaseClient.storage
+          .from(STORAGE_BUCKET)
+          .upload(fileName, blob, {
+            contentType: 'image/jpeg',
+            upsert: true
+          });
+
+        if (error) {
+          console.warn('Storage upload error:', error.message);
+          return typeof source === 'string' ? source : '';
+        }
+
+        const { data: pubData } = supabaseClient.storage
+          .from(STORAGE_BUCKET)
+          .getPublicUrl(fileName);
+
+        return (pubData && pubData.publicUrl) ? pubData.publicUrl : '';
+      } catch (e) {
+        console.warn('Storage upload exception:', e);
+        return typeof source === 'string' ? source : '';
+      }
+    }
+
+    async function uploadWishImagesBatch(imagesList = []) {
+      const valid = (imagesList || []).filter(Boolean).slice(0, MAX_WISH_PHOTOS);
+      if (valid.length === 0) return [];
+      const uploaded = await Promise.all(valid.map(src => uploadImageToStorage(src, 'wishes')));
+      return uploaded.filter(Boolean);
+    }
+
+    function serializeWishImageUrls(urls = []) {
+      const clean = (urls || []).filter(u => typeof u === 'string' && u.trim());
+      if (clean.length === 0) return '';
+      if (clean.length === 1) return clean[0];
+      return JSON.stringify(clean);
+    }
+
+    function parseWishImageUrls(rawVal, fallbackImg) {
+      if (!rawVal || typeof rawVal !== 'string') return [fallbackImg];
+      const trimmed = rawVal.trim();
+      if (trimmed.startsWith('[')) {
+        try {
+          const parsed = JSON.parse(trimmed);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return parsed.filter(Boolean);
+          }
+        } catch (e) {}
+      }
+      return [trimmed];
     }
 
     let violationCount = 0;
@@ -1999,8 +2113,61 @@
     }
 
     // ==========================================
-    // 貼文作者專屬「編輯貼文」功能（其他人不可編輯）
+    // 貼文作者專屬「編輯貼文」功能（含相片增刪與打格仔）
     // ==========================================
+    let editPendingImages = [];
+    let isSavingEditedWish = false;
+
+    function renderEditWishPhotoGallery() {
+      const gallery = document.getElementById('editWishPhotoGallery');
+      if (!gallery) return;
+      if (!editPendingImages || editPendingImages.length === 0) {
+        gallery.innerHTML = `<div class="col-span-3 text-[11px] theme-muted py-2 text-center">未附加自訂相片（將使用預設封面）</div>`;
+        return;
+      }
+      gallery.innerHTML = editPendingImages.map((src, idx) => `
+        <div class="relative h-20 rounded-xl overflow-hidden border bg-slate-900" style="border-color: var(--border-color);">
+          <img src="${src}" onclick="openPhotoLightbox(editPendingImages, ${idx})" class="w-full h-full object-cover cursor-pointer" />
+          <div class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/75 text-[9px] font-bold text-white">#${idx + 1}</div>
+          <button type="button" onclick="openMosaicForPhoto(${idx}, 'edit')" class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-amber-500/90 text-black text-[9px] font-black shadow active:scale-90 transition" title="打格仔">
+            <i class="fa-solid fa-braille mr-0.5"></i>打格
+          </button>
+          <button type="button" onclick="removeEditWishPhotoAt(${idx})" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/80 text-rose-400 border border-rose-400/40 flex items-center justify-center text-[10px] shadow active:scale-90 transition" title="刪除此相片">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function removeEditWishPhotoAt(idx) {
+      editPendingImages.splice(idx, 1);
+      renderEditWishPhotoGallery();
+    }
+
+    function handleEditWishImageSelect(e) {
+      const files = Array.from((e.target && e.target.files) || []);
+      if (e.target) e.target.value = '';
+      if (files.length === 0) return;
+
+      const availableSlots = MAX_WISH_PHOTOS - editPendingImages.length;
+      if (availableSlots <= 0) {
+        showToast(`最多只可上傳 ${MAX_WISH_PHOTOS} 張相片`);
+        return;
+      }
+
+      const selected = files.slice(0, availableSlots);
+      Promise.all(selected.map(file => new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = ev => resolve(ev.target.result);
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(file);
+      }))).then(results => {
+        const valid = results.filter(Boolean);
+        editPendingImages = [...editPendingImages, ...valid];
+        renderEditWishPhotoGallery();
+      });
+    }
+
     function openEditWishModal(wishId) {
       const w = wishCards.find(x => x.id === wishId);
       if (!w) return;
@@ -2022,10 +2189,16 @@
       document.getElementById('editWishMeetup').value = w.meetup || 'HK';
       document.getElementById('editWishStory').value = w.story || '';
       document.getElementById('editWishDirectFps').checked = w.directFps !== false;
+
+      const existingImgs = Array.isArray(w.images) && w.images.length > 0 ? w.images : (w.image ? [w.image] : []);
+      editPendingImages = existingImgs.filter(u => u && !u.includes('images.unsplash.com/photo-1517245386807'));
+      renderEditWishPhotoGallery();
+
       openModal('editWishModal');
     }
 
     async function saveEditedWish() {
+      if (isSavingEditedWish) return;
       const wishId = document.getElementById('editWishId').value;
       const w = wishCards.find(x => x.id === wishId);
       if (!w) return;
@@ -2073,32 +2246,55 @@
         return;
       }
 
-      w.title = newTitle;
-      w.categoryKey = newCategory;
-      w.amount = newAmount;
-      w.meetup = newMeetup;
-      w.story = newStory;
-      w.directFps = newDirectFps;
-
-      matches.forEach(m => {
-        if (m && m.wishId === w.id) {
-          m.title = newTitle;
-          m.amount = newAmount;
-        }
-      });
-      saveMatchesLocal();
-
-      await syncWishToCloud(w);
-      closeModal('editWishModal');
-      renderMyPostedWishes();
-      renderExploreView();
-      renderMatchesList();
-      updateEmergencyBannerUI();
-
-      if (inspectingCardId === w.id && !document.getElementById('cardDetailModal')?.classList.contains('hidden')) {
-        openSpecificCardDetail(w.id);
+      const saveBtn = document.getElementById('saveEditedWishBtn');
+      isSavingEditedWish = true;
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.textContent = '上傳同步中...';
       }
-      showToast('貼文修改已儲存並同步');
+
+      try {
+        const uploadedUrls = await uploadWishImagesBatch(editPendingImages);
+        const fallbackImg = 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80';
+        const finalImgs = uploadedUrls.length > 0 ? uploadedUrls : [fallbackImg];
+
+        w.title = newTitle;
+        w.categoryKey = newCategory;
+        w.amount = newAmount;
+        w.meetup = newMeetup;
+        w.story = newStory;
+        w.directFps = newDirectFps;
+        w.hasReceipt = uploadedUrls.length > 0;
+        w.image = finalImgs[0];
+        w.images = finalImgs;
+
+        matches.forEach(m => {
+          if (m && m.wishId === w.id) {
+            m.title = newTitle;
+            m.amount = newAmount;
+          }
+        });
+        saveMatchesLocal();
+        saveLocalWishPhotosMap(wishCards);
+
+        await syncWishToCloud(w);
+        closeModal('editWishModal');
+        renderMyPostedWishes();
+        renderExploreView();
+        renderMatchesList();
+        updateEmergencyBannerUI();
+
+        if (inspectingCardId === w.id && !document.getElementById('cardDetailModal')?.classList.contains('hidden')) {
+          openSpecificCardDetail(w.id);
+        }
+        showToast('貼文修改已儲存並同步至雲端');
+      } finally {
+        isSavingEditedWish = false;
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.textContent = '儲存修改';
+        }
+      }
     }
 
     function renderMyPostedWishes() {
@@ -2424,7 +2620,7 @@
       reader.readAsDataURL(file);
     }
 
-    function confirmAvatarCrop() {
+    async function confirmAvatarCrop() {
       if (!cropImgEl || !cropImgEl.naturalWidth) return;
       const VP = 256;
       const OUT = 360;
@@ -2443,10 +2639,18 @@
       ctx.drawImage(cropImgEl, left * ratio, top * ratio, rw * ratio, rh * ratio);
 
       const croppedDataUrl = canvas.toDataURL('image/jpeg', 0.88);
-      userState.avatarUrl = croppedDataUrl;
-      saveUserState();
-      closeAvatarCropper();
-      showToast('頭像已更新');
+      const confirmBtn = document.getElementById('confirmAvatarCropBtn');
+      if (confirmBtn) { confirmBtn.disabled = true; confirmBtn.textContent = '上傳中...'; }
+
+      try {
+        const cloudAvatarUrl = await uploadImageToStorage(croppedDataUrl, 'avatars');
+        userState.avatarUrl = cloudAvatarUrl || croppedDataUrl;
+        saveUserState();
+        closeAvatarCropper();
+        showToast('頭像已更新並同步雲端');
+      } finally {
+        if (confirmBtn) { confirmBtn.disabled = false; confirmBtn.textContent = '確認使用'; }
+      }
     }
 
     function changeEquippedTitle(key) {
@@ -3399,7 +3603,7 @@
         <div class="relative h-20 rounded-xl overflow-hidden border bg-slate-900" style="border-color: var(--border-color);">
           <img src="${src}" onclick="openPhotoLightbox(pendingWishImages, ${idx})" class="w-full h-full object-cover cursor-pointer" />
           <div class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/75 text-[9px] font-bold text-white">#${idx + 1}</div>
-          <button type="button" onclick="openMosaicForPhoto(${idx})" class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-amber-500/90 text-black text-[9px] font-black shadow active:scale-90 transition" title="打格仔">
+          <button type="button" onclick="openMosaicForPhoto(${idx}, 'post')" class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-amber-500/90 text-black text-[9px] font-black shadow active:scale-90 transition" title="打格仔">
             <i class="fa-solid fa-braille mr-0.5"></i>打格
           </button>
           <button type="button" onclick="removeWishPhotoAt(${idx})" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/80 text-rose-400 border border-rose-400/40 flex items-center justify-center text-[10px] shadow active:scale-90 transition" title="刪除此相片">
@@ -3450,6 +3654,7 @@
     }
 
     let mosaicEditingIndex = null;
+    let mosaicEditingTarget = 'post';
     let mosaicBrushSize = 18;
     let mosaicDrawing = false;
     let mosaicHistory = [];
@@ -3465,16 +3670,19 @@
       if (label) label.textContent = String(num);
     }
 
-    function openMosaicForPhoto(idx) {
-      const src = pendingWishImages[idx];
+    function openMosaicForPhoto(idx, targetMode = 'post') {
+      const list = targetMode === 'edit' ? editPendingImages : pendingWishImages;
+      const src = list[idx];
       if (!src) return;
       mosaicEditingIndex = idx;
+      mosaicEditingTarget = targetMode;
       mosaicHistory = [];
       setMosaicBrushSize(6);
 
       const canvas = document.getElementById('mosaicCanvas');
       const ctx = canvas.getContext('2d');
       const img = new Image();
+      img.crossOrigin = 'anonymous';
       img.onload = () => {
         const maxDim = 900;
         let w = img.naturalWidth || img.width;
@@ -3602,8 +3810,13 @@
       const canvas = document.getElementById('mosaicCanvas');
       if (!canvas || mosaicEditingIndex === null) return;
       const resultUrl = canvas.toDataURL('image/jpeg', 0.88);
-      pendingWishImages[mosaicEditingIndex] = resultUrl;
-      renderWishPhotoGallery();
+      if (mosaicEditingTarget === 'edit') {
+        editPendingImages[mosaicEditingIndex] = resultUrl;
+        renderEditWishPhotoGallery();
+      } else {
+        pendingWishImages[mosaicEditingIndex] = resultUrl;
+        renderWishPhotoGallery();
+      }
       closeMosaicModal();
       showToast('已完成打格仔');
     }
@@ -3626,13 +3839,15 @@
     async function syncWishToCloud(wishObj) {
       if (!supabaseClient || !wishObj) return;
       const photosList = Array.isArray(wishObj.images) && wishObj.images.length > 0 ? wishObj.images : (wishObj.image ? [wishObj.image] : []);
+      const customUrls = photosList.filter(u => u && !u.includes('images.unsplash.com/photo-1517245386807'));
+      const serializedImg = wishObj.hasReceipt ? serializeWishImageUrls(customUrls) : '';
       const row = {
         id: wishObj.id,
         title: wishObj.title,
         category: wishObj.categoryKey,
         amount: wishObj.amount,
         story: wishObj.story,
-        image_url: photosList[0] || '',
+        image_url: serializedImg,
         meetup: wishObj.meetup || 'HK',
         cond_key: wishObj.condKey || 'cond_service',
         direct_fps: Boolean(wishObj.directFps),
@@ -3655,10 +3870,12 @@
         ? cachedPhotosMap[row.id]
         : null;
       const fallbackImg = 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80';
-      const mainImg = row.image_url || fallbackImg;
-      const imgs = (localExisting && Array.isArray(localExisting.images) && localExisting.images.length > 0)
-        ? localExisting.images
-        : (cachedImgs || [mainImg]);
+      const parsedCloudImgs = parseWishImageUrls(row.image_url, fallbackImg);
+      const imgs = (parsedCloudImgs && parsedCloudImgs[0] !== fallbackImg)
+        ? parsedCloudImgs
+        : ((localExisting && Array.isArray(localExisting.images) && localExisting.images.length > 0)
+            ? localExisting.images
+            : (cachedImgs || [fallbackImg]));
       const myUid = getCurrentUserId();
       const rowUid = row.author_id || '';
       const mineFlag = rowUid ? (rowUid === myUid) : (row.author_name === userState.name);
@@ -3725,7 +3942,9 @@
         .subscribe();
     }
 
-    function publishWish() {
+    let isPublishingWish = false;
+    async function publishWish() {
+      if (isPublishingWish) return;
       const blockingWish = getUnconfirmedBlockingWish();
       if (blockingWish) {
         updatePostLockBannerUI();
@@ -3787,46 +4006,62 @@
         isBoosted = true;
       }
 
-      const nowIso = new Date().toISOString();
-      const monthKey = getCurrentMonthKey(new Date(nowIso));
-      saveUserState();
+      const pubBtn = document.getElementById('publishWishBtn');
+      isPublishingWish = true;
+      if (pubBtn) {
+        pubBtn.disabled = true;
+        pubBtn.textContent = pendingWishImages.length > 0 ? '正上傳相片至雲端...' : '發佈中...';
+      }
 
-      const fallbackImg = 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80';
-      const photosList = pendingWishImages.length > 0 ? [...pendingWishImages] : [fallbackImg];
-      const hasUploadedImg = pendingWishImages.length > 0;
+      try {
+        const nowIso = new Date().toISOString();
+        const monthKey = getCurrentMonthKey(new Date(nowIso));
+        saveUserState();
 
-      const newWish = {
-        authorId: getCurrentUserId(),
-        id: 'w-' + Date.now(),
-        username: userState.anonMode ? 'Anonymous' : userState.name,
-        categoryKey, amount, boosted: isBoosted, hasReceipt: hasUploadedImg, directFps,
-        condKey, meetup, isMine: true, reserved: false, fulfilled: false,
-        monthKey, createdAt: nowIso,
-        title, story,
-        image: photosList[0],
-        images: photosList,
-        qas: []
-      };
+        const fallbackImg = 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80';
+        const uploadedUrls = await uploadWishImagesBatch(pendingWishImages);
+        const hasUploadedImg = uploadedUrls.length > 0;
+        const photosList = hasUploadedImg ? uploadedUrls : [fallbackImg];
 
-      wishCards.unshift(newWish);
-      saveLocalWishPhotosMap(wishCards);
-      syncWishToCloud(newWish);
+        const newWish = {
+          authorId: getCurrentUserId(),
+          id: 'w-' + Date.now(),
+          username: userState.anonMode ? 'Anonymous' : userState.name,
+          categoryKey, amount, boosted: isBoosted, hasReceipt: hasUploadedImg, directFps,
+          condKey, meetup, isMine: true, reserved: false, fulfilled: false,
+          monthKey, createdAt: nowIso,
+          title, story,
+          image: photosList[0],
+          images: photosList,
+          qas: []
+        };
 
-      document.getElementById('wishTitle').value = '';
-      document.getElementById('wishAmount').value = '';
-      document.getElementById('wishMeetup').value = '';
-      document.getElementById('wishStory').value = '';
-      document.getElementById('wishTruthCheckbox').checked = false;
-      clearWishImage();
-      selectedPostBoost = 'free';
-      renderPostBoostOptions();
-      renderMyPostedWishes();
-      updateEmergencyBannerUI();
-      updatePostLockBannerUI();
+        wishCards.unshift(newWish);
+        saveLocalWishPhotosMap(wishCards);
+        await syncWishToCloud(newWish);
 
-      switchTab('discover');
-      filterCategory(categoryKey === 'cat_secondhand' ? 'cat_secondhand' : 'cat_all');
-      showToast('已發佈並同步至雲端');
+        document.getElementById('wishTitle').value = '';
+        document.getElementById('wishAmount').value = '';
+        document.getElementById('wishMeetup').value = '';
+        document.getElementById('wishStory').value = '';
+        document.getElementById('wishTruthCheckbox').checked = false;
+        clearWishImage();
+        selectedPostBoost = 'free';
+        renderPostBoostOptions();
+        renderMyPostedWishes();
+        updateEmergencyBannerUI();
+        updatePostLockBannerUI();
+
+        switchTab('discover');
+        filterCategory(categoryKey === 'cat_secondhand' ? 'cat_secondhand' : 'cat_all');
+        showToast('已發佈並同步至雲端');
+      } finally {
+        isPublishingWish = false;
+        if (pubBtn) {
+          pubBtn.disabled = false;
+          pubBtn.textContent = t('post_btn');
+        }
+      }
     }
 
     const PAID_GIFTS = [
@@ -4447,20 +4682,24 @@
 
     function sendChatPhoto(e) {
       const file = e.target.files[0];
+      if (e.target) e.target.value = '';
       if (!file || !activeMatchId) return;
       const reader = new FileReader();
-      reader.onload = ev => {
+      reader.onload = async ev => {
         const m = matches.find(x => x.id === activeMatchId);
+        if (!m) return;
+        showToast('正上傳相片至雲端...');
+        const cloudUrl = await uploadImageToStorage(ev.target.result, 'chat');
         const sentMsg = {
           senderId: getCurrentUserId(),
           sender: 'me',
           type: 'image',
-          url: ev.target.result,
+          url: cloudUrl || ev.target.result,
           createdAt: Date.now()
         };
         m.messages.push(sentMsg);
         saveMatchesLocal();
-        syncChatMessageToCloud(m, sentMsg);
+        await syncChatMessageToCloud(m, sentMsg);
         renderChatMessages();
       };
       reader.readAsDataURL(file);
@@ -4582,8 +4821,9 @@
       openModal('confirmFulfillModal');
     }
 
-    function sendFulfillProofCard() {
-      if (!activeMatchId) return;
+    let isSendingFulfillProof = false;
+    async function sendFulfillProofCard() {
+      if (isSendingFulfillProof || !activeMatchId) return;
       const m = matches.find(x => x.id === activeMatchId);
       if (!m) return;
       const w = wishCards.find(c => c.id === m.wishId);
@@ -4597,27 +4837,40 @@
       const check = scanContentSafety(note, 'chat');
       if (!check.safe) { showToast(check.msg); return; }
 
-      const myUid = getCurrentUserId();
-      const proofId = 'fp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
-      const sentMsg = {
-        senderId: myUid,
-        donorId: myUid,
-        proofId: proofId,
-        categoryKey: (w && w.categoryKey) || '',
-        sender: 'me',
-        type: 'fulfill_proof',
-        note: note || '已直接支付官方帳單／完成圓夢資助，請核對確認',
-        url: pendingFulfillProofImg || '',
-        status: 'pending',
-        createdAt: Date.now()
-      };
-      m.messages.push(sentMsg);
-      saveMatchesLocal();
-      syncChatMessageToCloud(m, sentMsg);
-      closeModal('confirmFulfillModal');
-      renderChatMessages();
-      updatePostLockBannerUI();
-      showToast('已發送圓夢憑證卡，待許願者確認收妥後即計入你的累計圓夢');
+      const sendBtn = document.getElementById('sendFulfillProofBtn');
+      isSendingFulfillProof = true;
+      if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = '上傳憑證中...'; }
+
+      try {
+        const uploadedProofUrl = pendingFulfillProofImg
+          ? await uploadImageToStorage(pendingFulfillProofImg, 'proofs')
+          : '';
+
+        const myUid = getCurrentUserId();
+        const proofId = 'fp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+        const sentMsg = {
+          senderId: myUid,
+          donorId: myUid,
+          proofId: proofId,
+          categoryKey: (w && w.categoryKey) || '',
+          sender: 'me',
+          type: 'fulfill_proof',
+          note: note || '已直接支付官方帳單／完成圓夢資助，請核對確認',
+          url: uploadedProofUrl || pendingFulfillProofImg || '',
+          status: 'pending',
+          createdAt: Date.now()
+        };
+        m.messages.push(sentMsg);
+        saveMatchesLocal();
+        await syncChatMessageToCloud(m, sentMsg);
+        closeModal('confirmFulfillModal');
+        renderChatMessages();
+        updatePostLockBannerUI();
+        showToast('已發送圓夢憑證卡，待許願者確認收妥後即計入你的累計圓夢');
+      } finally {
+        isSendingFulfillProof = false;
+        if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = '發送圓夢憑證卡並通知對方確認'; }
+      }
     }
 
     async function confirmFulfillProofCard(msgIdx) {
