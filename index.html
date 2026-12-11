@@ -2,7 +2,7 @@
 <html lang="zh-HK">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>SwipeWish HK</title>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
@@ -6434,13 +6434,23 @@
     let isOrientationResetting = false;
 
     function resetShellLayoutAfterTurn() {
+      // 1. 強制將視口捲動與縮放座標歸零，解決 iOS 橫轉直點擊偏移
+      window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+
       const shell = document.getElementById('appShell');
       if (shell) {
         shell.style.height = '';
         shell.style.bottom = '';
         shell.style.width = '';
         shell.style.maxWidth = '';
+        // 強制觸發 WebKit 重新計算點擊命中區（Hit-Testing Layer）
+        shell.style.transform = 'translateZ(0)';
+        void shell.offsetHeight;
+        shell.style.transform = '';
       }
+
       const scrollArea = document.getElementById('mainScrollArea');
       if (scrollArea) {
         scrollArea.style.overflow = '';
@@ -6454,6 +6464,10 @@
       cropDragging = false;
       mosaicDrawing = false;
 
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
+
       const topCard = document.getElementById('topSwipeCard');
       if (topCard) {
         topCard.classList.remove('dragging');
@@ -6463,22 +6477,22 @@
 
       resetShellLayoutAfterTurn();
 
-      requestAnimationFrame(() => {
+      setTimeout(() => {
         resetShellLayoutAfterTurn();
         if (typeof renderExploreView === 'function') renderExploreView();
         isOrientationResetting = false;
-      });
+      }, 150);
     }
 
     resetShellLayoutAfterTurn();
     window.addEventListener('orientationchange', () => {
       clearTimeout(window._swOrientTimer);
-      window._swOrientTimer = setTimeout(handleOrientationChangeSafely, 240);
+      window._swOrientTimer = setTimeout(handleOrientationChangeSafely, 200);
     }, { passive: true });
 
     window.addEventListener('resize', () => {
       clearTimeout(window._swResizeTimer);
-      window._swResizeTimer = setTimeout(handleOrientationChangeSafely, 240);
+      window._swResizeTimer = setTimeout(handleOrientationChangeSafely, 200);
     }, { passive: true });
 
     if (!localStorage.getItem(ONBOARDING_SEEN_KEY)) {
