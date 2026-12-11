@@ -5066,35 +5066,34 @@
       } catch (e) {}
     }
 
-    function creditPatronForConfirmedFulfill(matchObj, proofMsg) {
-      if (!matchObj || !proofMsg || proofMsg.type !== 'fulfill_proof' || proofMsg.status !== 'confirmed') return false;
-      const proofId = proofMsg.proofId || proofMsg._cloudId;
-      if (!proofId) return false;
+    -- 1. 新增本週圓夢次數欄位及排序索引
+alter table public.patron_stats
+add column if not exists weekly_count integer not null default 0;
 
-      const myUid = getCurrentUserId();
-      const donorId = proofMsg.donorId || proofMsg.senderId || (proofMsg.sender === 'me' ? myUid : '');
-      if (!donorId || donorId !== myUid) return false;
+create index if not exists idx_patron_stats_weekly
+on public.patron_stats (weekly_count desc, completed_count desc, updated_at desc);
 
-      const relatedWish = wishCards.find(c => c.id === matchObj.wishId);
-      if (isWishCardOwner(relatedWish)) return false;
+-- 2. 先按需要同步或設定初始數值（例如將現有 completed_count 寫入 weekly_count）
+update public.patron_stats
+set weekly_count = completed_count,
+    updated_at = now()
+where completed_count > 0;
 
-      const credited = getCreditedFulfillIds();
-      if (credited.has(String(proofId))) return false;
+-- 3. 如果你今次執行嘅目的係要「清零重計」，先保留下面呢段；如果唔想清零，就刪走下面呢個 update
+update public.patron_stats
+set weekly_count = 0,
+    updated_at = now();
 
-      markFulfillCredited(proofId);
-      userState.completedCount = (Number(userState.completedCount) || 0) + 1;
-      const catKey = proofMsg.categoryKey || (relatedWish && relatedWish.categoryKey) || '';
-      if (catKey && userState.categoryStats && Object.prototype.hasOwnProperty.call(userState.categoryStats, catKey)) {
-        userState.categoryStats[catKey] = (Number(userState.categoryStats[catKey]) || 0) + 1;
-      }
-      saveUserState();
-      syncPatronStatsToCloud();
-      publishGratitudeWallEntry(matchObj, relatedWish);
-      renderHonorCards();
-      renderLeaderboard();
-      showToast(`雙方已確認圓夢！你嘅累計圓夢已更新為 ${userState.completedCount} 次`);
-      return true;
-    }
+-- 4. 最後查返成個榜單出嚟核對
+select
+  user_id,
+  display_name,
+  title_key,
+  completed_count,
+  weekly_count,
+  updated_at
+from public.patron_stats
+order by weekly_count desc, completed_count desc, updated_at desc;
 
     function scanMatchesForPatronCredits() {
       (matches || []).forEach(m => {
