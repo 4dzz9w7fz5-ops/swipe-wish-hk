@@ -5464,7 +5464,7 @@
 
       const top3 = rows.slice(0, 3);
       const podiumOrder = [top3[1], top3[0], top3[2]];
-      const podiumHeights = ['h-24', 'h-28 tier-gold', 'h-20'];
+      const podiumHeights = ['min-h-[104px]', 'min-h-[120px] tier-gold', 'min-h-[96px]'];
       const podiumRanks = ['2', '1', '3'];
       const podiumColors = ['text-slate-300', 'text-amber-400', 'text-amber-600'];
 
@@ -5472,11 +5472,11 @@
         if (!p) return `<div></div>`;
         const crestTitle = t(p.title_key || 'title_novice');
         return `
-          <div class="glass-card rounded-2xl p-2.5 ${podiumHeights[idx]} flex flex-col items-center justify-center text-center space-y-1">
-            <span class="text-xs font-black ${podiumColors[idx]}">#${podiumRanks[idx]}</span>
-            <div class="text-[11px] font-bold truncate w-full">${p.display_name || '伯樂'}</div>
-            <div class="text-[9px] theme-accent-text truncate w-full">${crestTitle}</div>
-            <div class="text-[10px] font-black text-white">${p.completed_count} 次</div>
+          <div class="glass-card rounded-2xl px-1.5 py-2.5 ${podiumHeights[idx]} flex flex-col items-center justify-center text-center space-y-0.5 overflow-hidden min-w-0">
+            <span class="text-xs font-black leading-tight ${podiumColors[idx]}">#${podiumRanks[idx]}</span>
+            <div class="text-[11px] font-bold leading-tight break-words w-full">${p.display_name || '伯樂'}</div>
+            <div class="text-[9px] leading-tight theme-accent-text break-words w-full">${crestTitle}</div>
+            <div class="text-[10px] font-black leading-tight text-white pt-0.5">${p.completed_count} 次</div>
           </div>
         `;
       }).join('');
