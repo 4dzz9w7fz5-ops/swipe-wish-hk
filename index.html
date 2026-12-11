@@ -63,11 +63,23 @@
       left: 0;
       right: 0;
       bottom: 0;
+      width: 100%;
+      max-width: 28rem;
+      height: 100%;
+      height: 100dvh;
+      margin: 0 auto;
       display: flex;
       flex-direction: column;
-      max-width: 28rem;
-      margin: 0 auto;
       z-index: 10;
+      overflow: hidden;
+    }
+
+    #appShell > header,
+    #appShell > nav {
+      flex-shrink: 0;
+      position: relative;
+      z-index: 40;
+      pointer-events: auto;
     }
 
     #mainScrollArea {
@@ -6420,21 +6432,18 @@
     loadSavedLoginCredentials();
 
     let isOrientationResetting = false;
-    let lastViewportHeight = 0;
 
-    function syncShellViewportHeight() {
+    function resetShellLayoutAfterTurn() {
       const shell = document.getElementById('appShell');
-      if (!shell) return;
-      const vh = Math.round(
-        (window.visualViewport && window.visualViewport.height) ||
-        window.innerHeight ||
-        document.documentElement.clientHeight ||
-        0
-      );
-      if (vh > 0 && vh !== lastViewportHeight) {
-        lastViewportHeight = vh;
-        shell.style.height = vh + 'px';
-        shell.style.bottom = 'auto';
+      if (shell) {
+        shell.style.height = '';
+        shell.style.bottom = '';
+        shell.style.width = '';
+        shell.style.maxWidth = '';
+      }
+      const scrollArea = document.getElementById('mainScrollArea');
+      if (scrollArea) {
+        scrollArea.style.overflow = '';
       }
     }
 
@@ -6452,23 +6461,24 @@
         topCard.style.opacity = '1';
       }
 
-      syncShellViewportHeight();
+      resetShellLayoutAfterTurn();
 
       requestAnimationFrame(() => {
+        resetShellLayoutAfterTurn();
         if (typeof renderExploreView === 'function') renderExploreView();
         isOrientationResetting = false;
       });
     }
 
-    syncShellViewportHeight();
+    resetShellLayoutAfterTurn();
     window.addEventListener('orientationchange', () => {
       clearTimeout(window._swOrientTimer);
-      window._swOrientTimer = setTimeout(handleOrientationChangeSafely, 220);
+      window._swOrientTimer = setTimeout(handleOrientationChangeSafely, 240);
     }, { passive: true });
 
     window.addEventListener('resize', () => {
       clearTimeout(window._swResizeTimer);
-      window._swResizeTimer = setTimeout(handleOrientationChangeSafely, 220);
+      window._swResizeTimer = setTimeout(handleOrientationChangeSafely, 240);
     }, { passive: true });
 
     if (!localStorage.getItem(ONBOARDING_SEEN_KEY)) {
