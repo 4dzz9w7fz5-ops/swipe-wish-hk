@@ -321,15 +321,6 @@
       animation: serverBannerSlide 4.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    .voice-bar { display: inline-block; width: 3px; height: 10px; border-radius: 2px; background: currentColor; opacity: 0.6; transition: height 0.15s ease; }
-    .voice-playing .voice-bar { animation: eqBounce 0.55s ease-in-out infinite alternate; opacity: 1; }
-    .voice-playing .voice-bar:nth-child(2) { animation-delay: 0.1s; }
-    .voice-playing .voice-bar:nth-child(3) { animation-delay: 0.2s; }
-    .voice-playing .voice-bar:nth-child(4) { animation-delay: 0.3s; }
-    .voice-playing .voice-bar:nth-child(5) { animation-delay: 0.15s; }
-    .voice-playing .voice-bar:nth-child(6) { animation-delay: 0.25s; }
-    @keyframes eqBounce { from { height: 4px; } to { height: 15px; } }
-
     .pt-header-safe { padding-top: calc(env(safe-area-inset-top, 0px) + 12px); }
     .pb-nav-safe { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -342,6 +333,100 @@
     <div class="astrolabe-ring"></div>
     <div class="astrolabe-ring-inner"></div>
     <div id="beastArtLayer"></div>
+  </div>
+
+  <!-- ==========================================
+       獨立全屏登入 / 註冊專頁（未登入或登出後自動顯示）
+       ========================================== -->
+  <div id="authLandingPage" class="fixed inset-0 z-[9980] overflow-y-auto no-scrollbar flex flex-col justify-between max-w-md mx-auto px-5 pt-header-safe pb-8" style="background-color: var(--bg-main);">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-xl theme-accent-bg flex items-center justify-center font-black text-xs shadow">SW</div>
+        <span class="font-bold text-sm tracking-tight">SwipeWish HK</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="cycleLanguage()" class="px-2.5 py-1 rounded-lg glass-elevated text-[11px] font-semibold flex items-center gap-1">
+          <i class="fa-solid fa-globe theme-accent-text"></i>
+          <span id="landingLangLabel">繁</span>
+        </button>
+        <button type="button" onclick="openModal('philosophyModal')" class="px-2.5 py-1 rounded-lg glass-elevated text-[11px] font-semibold flex items-center gap-1">
+          <i class="fa-solid fa-compass theme-accent-text"></i>
+          <span>理念</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="my-auto py-5 space-y-5">
+      <div class="text-center space-y-2.5">
+        <div class="w-20 h-20 rounded-3xl theme-accent-bg flex items-center justify-center font-black text-3xl tracking-wider mx-auto shadow-2xl">
+          SW
+        </div>
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full crest-pill text-[10px] font-bold text-amber-300">
+          <i class="fa-solid fa-shield-halved text-amber-400"></i>
+          <span>零資金託管 · 官方 FPS 直付核實</span>
+        </div>
+        <h2 class="text-xl font-black tracking-tight">讓真實才華與迫切需要被看見</h2>
+        <p class="text-xs theme-muted leading-relaxed px-2">
+          香港點對點伯樂圓夢社群 · 登入後即可發佈心願、核實單據及進行 1 對 1 安全協商
+        </p>
+      </div>
+
+      <div class="glass-card rounded-3xl p-5 space-y-3.5">
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl glass-elevated">
+          <button type="button" id="landingTabLogin" onclick="switchLandingAuthMode('login')" class="py-2 rounded-lg text-xs font-black theme-accent-bg transition">登入帳號</button>
+          <button type="button" id="landingTabSignup" onclick="switchLandingAuthMode('signup')" class="py-2 rounded-lg text-xs font-bold theme-muted transition">註冊新帳號</button>
+        </div>
+
+        <div id="landingNickWrap" class="hidden">
+          <label class="block text-[11px] font-semibold mb-1 theme-muted">顯示暱稱</label>
+          <input id="landingAuthNickname" type="text" maxlength="24" placeholder="例如：熱心伯樂 / 城大同學" class="w-full px-3.5 py-2.5 rounded-xl glass-elevated text-xs focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold mb-1 theme-muted">電郵地址</label>
+          <input id="landingAuthEmail" type="email" placeholder="name@example.com" class="w-full px-3.5 py-2.5 rounded-xl glass-elevated text-xs focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold mb-1 theme-muted">密碼（至少 6 位）</label>
+          <input id="landingAuthPassword" type="password" placeholder="請輸入密碼" onkeydown="if(event.key==='Enter') submitLandingAuth()" class="w-full px-3.5 py-2.5 rounded-xl glass-elevated text-xs focus:outline-none" />
+        </div>
+
+        <button type="button" id="landingAuthSubmitBtn" onclick="submitLandingAuth()" class="w-full py-3 rounded-xl theme-accent-bg font-black text-xs shadow-lg active:scale-98 transition">
+          立即登入
+        </button>
+
+        <div class="relative flex py-1 items-center">
+          <div class="flex-grow border-t" style="border-color: var(--border-color);"></div>
+          <span class="shrink mx-3 text-[10px] theme-muted">或使用第三方帳號繼續</span>
+          <div class="flex-grow border-t" style="border-color: var(--border-color);"></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="socialLogin('apple')" class="py-2.5 rounded-xl bg-white text-black font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
+            <i class="fa-brands fa-apple text-sm"></i><span>Apple</span>
+          </button>
+          <button type="button" onclick="socialLogin('google')" class="py-2.5 rounded-xl bg-white text-slate-800 border border-slate-200 font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+              <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+            </svg>
+            <span>Google</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="text-center space-y-2">
+        <button type="button" onclick="enterGuestBrowseMode()" class="text-xs font-bold theme-accent-text underline">
+          先以訪客身份瀏覽公開心願 →
+        </button>
+        <p class="text-[10px] theme-muted">
+          繼續即代表同意 <button type="button" onclick="openModal('termsModal')" class="underline">香港法律合規及免責條款</button>
+        </p>
+      </div>
+    </div>
   </div>
 
   <div id="globalServerBanner" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[10000] w-[94%] max-w-sm px-4 py-3 rounded-2xl tier-blackgold text-amber-300 shadow-2xl flex items-center gap-3">
@@ -781,7 +866,7 @@
     </nav>
   </div>
 
-  <!-- 彈窗：貼文作者專屬編輯視窗（含增刪／打格仔換相） -->
+  <!-- 彈窗：貼文作者專屬編輯視窗 -->
   <div id="editWishModal" class="hidden fixed inset-0 z-[9995] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass-card rounded-3xl max-w-sm w-full p-5 space-y-3.5 max-h-[88vh] overflow-y-auto no-scrollbar">
       <div class="flex items-center justify-between">
@@ -964,7 +1049,7 @@
     </div>
   </div>
 
-  <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="authModal" class="hidden fixed inset-0 z-[9985] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card rounded-3xl max-w-sm w-full p-5 space-y-3.5">
       <div class="flex items-center justify-between">
         <h3 class="font-bold text-base" data-i18n="auth_title">登入 / 註冊 SwipeWish HK</h3>
@@ -1451,6 +1536,85 @@
     let supabaseClient = null;
     if (SUPABASE_URL.startsWith('http') && SUPABASE_KEY.startsWith('sb_')) {
       supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    }
+
+    // ==========================================
+    // 獨立全屏登入頁控制（未登入或登出後自動開啟）
+    // ==========================================
+    let landingAuthMode = 'login';
+    let guestBrowseAllowed = false;
+
+    function switchLandingAuthMode(mode) {
+      landingAuthMode = mode === 'signup' ? 'signup' : 'login';
+      const loginBtn = document.getElementById('landingTabLogin');
+      const signupBtn = document.getElementById('landingTabSignup');
+      const nickWrap = document.getElementById('landingNickWrap');
+      const submitBtn = document.getElementById('landingAuthSubmitBtn');
+
+      if (loginBtn) {
+        loginBtn.className = landingAuthMode === 'login'
+          ? 'py-2 rounded-lg text-xs font-black theme-accent-bg transition'
+          : 'py-2 rounded-lg text-xs font-bold theme-muted transition';
+      }
+      if (signupBtn) {
+        signupBtn.className = landingAuthMode === 'signup'
+          ? 'py-2 rounded-lg text-xs font-black theme-accent-bg transition'
+          : 'py-2 rounded-lg text-xs font-bold theme-muted transition';
+      }
+      if (nickWrap) {
+        nickWrap.classList.toggle('hidden', landingAuthMode !== 'signup');
+      }
+      if (submitBtn) {
+        submitBtn.textContent = landingAuthMode === 'signup' ? '立即註冊並進入' : '立即登入';
+      }
+    }
+
+    function showAuthLandingPage() {
+      guestBrowseAllowed = false;
+      const page = document.getElementById('authLandingPage');
+      if (page) page.classList.remove('hidden');
+      const langEl = document.getElementById('landingLangLabel');
+      const mainLangEl = document.getElementById('langLabel');
+      if (langEl && mainLangEl) langEl.textContent = mainLangEl.textContent;
+    }
+
+    function hideAuthLandingPage() {
+      const page = document.getElementById('authLandingPage');
+      if (page) page.classList.add('hidden');
+    }
+
+    function enterGuestBrowseMode() {
+      guestBrowseAllowed = true;
+      hideAuthLandingPage();
+      switchTab('discover');
+      showToast('已進入訪客瀏覽模式，發單或對話前需先登入');
+    }
+
+    async function submitLandingAuth() {
+      const nickInput = document.getElementById('landingAuthNickname');
+      const emailInput = document.getElementById('landingAuthEmail');
+      const pwdInput = document.getElementById('landingAuthPassword');
+
+      document.getElementById('authNickname').value = nickInput ? nickInput.value : '';
+      document.getElementById('authEmail').value = emailInput ? emailInput.value : '';
+      document.getElementById('authPassword').value = pwdInput ? pwdInput.value : '';
+
+      const submitBtn = document.getElementById('landingAuthSubmitBtn');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-60');
+        submitBtn.textContent = landingAuthMode === 'signup' ? '註冊中...' : '登入中...';
+      }
+
+      try {
+        await handleAuth(landingAuthMode);
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.classList.remove('opacity-60');
+          submitBtn.textContent = landingAuthMode === 'signup' ? '立即註冊並進入' : '立即登入';
+        }
+      }
     }
 
     function dataUrlToJpegBlob(dataUrl, maxDim = 1280, quality = 0.84) {
@@ -2421,6 +2585,11 @@
     }
 
     async function submitPublicQA() {
+      if (!userState || !userState.isLoggedIn) {
+        showAuthLandingPage();
+        showToast('請先登入先可以公開提問');
+        return;
+      }
       const input = document.getElementById('qaInput');
       const raw = input.value.trim();
       if (!raw || !inspectingCardId) return;
@@ -3954,6 +4123,11 @@
     let isPublishingWish = false;
     async function publishWish() {
       if (isPublishingWish) return;
+      if (!userState || !userState.isLoggedIn) {
+        showAuthLandingPage();
+        showToast('請先登入先可以發佈心願單');
+        return;
+      }
       const blockingWish = getUnconfirmedBlockingWish();
       if (blockingWish) {
         updatePostLockBannerUI();
@@ -4251,6 +4425,11 @@
 
     function createMatchAndOpenChat(card) {
       if (!card) return;
+      if (!userState || !userState.isLoggedIn) {
+        showAuthLandingPage();
+        showToast('請先登入先可以開始 1 對 1 對話');
+        return;
+      }
       let existing = matches.find(m => m.wishId === card.id);
       if (!existing) {
         existing = {
@@ -4994,9 +5173,6 @@
       grid.innerHTML = cardsHtml.join('');
     }
 
-    // ==========================================
-    // Step 5: 雲端全港伯樂榜 + 圓夢感謝牆真實同步
-    // ==========================================
     let cloudLeaderboardData = [];
     let gratitudeWallData = [];
     let honorRealtimeChannel = null;
@@ -5256,6 +5432,7 @@
 
         saveUserState();
         syncHeaderAuthButton(true);
+        hideAuthLandingPage();
         closeModal('authModal');
         loadWishesFromCloud();
         if ((Number(userState.completedCount) || 0) > 0) syncPatronStatsToCloud();
@@ -5295,7 +5472,7 @@
         showToast(`已登入：${userState.name}`);
         return;
       }
-      openModal('authModal');
+      showAuthLandingPage();
     }
 
     function applySessionToUserState(session) {
@@ -5311,6 +5488,7 @@
       }
       saveUserState();
       syncHeaderAuthButton(true);
+      hideAuthLandingPage();
       closeModal('authModal');
       loadWishesFromCloud();
       return true;
@@ -5323,20 +5501,30 @@
           userState.isLoggedIn = false;
           saveUserState();
           syncHeaderAuthButton(false);
+          if (!guestBrowseAllowed) showAuthLandingPage();
         }
       });
 
       supabaseClient.auth.getSession().then(({ data }) => {
-        if (data && data.session && data.session.user) applySessionToUserState(data.session);
-        else syncHeaderAuthButton(!!userState.isLoggedIn);
+        if (data && data.session && data.session.user) {
+          applySessionToUserState(data.session);
+        } else {
+          userState.isLoggedIn = false;
+          syncHeaderAuthButton(false);
+          showAuthLandingPage();
+        }
       });
     } else {
       syncHeaderAuthButton(!!userState.isLoggedIn);
+      if (!userState.isLoggedIn) showAuthLandingPage();
+      else hideAuthLandingPage();
     }
 
     function applyFullLanguage() {
       const dict = I18N[currentLang] || I18N['zh-HK'];
       document.getElementById('langLabel').textContent = dict.label;
+      const landingLangEl = document.getElementById('landingLangLabel');
+      if (landingLangEl) landingLangEl.textContent = dict.label;
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
         if (dict[key]) el.textContent = dict[key];
@@ -5370,6 +5558,12 @@
     }
 
     function switchTab(tabName) {
+      if ((tabName === 'post' || tabName === 'chat' || tabName === 'profile') && (!userState || !userState.isLoggedIn)) {
+        showAuthLandingPage();
+        showToast('請先登入或註冊帳號');
+        return;
+      }
+
       ['discover', 'post', 'chat', 'badges', 'profile'].forEach(t => {
         document.getElementById('tab-' + t).classList.add('hidden');
       });
@@ -5551,6 +5745,7 @@
       syncHeaderAuthButton(false);
       loadWishesFromCloud();
       document.getElementById('settingsModal').classList.add('hidden');
+      showAuthLandingPage();
       showToast('已安全登出');
     }
 
