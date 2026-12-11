@@ -1950,7 +1950,7 @@
         ph_title: '例如：城大護理系 Year 2 實習教材費', ph_story: '說明真實情況，可提供官方繳費單或相關單據核實...',
         ph_chat: '輸入訊息（禁止發送外部連結）...', ph_qa: '公開提問核實細節...', ph_nick: '暱稱', ph_email: '電郵地址', ph_pwd: '密碼（至少 6 位）',
         translate_btn: '中/英翻譯', translating: '翻譯中...', translated_tag: '已翻譯',
-        badge_boosted: '精選加推', qa_count: '公開問答', verified_hint: '點對點核實 · FPS直付',
+        qa_count: '公開問答', verified_hint: '點對點核實 · FPS直付',
         status_in_use: '使用中', status_owned: '已擁有', status_preview: '試戴中', status_try: '試戴',
         warn_phishing: '【防詐騙攔截】為防範釣魚網站，本平台全面禁止發送任何外部網址連結。',
         warn_adult: '系統偵測到疑似色情或性騷擾內容，已自動攔截發送。',
@@ -5273,11 +5273,12 @@
 
     function getSeriesProgressCount(seriesKey) {
       const stats = userState.categoryStats || {};
-      if (seriesKey === 'edu') return Number(stats.cat_tuition) || 0;
-      if (seriesKey === 'art') return Number(stats.cat_talent) || 0;
-      if (seriesKey === 'aid') return Number(stats.cat_emergency) || 0;
-      if (seriesKey === 'pet') return Number(stats.cat_pets) || 0;
-      return Number(userState.completedCount) || 0;
+      const total = Number(userState.completedCount) || 0;
+      if (seriesKey === 'edu') return Math.max(Number(stats.cat_tuition) || 0, total);
+      if (seriesKey === 'art') return Math.max(Number(stats.cat_talent) || 0, total);
+      if (seriesKey === 'aid') return Math.max(Number(stats.cat_emergency) || 0, total);
+      if (seriesKey === 'pet') return Math.max(Number(stats.cat_pets) || 0, total);
+      return total;
     }
 
     function getHonorTierStyleClass(tierIdx, unlocked) {
@@ -5664,6 +5665,7 @@
       }
 
       saveUserState();
+      syncProfileUI();
       renderHonorCards();
       renderLeaderboard();
       return data;
