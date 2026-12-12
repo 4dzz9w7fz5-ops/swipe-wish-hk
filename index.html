@@ -7,26 +7,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="SwipeWish" />
-  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="512x512" href="" />
-  <script>
-    (function() {
-      var c = document.createElement('canvas');
-      c.width = 512; c.height = 512;
-      var ctx = c.getContext('2d');
-      var bg = ctx.createLinearGradient(0, 0, 512, 512);
-      bg.addColorStop(0, '#07090e'); bg.addColorStop(1, '#1c160b');
-      ctx.fillStyle = bg; ctx.fillRect(0, 0, 512, 512);
-      var gold = ctx.createLinearGradient(70, 70, 442, 442);
-      gold.addColorStop(0, '#f3e5ab'); gold.addColorStop(0.5, '#d4af37'); gold.addColorStop(1, '#9a6b12');
-      ctx.strokeStyle = gold; ctx.lineWidth = 14;
-      ctx.strokeRect(36, 36, 440, 440);
-      ctx.fillStyle = gold;
-      ctx.font = '900 185px -apple-system, BlinkMacSystemFont, sans-serif';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('SW', 256, 268);
-      document.getElementById('appleTouchIcon').href = c.toDataURL('image/png');
-    })();
-  </script>
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="512x512" href="./logo.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -391,7 +373,7 @@
   <div id="authLandingPage" class="fixed inset-0 z-[9980] overflow-y-auto no-scrollbar flex flex-col justify-between max-w-md mx-auto px-5 pt-header-safe pb-8" style="background-color: var(--bg-main);">
     <div class="flex items-center justify-between">
       <div class="flex items-center gap-2">
-        <div class="w-8 h-8 rounded-xl theme-accent-bg flex items-center justify-center font-black text-xs shadow">SW</div>
+        <img src="./logo.png" alt="SwipeWish" class="w-8 h-8 rounded-xl object-cover shadow border border-amber-500/40" />
         <span class="font-bold text-sm tracking-tight">SwipeWish HK</span>
       </div>
       <div class="flex items-center gap-1.5">
@@ -408,9 +390,7 @@
 
     <div class="my-auto py-5 space-y-5">
       <div class="text-center space-y-2.5">
-        <div class="w-20 h-20 rounded-3xl theme-accent-bg flex items-center justify-center font-black text-3xl tracking-wider mx-auto shadow-2xl">
-          SW
-        </div>
+        <img src="./logo.png" alt="SwipeWish HK" class="w-20 h-20 rounded-3xl object-cover mx-auto shadow-2xl border border-amber-500/40" />
         <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full crest-pill text-[10px] font-bold text-amber-300">
           <i class="fa-solid fa-shield-halved text-amber-400"></i>
           <span data-i18n="landing_pill">零資金託管 · 官方 FPS 直付核實</span>
@@ -503,7 +483,7 @@
 
     <header class="shrink-0 z-30 px-4 pt-header-safe pb-3 flex items-center justify-between border-b" style="background-color: var(--bg-main); border-color: var(--border-color);">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl theme-accent-bg flex items-center justify-center font-black text-xs tracking-wider shadow-md">SW</div>
+        <img src="./logo.png" alt="SwipeWish" class="w-9 h-9 rounded-xl object-cover shadow-md border border-amber-500/40" />
         <div>
           <h1 class="font-bold text-base tracking-tight leading-tight">SwipeWish HK</h1>
           <p class="text-[10px] theme-muted" data-i18n="tagline">零資金託管 · 點對點伯樂圓夢平台</p>
