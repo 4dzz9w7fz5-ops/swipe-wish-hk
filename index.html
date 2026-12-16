@@ -6854,8 +6854,28 @@
       renderOnboardingStep();
     }
 
-    ensureWeeklyResetState();
+   ensureWeeklyResetState();
     let currentPostMode = 'wish';
+    const POST_MODE_OPTIONS = {
+      wish: [
+        { value: 'cat_secondhand', label: '一般心願' },
+        { value: 'mode_deed', label: '做好事換心願' },
+        { value: 'cat_emergency', label: '生活急難（每月上限 HK$6,000）' },
+        { value: 'mode_sponsor', label: '贊助模式' }
+      ],
+      study: [
+        { value: 'cat_tuition', label: '大專學費' },
+        { value: 'cat_talent', label: '才藝進修' }
+      ],
+      pets: [
+        { value: 'cat_pets', label: '毛孩圓夢' }
+      ]
+    };
+    const POST_MODE_GUIDES = {
+      wish: '一般心願：可選一般心願、做好事換心願、生活急難或贊助模式（生活急難每月上限 HK$6,000、每月 1 號重置，單筆上限 HK$20,000）。',
+      study: '大專與才藝：涵蓋大專學費及才藝進修，建議附官方單據核實，單筆上限 HK$20,000。',
+      pets: '毛孩圓夢：獨立毛孩救助與醫療帳單直付模式，單筆上限 HK$20,000。'
+    };
     const initialThemeObj = THEMES.find(t => t.id === userState.activeTheme) || THEMES[0];
     applyThemeVisuals(initialThemeObj);
     applyFullLanguage();
@@ -6939,28 +6959,6 @@
     if (typeof userState.systemPushEnabled !== 'boolean') {
       userState.systemPushEnabled = false;
     }
-
-    const POST_MODE_OPTIONS = {
-      wish: [
-        { value: 'cat_secondhand', label: '一般心願' },
-        { value: 'mode_deed', label: '做好事換心願' },
-        { value: 'cat_emergency', label: '生活急難（每月上限 HK$6,000）' },
-        { value: 'mode_sponsor', label: '贊助模式' }
-      ],
-      study: [
-        { value: 'cat_tuition', label: '大專學費' },
-        { value: 'cat_talent', label: '才藝進修' }
-      ],
-      pets: [
-        { value: 'cat_pets', label: '毛孩圓夢' }
-      ]
-    };
-
-    const POST_MODE_GUIDES = {
-      wish: '一般心願：可選一般心願、做好事換心願、生活急難或贊助模式（生活急難每月上限 HK$6,000、每月 1 號重置，單筆上限 HK$20,000）。',
-      study: '大專與才藝：涵蓋大專學費及才藝進修，建議附官方單據核實，單筆上限 HK$20,000。',
-      pets: '毛孩圓夢：獨立毛孩救助與醫療帳單直付模式，單筆上限 HK$20,000。'
-    };
 
     function populatePostCategoryOptionsForMode(mode) {
       const catSel = document.getElementById('wishCategory');
