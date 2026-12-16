@@ -667,12 +667,12 @@
               <span class="text-xs font-bold theme-accent-text"><i class="fa-solid fa-layer-group mr-1"></i>發佈模式</span>
             </div>
 
-            <div class="relative z-10 pointer-events-auto grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-black/35 border border-white/10 text-[11px] font-bold">
-
-              <button type="button" id="modeBtn-wish" onclick="switchPostMode('wish')" class="sw-modern-btn py-2 px-2 theme-accent-bg shadow">一般心願</button>
-              <button type="button" id="modeBtn-study" onclick="switchPostMode('study')" class="sw-modern-btn py-2 px-2 theme-muted">大專與才藝</button>
-              <button type="button" id="modeBtn-pets" onclick="switchPostMode('pets')" class="sw-modern-btn py-2 px-2 theme-muted">毛孩圓夢</button>
+                        <div class="relative z-10 pointer-events-auto grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-black/35 border border-white/10 text-[11px] font-bold">
+              <button type="button" id="modeBtn-wish" onclick="switchPostMode('wish')" class="sw-modern-btn py-2 px-2 theme-accent-bg shadow cursor-pointer">一般心願</button>
+              <button type="button" id="modeBtn-study" onclick="switchPostMode('study')" class="sw-modern-btn py-2 px-2 theme-muted cursor-pointer">大專與才藝</button>
+              <button type="button" id="modeBtn-pets" onclick="switchPostMode('pets')" class="sw-modern-btn py-2 px-2 theme-muted cursor-pointer">毛孩圓夢</button>
             </div>
+
 
             <p id="postModeGuideText" class="text-[11px] theme-muted leading-relaxed">
               一般心願：可選一般心願、做好事換心願、生活急難或贊助模式（生活急難每月上限 HK$6,000、每月 1 號重置，單筆上限 HK$20,000）。
@@ -6972,14 +6972,14 @@
       handlePostCategoryChange(catSel.value);
     }
 
-    function switchPostMode(mode) {
+        function switchPostMode(mode) {
       currentPostMode = ['wish', 'study', 'pets'].includes(mode) ? mode : 'wish';
       ['wish', 'study', 'pets'].forEach(m => {
         const btn = document.getElementById('modeBtn-' + m);
         if (btn) {
           btn.className = currentPostMode === m
-            ? 'sw-modern-btn py-2 px-2 theme-accent-bg shadow'
-            : 'sw-modern-btn py-2 px-2 theme-muted';
+            ? 'sw-modern-btn py-2 px-2 theme-accent-bg shadow cursor-pointer'
+            : 'sw-modern-btn py-2 px-2 theme-muted cursor-pointer';
         }
       });
       const guideEl = document.getElementById('postModeGuideText');
@@ -6988,6 +6988,7 @@
       }
       populatePostCategoryOptionsForMode(currentPostMode);
     }
+
 
 
 
