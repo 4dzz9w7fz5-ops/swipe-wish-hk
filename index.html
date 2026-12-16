@@ -4461,11 +4461,10 @@
         : ((localExisting && Array.isArray(localExisting.images) && localExisting.images.length > 0)
             ? localExisting.images
             : (cachedImgs || [fallbackImg]));
-      const myUid = getCurrentUserId();
-      const rowUid = row.author_id || '';
-           const myUid = getCurrentUserId();
-      const rowUid = row.author_id || '';
-      const mineFlag = rowUid ? (rowUid === myUid) : (row.author_name === userState.name);
+        const myUid = getCurrentUserId();
+  const rowUid = row.author_id || '';
+  const mineFlag = rowUid ? (rowUid === myUid) : (row.author_name === userState.name);
+
       const decoded = decodeStoryAndMeta(row.story || '');
       const metaObj = decoded.meta || null;
       return {
