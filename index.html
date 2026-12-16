@@ -6256,8 +6256,209 @@
         autoTranslateDomNodes(document.body);
       }
 
+
     }
 
+    const AUTO_UI_TRANSLATIONS = {
+      'en': {
+        '發佈模式': 'Post Mode',
+        '一般心願': 'General Wish',
+        '大專與才藝': 'Study & Talent',
+        '毛孩圓夢': 'Pet Wishes',
+        '做好事換心願': 'Good Deeds',
+        '生活急難（每月上限 HK$6,000）': 'Urgent Aid (HK$6,000/mo cap)',
+        '贊助模式': 'Sponsor Mode',
+        '大專學費': 'College Tuition',
+        '才藝進修': 'Arts & Skills',
+        '目標 / 轉讓金額 (HK$ · 單筆上限 HK$20,000)': 'Target / Transfer Amount (HK$ · Max HK$20,000)',
+        '一般心願：可選一般心願、做好事換心願、生活急難或贊助模式（生活急難每月上限 HK$6,000、每月 1 號重置，單筆上限 HK$20,000）。': 'General Wish: Choose General Wish, Good Deeds, Urgent Aid (HK$6,000/mo cap, resets 1st), or Sponsor Mode (max HK$20,000 per post).',
+        '學海明燈': 'Scholar Beacon',
+        '藝術伯樂': 'Arts Patron',
+        '雪中送炭': 'Urgent Relief',
+        '星火相傳': 'Spark Legacy',
+        '點石成金': 'Golden Touch',
+        '毛孩守護': 'Pet Guardian',
+        '全港首席': 'HK Chief Patron',
+        '青銅': 'Bronze',
+        '白銀': 'Silver',
+        '黃金': 'Gold',
+        '白金': 'Platinum',
+        '鑽石': 'Diamond',
+        '黑金': 'Black-Gold',
+        '你有未確認完成嘅進行中心願單，暫停發佈新貼文': 'You have an unconfirmed active wish. New posts are paused.',
+        '為防止一單多籌，請先完成或確認現有心願單（收到贊助後請於聊天室撳「確認已收妥圓夢」），確認後即可自動恢復發單。': 'To prevent duplicate fundraising, please complete or confirm your current wish first.',
+        '前往對話確認': 'Confirm in Chat',
+        '查看我的心願': 'View My Wishes',
+        '生活急難保障額度（反洗黑錢限額）': 'Urgent Aid Quota (AML Limit)',
+        '本月剩餘：HK$6,000': 'Remaining This Month: HK$6,000',
+        '善行項目': 'Deed Category',
+        '義工服務': 'Volunteering',
+        '探訪長者': 'Elderly Care',
+        '社區清潔／環保': 'Community Cleanup / Eco',
+        '捐血／公益行動': 'Blood Donation / Charity',
+        '善行地區': 'Deed District',
+        '即時相機拍照並自動加時間＋地區水印': 'Live Camera with Time & District Watermark',
+        '贊助方式': 'Sponsor Type',
+        '標準單品': 'Single Item',
+        '多價位階梯': 'Tiered Amounts',
+        '拆細禮品卡眾籌': 'Split Gift Card',
+        '官方商店直購網址': 'Official Store Direct URL',
+        '價位階梯（以逗號分隔，HK$）': 'Tier Amounts (comma-separated, HK$)',
+        '官方單據 / 學費': 'Official Bill / Tuition',
+        '全新未開封': 'Brand New Sealed',
+        '95% 新 · 少用': '95% New · Lightly Used',
+        '85% 新 · 功能正常': '85% New · Working Well',
+        '新增相片': 'Add Photos',
+        '全清': 'Clear All',
+        '打格': 'Mosaic',
+        '取消': 'Cancel',
+        '儲存修改': 'Save Changes',
+        '編輯我的心願貼文': 'Edit My Wish Post',
+        '目標金額 (HK$)': 'Target Amount (HK$)',
+        '交收 / 直付方式': 'Meetup / Direct Pay',
+        '幫助中心（常見問題）': 'Help Center (FAQ)',
+        '關閉': 'Close'
+      },
+      'zh-CN': {
+        '發佈模式': '发布模式',
+        '一般心願': '一般心愿',
+        '大專與才藝': '高校与才艺',
+        '毛孩圓夢': '毛孩圆梦',
+        '做好事換心願': '做好事换心愿',
+        '生活急難（每月上限 HK$6,000）': '生活急难（每月上限 HK$6,000）',
+        '贊助模式': '赞助模式',
+        '大專學費': '高校学费',
+        '才藝進修': '才艺进修',
+        '目標 / 轉讓金額 (HK$ · 單筆上限 HK$20,000)': '目标 / 转让金额 (HK$ · 单笔上限 HK$20,000)',
+        '學海明燈': '学海明灯',
+        '藝術伯樂': '艺术伯乐',
+        '雪中送炭': '雪中送炭',
+        '星火相傳': '星火相传',
+        '點石成金': '点石成金',
+        '毛孩守護': '毛孩守护',
+        '全港首席': '全港首席',
+        '青銅': '青铜',
+        '白銀': '白银',
+        '黃金': '黄金',
+        '白金': '白金',
+        '鑽石': '钻石',
+        '黑金': '黑金'
+      }
+    };
+
+    const _autoTrCache = new Map();
+    const _autoTrPending = new Set();
+
+    function syncPostModeUIForLanguage() {
+      const wBtn = document.getElementById('modeBtn-wish');
+      const sBtn = document.getElementById('modeBtn-study');
+      const pBtn = document.getElementById('modeBtn-pets');
+      if (wBtn) wBtn.textContent = currentLang === 'en' ? 'General Wish' : currentLang === 'zh-CN' ? '一般心愿' : '一般心願';
+      if (sBtn) sBtn.textContent = currentLang === 'en' ? 'Study & Talent' : currentLang === 'zh-CN' ? '高校与才艺' : '大專與才藝';
+      if (pBtn) pBtn.textContent = currentLang === 'en' ? 'Pet Wishes' : currentLang === 'zh-CN' ? '毛孩圆梦' : '毛孩圓夢';
+
+      const guideEl = document.getElementById('postModeGuideText');
+      if (guideEl) {
+        if (currentLang === 'en') {
+          guideEl.textContent = 'General Wish: Choose General Wish, Good Deeds, Urgent Aid (HK$6,000/mo cap, resets 1st), or Sponsor Mode (max HK$20,000 per post).';
+        } else if (currentLang === 'zh-CN') {
+          guideEl.textContent = '一般心愿：可选一般心愿、做好事换心愿、生活急难或赞助模式（生活急难每月上限 HK$6,000、每月 1 号重置，单笔上限 HK$20,000）。';
+        } else {
+          guideEl.textContent = POST_MODE_GUIDES[currentPostMode] || POST_MODE_GUIDES.wish;
+        }
+      }
+    }
+
+    async function translatePhraseAuto(rawText, lang) {
+      if (!rawText || lang === 'zh-HK') return rawText;
+      const dict = AUTO_UI_TRANSLATIONS[lang] || {};
+      const trimmed = rawText.trim();
+      if (dict[trimmed]) return rawText.replace(trimmed, dict[trimmed]);
+
+      const key = `${lang}::${trimmed}`;
+      if (_autoTrCache.has(key)) {
+        return rawText.replace(trimmed, _autoTrCache.get(key));
+      }
+      if (_autoTrPending.has(key)) return rawText;
+      _autoTrPending.add(key);
+
+      try {
+        const sl = 'zh-TW';
+        const tl = lang === 'en' ? 'en' : 'zh-CN';
+        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sl}&tl=${tl}&dt=t&q=${encodeURIComponent(trimmed)}`;
+        const resp = await fetch(url);
+        if (resp.ok) {
+          const data = await resp.json();
+          const out = (data && Array.isArray(data[0])) ? data[0].map(x => x[0]).join('') : '';
+          if (out && out.trim()) {
+            _autoTrCache.set(key, out.trim());
+            return rawText.replace(trimmed, out.trim());
+          }
+        }
+      } catch (e) {}
+      finally {
+        _autoTrPending.delete(key);
+      }
+      return rawText;
+    }
+
+    function autoTranslateDomNodes(rootNode) {
+      if (!rootNode || currentLang === 'zh-HK') return;
+      const walker = document.createTreeWalker(rootNode, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          const parent = node.parentElement;
+          if (!parent) return NodeFilter.FILTER_REJECT;
+          const tag = parent.tagName;
+          if (['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA', 'CODE', 'PRE'].includes(tag)) {
+            return NodeFilter.FILTER_REJECT;
+          }
+          const txt = node.nodeValue || '';
+          if (!/[\u4e00-\u9fff]/.test(txt)) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+
+      const textNodes = [];
+      let cur;
+      while ((cur = walker.nextNode())) {
+        textNodes.push(cur);
+      }
+
+      textNodes.forEach(async (tn) => {
+        const orig = tn.nodeValue;
+        const trimmed = orig.trim();
+        const dict = AUTO_UI_TRANSLATIONS[currentLang] || {};
+        if (dict[trimmed]) {
+          tn.nodeValue = orig.replace(trimmed, dict[trimmed]);
+          return;
+        }
+        const translated = await translatePhraseAuto(orig, currentLang);
+        if (translated && translated !== orig && tn.isConnected) {
+          tn.nodeValue = translated;
+        }
+      });
+    }
+
+    let _domAutoTrObserver = null;
+    function initAutomaticDomTranslationObserver() {
+      if (_domAutoTrObserver || typeof MutationObserver === 'undefined') return;
+      _domAutoTrObserver = new MutationObserver((mutations) => {
+        if (currentLang === 'zh-HK') return;
+        mutations.forEach((m) => {
+          m.addedNodes.forEach((node) => {
+            if (node.nodeType === 1) {
+              autoTranslateDomNodes(node);
+            } else if (node.nodeType === 3 && /[\u4e00-\u9fff]/.test(node.nodeValue || '')) {
+              autoTranslateDomNodes(node.parentElement || document.body);
+            }
+          });
+        });
+      });
+      _domAutoTrObserver.observe(document.body, { childList: true, subtree: true });
+    }
+    initAutomaticDomTranslationObserver();
+
+    
     function switchTab(tabName) {
       if ((tabName === 'post' || tabName === 'chat' || tabName === 'profile') && (!userState || !userState.isLoggedIn)) {
         showAuthLandingPage();
