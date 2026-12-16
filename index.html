@@ -6855,10 +6855,10 @@
     }
 
     ensureWeeklyResetState();
+    let currentPostMode = 'wish';
     const initialThemeObj = THEMES.find(t => t.id === userState.activeTheme) || THEMES[0];
     applyThemeVisuals(initialThemeObj);
     applyFullLanguage();
-    loadWishesFromCloud();
     loadLeaderboardFromCloud();
     loadGratitudeWallFromCloud();
     subscribeWishesRealtime();
@@ -6936,7 +6936,6 @@
       setTimeout(() => openOnboardingGuide(), 500);
     }
 
-    let currentPostMode = 'wish';
     if (typeof userState.systemPushEnabled !== 'boolean') {
       userState.systemPushEnabled = false;
     }
