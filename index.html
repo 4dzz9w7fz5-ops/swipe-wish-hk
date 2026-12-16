@@ -41,14 +41,14 @@
       transition: background-color 0.4s ease, color 0.3s ease;
     }
 
-    #appShell {
+        #appShell {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
       bottom: 0;
       width: 100%;
-      max-width: 28rem;
+      max-width: 26rem;
       height: 100%;
       height: 100dvh;
       margin: 0 auto;
@@ -58,24 +58,13 @@
       overflow: hidden;
     }
 
-    #appShell > header,
-    #appShell > nav {
-      flex-shrink: 0;
-      position: relative;
-      z-index: 40;
-      pointer-events: auto;
+    #mainScrollArea > section {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow-x: hidden;
     }
 
-        #mainScrollArea {
-      flex: 1 1 0%;
-      min-height: 0;
-      overflow-y: auto;
-      overflow-x: hidden;
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior-y: contain;
-      touch-action: pan-y;
-      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 96px);
-    }
 
     .floating-nav-wrap {
       position: fixed;
@@ -121,7 +110,7 @@
     }
 
 
-    #celestialStage {
+        #celestialStage {
       position: fixed;
       inset: 0;
       pointer-events: none;
@@ -134,31 +123,32 @@
 
     .astrolabe-ring {
       position: absolute;
-      width: 390px;
-      height: 390px;
+      width: 220px;
+      height: 220px;
       border-radius: 50%;
       border: 1px dashed var(--accent);
-      opacity: 0.22;
+      opacity: 0.08;
       animation: spinSlow 48s linear infinite;
     }
 
     .astrolabe-ring-inner {
       position: absolute;
-      width: 280px;
-      height: 280px;
+      width: 150px;
+      height: 150px;
       border-radius: 50%;
       border: 1px solid var(--accent);
-      opacity: 0.16;
+      opacity: 0.06;
       animation: spinReverse 32s linear infinite;
     }
 
     #beastArtLayer {
-      width: 340px;
-      height: 340px;
-      opacity: 0.36;
-      filter: drop-shadow(0 0 28px var(--accent));
+      width: 180px;
+      height: 180px;
+      opacity: 0.10;
+      filter: drop-shadow(0 0 18px var(--accent));
       animation: breatheGlow 6s ease-in-out infinite;
     }
+
 
     @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     @keyframes spinReverse { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
@@ -1023,6 +1013,10 @@
         </button>
       </nav>
     </div>
+  </div>
+
+  <!-- 彈窗：貼文作者專屬編輯視窗 -->
+
 
 
   <!-- 彈窗：貼文作者專屬編輯視窗 -->
@@ -5875,18 +5869,19 @@
       const podiumColors = ['text-slate-300', 'text-amber-400', 'text-amber-600'];
       const unitSuffix = leaderboardMode === 'weekly' ? ' 週增' : ' 次';
 
-      podiumEl.innerHTML = podiumOrder.map((p, idx) => {
-        if (!p) return `<div></div>`;
+            podiumEl.innerHTML = podiumOrder.map((p, idx) => {
+        if (!p) return `<div class="min-w-0"></div>`;
         const crestTitle = t(p.title_key || 'title_novice');
         return `
           <div class="glass-card rounded-2xl px-1.5 py-2.5 ${podiumHeights[idx]} flex flex-col items-center justify-center text-center space-y-0.5 overflow-hidden min-w-0">
             <span class="text-xs font-black leading-tight ${podiumColors[idx]}">#${podiumRanks[idx]}</span>
-            <div class="text-[11px] font-bold leading-tight break-words w-full">${p.display_name || '伯樂'}</div>
-            <div class="text-[9px] leading-tight theme-accent-text break-words w-full">${crestTitle}</div>
-            <div class="text-[10px] font-black leading-tight text-white pt-0.5">${p._displayCount}${unitSuffix}</div>
+            <div class="text-[11px] font-bold leading-tight truncate w-full">${p.display_name || '伯樂'}</div>
+            <div class="text-[9px] leading-tight theme-accent-text truncate w-full">${crestTitle}</div>
+            <div class="text-[10px] font-black leading-tight text-white pt-0.5 truncate w-full">${p._displayCount}${unitSuffix}</div>
           </div>
         `;
       }).join('');
+
 
       const rest = rows.slice(3);
       listEl.innerHTML = rest.length > 0
