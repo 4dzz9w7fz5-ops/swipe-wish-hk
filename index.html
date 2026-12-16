@@ -579,26 +579,28 @@
           </button>
         </div>
 
-        <div id="swipeViewWrapper" class="space-y-2">
+                <div id="swipeViewWrapper" class="space-y-2">
           <div id="cardStack" class="card-stack"></div>
 
-                    <div id="swipeActionControls" class="flex items-center justify-center gap-4 pt-1">
-            <button onclick="swipeCard('left')" class="w-14 h-14 rounded-full glass-card flex items-center justify-center text-rose-400 text-xl active:scale-90 transition shadow-lg">
+          <div id="swipeActionControls" class="flex items-center justify-center gap-4 pt-1">
+            <button type="button" onclick="swipeCard('left')" class="w-14 h-14 rounded-full glass-card flex items-center justify-center text-rose-400 text-xl active:scale-90 transition shadow-lg">
               <i class="fa-solid fa-xmark"></i>
             </button>
-            <button onclick="openCardDetailModal()" class="w-11 h-11 rounded-full glass-elevated flex items-center justify-center theme-accent-text text-sm active:scale-90 transition">
+            <button type="button" onclick="openCardDetailModal()" class="w-11 h-11 rounded-full glass-elevated flex items-center justify-center theme-accent-text text-sm active:scale-90 transition">
               <i class="fa-solid fa-file-shield"></i>
             </button>
-            <button onclick="swipeCard('right')" class="w-14 h-14 rounded-full theme-accent-bg flex items-center justify-center text-xl active:scale-90 transition shadow-lg">
+            <button type="button" onclick="swipeCard('right')" class="w-14 h-14 rounded-full theme-accent-bg flex items-center justify-center text-xl active:scale-90 transition shadow-lg">
               <i class="fa-solid fa-heart"></i>
             </button>
           </div>
           <p id="swipeHintText" class="text-center text-[11px] theme-muted pb-2" data-i18n="swipe_hint">左滑略過 · 點中間核實單據及問答 · 右滑進入1對1對話</p>
+        </div>
 
         <div id="gridViewWrapper" class="hidden space-y-2.5 pb-4">
           <div id="marketplaceGrid" class="grid grid-cols-2 gap-2.5"></div>
         </div>
       </section>
+
 
       <section id="tab-post" class="hidden space-y-4 pb-6">
         <div id="unconfirmedWishLockBanner" class="hidden p-3.5 rounded-2xl border space-y-2" style="background-color: rgba(244, 63, 94, 0.14); border-color: rgba(244, 63, 94, 0.5);">
@@ -782,11 +784,11 @@
             </span>
           </label>
 
-          <button id="publishWishBtn" onclick="publishWish()" class="w-full py-3 rounded-xl theme-accent-bg font-bold text-sm shadow-lg active:scale-98 transition" data-i18n="post_btn">
+                    <button id="publishWishBtn" type="button" onclick="publishWish()" class="w-full py-3 rounded-xl theme-accent-bg font-bold text-sm shadow-lg active:scale-98 transition" data-i18n="post_btn">
             同意聲明並立即發佈
           </button>
-        </div>
       </section>
+
 
       <section id="tab-chat" class="hidden space-y-3 pb-4">
         <div id="chatListView" class="space-y-2.5">
@@ -909,14 +911,15 @@
         </div>
       </section>
 
-      <section id="tab-profile" class="hidden space-y-4 pb-6">
-        <div class="flex items-center justify-between px-1">
+            <section id="tab-profile" class="hidden space-y-4 pb-6">
+        <div class="flex items-center justify-between px-1 relative z-20">
           <h2 class="font-bold text-base" data-i18n="profile_header_title">我的帳戶</h2>
-          <button type="button" onclick="openSettingsModal()" class="px-3 py-1.5 rounded-xl glass-elevated text-xs font-bold flex items-center gap-1.5 active:scale-95 transition">
+          <button id="profileSettingsBtn" type="button" onclick="openSettingsModal()" class="px-3 py-1.5 rounded-xl glass-elevated text-xs font-bold flex items-center gap-1.5 active:scale-95 transition cursor-pointer">
             <i class="fa-solid fa-gear theme-accent-text"></i>
             <span data-i18n="btn_settings">設定</span>
           </button>
         </div>
+
 
         <div class="glass-card rounded-2xl p-4 space-y-3.5">
           <div class="flex items-center gap-3.5">
@@ -1830,10 +1833,13 @@
       }
     }
 
-    function showAuthLandingPage() {
+        function showAuthLandingPage() {
       guestBrowseAllowed = false;
       const page = document.getElementById('authLandingPage');
-      if (page) page.classList.remove('hidden');
+      if (page) {
+        page.classList.remove('hidden');
+        page.style.display = '';
+      }
       const langEl = document.getElementById('landingLangLabel');
       const mainLangEl = document.getElementById('langLabel');
       if (langEl && mainLangEl) langEl.textContent = mainLangEl.textContent;
@@ -1843,8 +1849,12 @@
 
     function hideAuthLandingPage() {
       const page = document.getElementById('authLandingPage');
-      if (page) page.classList.add('hidden');
+      if (page) {
+        page.classList.add('hidden');
+        page.style.display = 'none';
+      }
     }
+
 
     function enterGuestBrowseMode() {
       guestBrowseAllowed = true;
