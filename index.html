@@ -109,6 +109,61 @@
       backdrop-filter: blur(6px);
     }
 
+        .sw-modern-check {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 1.25rem;
+      height: 1.25rem;
+      min-width: 1.25rem;
+      border-radius: 0.45rem;
+      border: 1.5px solid rgba(148, 163, 184, 0.45);
+      background: rgba(15, 23, 42, 0.72);
+      display: inline-grid;
+      place-content: center;
+      cursor: pointer;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .sw-modern-check::before {
+      content: "";
+      width: 0.65rem;
+      height: 0.65rem;
+      clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+      transform: scale(0);
+      transform-origin: center;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+      background: var(--accent-text);
+    }
+
+    .sw-modern-check:checked {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-color: var(--accent);
+      box-shadow: 0 4px 14px -2px rgba(212, 175, 55, 0.45);
+    }
+
+    .sw-modern-check:checked::before {
+      transform: scale(1);
+    }
+
+    .sw-modern-check:active {
+      transform: scale(0.9);
+    }
+
+    .sw-modern-btn {
+      border-radius: 0.85rem;
+      font-weight: 700;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .sw-modern-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .sw-modern-btn:active {
+      transform: scale(0.96);
+    }
+
+
 
         #celestialStage {
       position: fixed;
@@ -607,17 +662,20 @@
           </div>
         </div>
 
-                  <div class="p-3 rounded-2xl glass-elevated space-y-2">
+                            <div class="p-3.5 rounded-2xl glass-elevated space-y-2.5">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold theme-accent-text"><i class="fa-solid fa-sliders mr-1"></i>發佈模式</span>
-              <div class="grid grid-cols-3 gap-1 p-0.5 rounded-xl bg-black/25 text-[10px] font-bold">
-                <button type="button" id="modeBtn-wish" onclick="switchPostMode('wish')" class="px-2 py-1 rounded-lg theme-accent-bg">一般心願</button>
-                <button type="button" id="modeBtn-deed" onclick="switchPostMode('deed')" class="px-2 py-1 rounded-lg theme-muted">做好事換心願</button>
-                <button type="button" id="modeBtn-sponsor" onclick="switchPostMode('sponsor')" class="px-2 py-1 rounded-lg theme-muted">贊助模式</button>
-              </div>
+              <span class="text-xs font-bold theme-accent-text"><i class="fa-solid fa-layer-group mr-1"></i>發佈模式</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 font-bold">模式與分類已分流</span>
             </div>
+
+            <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-black/35 border border-white/10 text-[11px] font-bold">
+              <button type="button" id="modeBtn-wish" onclick="switchPostMode('wish')" class="sw-modern-btn py-2 px-2 theme-accent-bg shadow">一般心願</button>
+              <button type="button" id="modeBtn-study" onclick="switchPostMode('study')" class="sw-modern-btn py-2 px-2 theme-muted">大專與才藝</button>
+              <button type="button" id="modeBtn-pets" onclick="switchPostMode('pets')" class="sw-modern-btn py-2 px-2 theme-muted">毛孩圓夢</button>
+            </div>
+
             <p id="postModeGuideText" class="text-[11px] theme-muted leading-relaxed">
-              <strong>一般心願：</strong>填寫心願及金額，附單據或支援官方 FPS 直付，由伯樂 1 對 1 核實後直接繳付。
+              <strong>一般心願模式：</strong>內含「一般心願」、「做好事換心願」及「生活急難 / 贊助」。生活急難唔限發佈次數、每月累計上限 HK$6,000（每月 1 號重置），單筆上限 HK$20,000。
             </p>
           </div>
 
@@ -628,7 +686,7 @@
 
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-semibold mb-1" data-i18n="post_label_cat">心願分類</label>
+              <label id="wishCategoryLabel" class="block text-xs font-semibold mb-1" data-i18n="post_label_cat">模式細項 / 類別</label>
               <select id="wishCategory" onchange="handlePostCategoryChange(this.value)" class="w-full px-3 py-2.5 rounded-xl glass-elevated text-sm focus:outline-none"></select>
             </div>
             <div>
@@ -669,7 +727,7 @@
                 <input id="deedDistrictInput" type="text" maxlength="24" placeholder="例如：大埔 / 旺角" class="w-full px-2.5 py-2 rounded-xl glass-card text-xs focus:outline-none" />
               </div>
             </div>
-            <label class="w-full py-2 px-3 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer active:scale-98 transition">
+            <label class="sw-modern-btn w-full py-2.5 px-3 bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-xs flex items-center justify-center gap-2 cursor-pointer">
               <i class="fa-solid fa-camera-retro"></i>
               <span>即時相機拍照並自動加時間＋地區水印</span>
               <input id="deedLiveCameraInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleLiveDeedCameraCapture(event)" />
@@ -703,6 +761,7 @@
               <input id="sponsorTiersInput" type="text" placeholder="例如：100, 300, 500" class="w-full px-2.5 py-2 rounded-xl glass-card text-xs focus:outline-none" />
             </div>
           </div>
+
 
 
           <div id="secondhandFieldsRow" class="hidden grid grid-cols-2 gap-3">
@@ -3292,21 +3351,20 @@
       renderExploreView();
     }
 
-    function renderCategoryBar() {
+        function renderCategoryBar() {
       const wishCats = ['cat_all', 'cat_tuition', 'cat_talent', 'cat_emergency', 'cat_pets'];
       const barHtml = wishCats.map(c => `
-        <button onclick="filterCategory('${c}')" class="px-3 py-1.5 rounded-full text-xs whitespace-nowrap ${activeCategoryKey === c ? 'font-bold theme-accent-bg' : 'font-semibold glass-elevated'}">${t(c)}</button>
+        <button onclick="filterCategory('${c}')" class="sw-modern-btn px-3 py-1.5 rounded-full text-xs whitespace-nowrap ${activeCategoryKey === c ? 'font-bold theme-accent-bg' : 'font-semibold glass-elevated'}">${t(c)}</button>
       `).join('');
 
       document.getElementById('categoryBar').innerHTML = barHtml;
 
-      const postCats = ['cat_tuition', 'cat_talent', 'cat_emergency', 'cat_pets'];
       const catSel = document.getElementById('wishCategory');
       if (catSel) {
-        catSel.innerHTML = postCats.map(c => `<option value="${c}">${t(c)}</option>`).join('');
-        if (typeof handlePostCategoryChange === 'function') handlePostCategoryChange(catSel.value);
+        populatePostCategoryOptionsForMode(currentPostMode);
       }
     }
+
 
     function filterCategory(catKey) {
       activeCategoryKey = catKey;
@@ -4109,17 +4167,20 @@
 
     setInterval(updateEmergencyBannerUI, 1000);
 
-    function handlePostCategoryChange(catVal) {
+        function handlePostCategoryChange(catVal) {
       const condSelect = document.getElementById('wishCondition');
       const amtInput = document.getElementById('wishAmount');
       const amtLabel = document.getElementById('wishAmountLabel');
       const banner = document.getElementById('emergencyLimitBanner');
+      const deedFields = document.getElementById('deedModeFields');
+      const sponsorFields = document.getElementById('sponsorModeFields');
 
-      if (catVal === 'cat_secondhand') {
-        condSelect.value = 'cond_95new';
-      } else {
-        condSelect.value = 'cond_service';
+      if (condSelect) {
+        condSelect.value = catVal === 'cat_secondhand' ? 'cond_95new' : 'cond_service';
       }
+
+      if (deedFields) deedFields.classList.toggle('hidden', catVal !== 'mode_deed');
+      if (sponsorFields) sponsorFields.classList.toggle('hidden', catVal !== 'mode_sponsor');
 
       if (catVal === 'cat_emergency') {
         amtInput.setAttribute('max', String(MONTHLY_EMERGENCY_LIMIT_HKD));
@@ -4130,15 +4191,16 @@
       } else if (catVal === 'cat_pets') {
         amtInput.setAttribute('max', '25000');
         amtInput.placeholder = '25000';
-        amtLabel.textContent = '目標金額 (毛孩圓夢上限 HK$25,000)';
+        amtLabel.textContent = '目標金額 (毛孩圓夢上限 HK$25,000 · 單筆上限 HK$20,000)';
         banner.classList.add('hidden');
       } else {
-        amtInput.removeAttribute('max');
+        amtInput.setAttribute('max', '20000');
         amtInput.placeholder = '1500';
-        amtLabel.textContent = '目標 / 轉讓金額 (HK$)';
+        amtLabel.textContent = '目標 / 轉讓金額 (HK$ · 單筆上限 HK$20,000)';
         banner.classList.add('hidden');
       }
     }
+
 
     const MAX_WISH_PHOTOS = 5;
     let pendingWishImages = [];
@@ -6851,29 +6913,54 @@
       userState.systemPushEnabled = false;
     }
 
-        const POST_MODE_GUIDES = {
-      wish: '<strong>一般心願：</strong>填寫心願及金額，附單據或支援官方 FPS 直付，由伯樂 1 對 1 核實後直接繳付。',
-      deed: '<strong>做好事換心願：</strong>揀選善行項目與地區並即時拍照加水印，累積滿 5 人認可即列入優先曝光；仍須遵守反洗黑錢及真實單據聲明。',
-      sponsor: '<strong>贊助模式：</strong>選擇標準單品、多價位階梯或拆細禮品卡眾籌並填寫官方商店直購網址，單筆上限 HK$20,000。'
+            const POST_MODE_OPTIONS = {
+      wish: [
+        { value: 'cat_secondhand', label: '一般心願' },
+        { value: 'mode_deed', label: '做好事換心願' },
+        { value: 'cat_emergency', label: '生活急難（每月上限 HK$6,000）' },
+        { value: 'mode_sponsor', label: '贊助模式' }
+      ],
+      study: [
+        { value: 'cat_tuition', label: '大專學費' },
+        { value: 'cat_talent', label: '才藝進修' }
+      ],
+      pets: [
+        { value: 'cat_pets', label: '毛孩圓夢' }
+      ]
     };
 
+    const POST_MODE_GUIDES = {
+      wish: '<strong>一般心願模式：</strong>內含「一般心願」、「做好事換心願」及「生活急難 / 贊助」。生活急難唔限發佈次數、每月累計上限 HK$6,000（每月 1 號重置），單筆上限 HK$20,000。',
+      study: '<strong>大專與才藝模式：</strong>涵蓋「大專學費」及「才藝進修」，建議附上官方繳費單、學生證或課程收據核實，單筆上限 HK$20,000。',
+      pets: '<strong>毛孩圓夢模式：</strong>獨立毛孩救助與醫療帳單直付模式（嚴禁活體買賣及有償領養，單筆上限 HK$20,000）。'
+    };
+
+    function populatePostCategoryOptionsForMode(mode) {
+      const catSel = document.getElementById('wishCategory');
+      if (!catSel) return;
+      const items = POST_MODE_OPTIONS[mode] || POST_MODE_OPTIONS.wish;
+      catSel.innerHTML = items.map(it => `<option value="${it.value}">${it.label}</option>`).join('');
+      catSel.value = items[0].value;
+      handlePostCategoryChange(catSel.value);
+    }
+
     function switchPostMode(mode) {
-      currentPostMode = ['wish', 'deed', 'sponsor'].includes(mode) ? mode : 'wish';
-      ['wish', 'deed', 'sponsor'].forEach(m => {
+      currentPostMode = ['wish', 'study', 'pets'].includes(mode) ? mode : 'wish';
+      ['wish', 'study', 'pets'].forEach(m => {
         const btn = document.getElementById('modeBtn-' + m);
         if (btn) {
           btn.className = currentPostMode === m
-            ? 'px-2 py-1 rounded-lg theme-accent-bg'
-            : 'px-2 py-1 rounded-lg theme-muted';
+            ? 'sw-modern-btn py-2 px-2 theme-accent-bg shadow'
+            : 'sw-modern-btn py-2 px-2 theme-muted';
         }
       });
       const guideEl = document.getElementById('postModeGuideText');
       if (guideEl) {
         guideEl.innerHTML = POST_MODE_GUIDES[currentPostMode] || POST_MODE_GUIDES.wish;
       }
-      document.getElementById('deedModeFields')?.classList.toggle('hidden', currentPostMode !== 'deed');
-      document.getElementById('sponsorModeFields')?.classList.toggle('hidden', currentPostMode !== 'sponsor');
+      populatePostCategoryOptionsForMode(currentPostMode);
     }
+
 
 
     function toggleSponsorTierInput(subType) {
