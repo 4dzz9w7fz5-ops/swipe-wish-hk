@@ -6249,6 +6249,13 @@
       if (!document.getElementById('onboardingGuideModal')?.classList.contains('hidden')) {
         renderOnboardingStep();
       }
+      if (typeof syncPostModeUIForLanguage === 'function') {
+        syncPostModeUIForLanguage();
+      }
+      if (typeof autoTranslateDomNodes === 'function') {
+        autoTranslateDomNodes(document.body);
+      }
+
     }
 
     function switchTab(tabName) {
