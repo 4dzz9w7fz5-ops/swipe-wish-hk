@@ -4217,8 +4217,9 @@
       } else if (catVal === 'cat_pets') {
         amtInput.setAttribute('max', '25000');
         amtInput.placeholder = '25000';
-        amtLabel.textContent = '目標金額 (毛孩圓夢上限 HK$25,000 · 單筆上限 HK$20,000)';
+        amtLabel.textContent = '目標金額 (毛孩圓夢上限 HK$25,000)';
         banner.classList.add('hidden');
+
       } else {
         amtInput.setAttribute('max', '20000');
         amtInput.placeholder = '1500';
@@ -6874,7 +6875,7 @@
     const POST_MODE_GUIDES = {
       wish: '一般心願：可選一般心願、做好事換心願、生活急難或贊助模式（生活急難每月上限 HK$6,000、每月 1 號重置，單筆上限 HK$20,000）。',
       study: '大專與才藝：涵蓋大專學費及才藝進修，建議附官方單據核實，單筆上限 HK$20,000。',
-      pets: '毛孩圓夢：獨立毛孩救助與醫療帳單直付模式，單筆上限 HK$20,000。'
+      pets: '毛孩圓夢：獨立毛孩救助與醫療帳單直付模式，單筆上限 HK$25,000。'
     };
     const initialThemeObj = THEMES.find(t => t.id === userState.activeTheme) || THEMES[0];
     applyThemeVisuals(initialThemeObj);
