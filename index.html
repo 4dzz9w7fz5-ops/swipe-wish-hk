@@ -662,10 +662,9 @@
           </div>
         </div>
 
-                            <div class="p-3.5 rounded-2xl glass-elevated space-y-2.5">
+           <div class="p-3.5 rounded-2xl glass-elevated space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-bold theme-accent-text"><i class="fa-solid fa-layer-group mr-1"></i>發佈模式</span>
-              <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 font-bold">模式與分類已分流</span>
             </div>
 
             <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-black/35 border border-white/10 text-[11px] font-bold">
@@ -675,9 +674,10 @@
             </div>
 
             <p id="postModeGuideText" class="text-[11px] theme-muted leading-relaxed">
-              <strong>一般心願模式：</strong>內含「一般心願」、「做好事換心願」及「生活急難 / 贊助」。生活急難唔限發佈次數、每月累計上限 HK$6,000（每月 1 號重置），單筆上限 HK$20,000。
+              一般心願：可選一般心願、做好事換心願、生活急難或贊助模式（生活急難每月上限 HK$6,000、每月 1 號重置，單筆上限 HK$20,000）。
             </p>
           </div>
+
 
           <div>
             <label class="block text-xs font-semibold mb-1" data-i18n="post_label_title">標題</label>
@@ -686,7 +686,7 @@
 
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label id="wishCategoryLabel" class="block text-xs font-semibold mb-1" data-i18n="post_label_cat">模式細項 / 類別</label>
+              <label id="wishCategoryLabel" class="block text-xs font-semibold mb-1" data-i18n="post_label_cat">模式細項</label>
               <select id="wishCategory" onchange="handlePostCategoryChange(this.value)" class="w-full px-3 py-2.5 rounded-xl glass-elevated text-sm focus:outline-none"></select>
             </div>
             <div>
@@ -694,6 +694,8 @@
               <input id="wishAmount" type="number" min="1" max="20000" placeholder="1500" class="w-full px-3.5 py-2.5 rounded-xl glass-elevated text-sm focus:outline-none" />
             </div>
           </div>
+
+          <div id="wishSubChoicePills" class="flex flex-wrap gap-1.5"></div>
 
           <div id="emergencyLimitBanner" class="hidden p-3 rounded-xl border text-xs space-y-1" style="background-color: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.45); color: var(--text-main);">
             <div class="flex items-center justify-between font-bold">
@@ -3351,10 +3353,15 @@
       renderExploreView();
     }
 
-        function renderCategoryBar() {
-      const wishCats = ['cat_all', 'cat_tuition', 'cat_talent', 'cat_emergency', 'cat_pets'];
-      const barHtml = wishCats.map(c => `
-        <button onclick="filterCategory('${c}')" class="sw-modern-btn px-3 py-1.5 rounded-full text-xs whitespace-nowrap ${activeCategoryKey === c ? 'font-bold theme-accent-bg' : 'font-semibold glass-elevated'}">${t(c)}</button>
+            function renderCategoryBar() {
+      const modeTabs = [
+        { key: 'cat_all', label: '全部心願' },
+        { key: 'mode_wish_group', label: '一般心願' },
+        { key: 'mode_study_group', label: '大專與才藝' },
+        { key: 'cat_pets', label: '毛孩圓夢' }
+      ];
+      const barHtml = modeTabs.map(m => `
+        <button type="button" onclick="filterCategory('${m.key}')" class="sw-modern-btn px-3 py-1.5 rounded-full text-xs whitespace-nowrap ${activeCategoryKey === m.key ? 'font-bold theme-accent-bg' : 'font-semibold glass-elevated'}">${m.label}</button>
       `).join('');
 
       document.getElementById('categoryBar').innerHTML = barHtml;
@@ -3364,6 +3371,7 @@
         populatePostCategoryOptionsForMode(currentPostMode);
       }
     }
+
 
 
     function filterCategory(catKey) {
@@ -4167,7 +4175,24 @@
 
     setInterval(updateEmergencyBannerUI, 1000);
 
-        function handlePostCategoryChange(catVal) {
+            function renderWishSubChoicePills(activeVal) {
+      const wrap = document.getElementById('wishSubChoicePills');
+      if (!wrap) return;
+      const items = POST_MODE_OPTIONS[currentPostMode] || POST_MODE_OPTIONS.wish;
+      wrap.innerHTML = items.map(it => `
+        <button type="button" onclick="selectPostSubChoice('${it.value}')" class="sw-modern-btn px-2.5 py-1 rounded-full text-[10px] ${activeVal === it.value ? 'theme-accent-bg shadow' : 'glass-elevated theme-muted'}">${it.label}</button>
+      `).join('');
+    }
+
+    function selectPostSubChoice(val) {
+      const catSel = document.getElementById('wishCategory');
+      if (catSel) {
+        catSel.value = val;
+      }
+      handlePostCategoryChange(val);
+    }
+
+    function handlePostCategoryChange(catVal) {
       const condSelect = document.getElementById('wishCondition');
       const amtInput = document.getElementById('wishAmount');
       const amtLabel = document.getElementById('wishAmountLabel');
@@ -4199,6 +4224,8 @@
         amtLabel.textContent = '目標 / 轉讓金額 (HK$ · 單筆上限 HK$20,000)';
         banner.classList.add('hidden');
       }
+
+      renderWishSubChoicePills(catVal);
     }
 
 
@@ -6913,7 +6940,7 @@
       userState.systemPushEnabled = false;
     }
 
-            const POST_MODE_OPTIONS = {
+    const POST_MODE_OPTIONS = {
       wish: [
         { value: 'cat_secondhand', label: '一般心願' },
         { value: 'mode_deed', label: '做好事換心願' },
@@ -6930,9 +6957,9 @@
     };
 
     const POST_MODE_GUIDES = {
-      wish: '<strong>一般心願模式：</strong>內含「一般心願」、「做好事換心願」及「生活急難 / 贊助」。生活急難唔限發佈次數、每月累計上限 HK$6,000（每月 1 號重置），單筆上限 HK$20,000。',
-      study: '<strong>大專與才藝模式：</strong>涵蓋「大專學費」及「才藝進修」，建議附上官方繳費單、學生證或課程收據核實，單筆上限 HK$20,000。',
-      pets: '<strong>毛孩圓夢模式：</strong>獨立毛孩救助與醫療帳單直付模式（嚴禁活體買賣及有償領養，單筆上限 HK$20,000）。'
+      wish: '一般心願：可選一般心願、做好事換心願、生活急難或贊助模式（生活急難每月上限 HK$6,000、每月 1 號重置，單筆上限 HK$20,000）。',
+      study: '大專與才藝：涵蓋大專學費及才藝進修，建議附官方單據核實，單筆上限 HK$20,000。',
+      pets: '毛孩圓夢：獨立毛孩救助與醫療帳單直付模式，單筆上限 HK$20,000。'
     };
 
     function populatePostCategoryOptionsForMode(mode) {
@@ -6960,6 +6987,7 @@
       }
       populatePostCategoryOptionsForMode(currentPostMode);
     }
+
 
 
 
