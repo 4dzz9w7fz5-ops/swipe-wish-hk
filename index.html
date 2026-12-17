@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>SwipeWish HK</title>
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="SwipeWish" />
   <link rel="icon" type="image/png" href="./logo.png" />
   <link id="appleTouchIcon" rel="apple-touch-icon" sizes="512x512" href="./logo.png" />
@@ -41,14 +41,14 @@
       transition: background-color 0.4s ease, color 0.3s ease;
     }
 
-        #appShell {
+    #appShell {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
       bottom: 0;
       width: 100%;
-      max-width: 26rem;
+      max-width: 100%;
       height: 100%;
       height: 100dvh;
       margin: 0 auto;
@@ -56,6 +56,7 @@
       flex-direction: column;
       z-index: 10;
       overflow: hidden;
+      background-color: var(--bg-main);
     }
 
     #mainScrollArea > section {
@@ -1096,7 +1097,7 @@
 
           <div id="emergencyLimitBanner" class="hidden p-3 rounded-xl border text-xs space-y-1" style="background-color: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.45); color: var(--text-main);">
             <div class="flex items-center justify-between font-bold">
-              <span class="theme-accent-text"><i class="fa-solid fa-clock-rotate-left mr-1"></i>生活急難保障額度（反洗黑錢限額）</span>
+              <span class="theme-accent-text"><i class="fa-solid fa-clock-rotate-left mr-1"></i>生活急難保障額度</span>
               <span id="emergencyQuotaText" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[11px]">本月剩餘：HK$6,000</span>
             </div>
             <p class="text-[11px] theme-muted">「生活急難」<strong class="theme-accent-text">唔限發佈次數</strong>，每月累計上限 <strong class="theme-accent-text">HK$6,000</strong>（單筆上限 HK$20,000），額度於每月 1 號 00:00 自動重置。</p>
@@ -2516,7 +2517,7 @@
         empty_chats: '暫時未有配對對話，喺「探索」右滑心願即可開始對話。',
         profile_header_title: '我的帳戶', btn_settings: '設定',
         btn_chat: '對話', btn_edit: '編輯', btn_delete: '刪除',
-        theme_obsidian: '黑金私人會所', theme_alpine: '瑞士雪山白金',
+        theme_obsidian: '黑色', theme_alpine: '白色',
         title_novice: '初露鋒芒伯樂', title_bronze: '青銅星火伯樂', title_silver: '白銀暖心伯樂',
         title_warm: '黃金圓夢贊助人', title_edu: '白金學海明燈', title_art: '鑽石藝術推手', title_chief: '黑金首席伯樂',
         title_locked_fmt: '{title}（未解鎖 · 需{req}次）',
@@ -2748,7 +2749,7 @@
         empty_chats: '暂时未有配对对话，在「探索」右滑心愿即可开始对话。',
         profile_header_title: '我的账户', btn_settings: '设置',
         btn_chat: '对话', btn_edit: '编辑', btn_delete: '删除',
-        theme_obsidian: '黑金私人会所', theme_alpine: '瑞士雪山白金',
+        theme_obsidian: '黑色', theme_alpine: '白色',
         title_novice: '初露锋芒伯乐', title_bronze: '青铜星火伯乐', title_silver: '白银暖心伯乐',
         title_warm: '黄金圆梦赞助人', title_edu: '白金学海明灯', title_art: '钻石艺术推手', title_chief: '黑金首席伯乐',
         title_locked_fmt: '{title}（未解锁 · 需{req}次）',
@@ -2869,7 +2870,7 @@
       categoryStats: { cat_tuition: 0, cat_talent: 0, cat_emergency: 0, cat_pets: 0 },
       vouchers: 0,
       equippedTitleKey: 'title_novice',
-      activeTheme: 'obsidian-gold',
+      activeTheme: 'alpine-platinum',
       unlockedThemes: ['obsidian-gold', 'alpine-platinum']
     };
     userState.isVip = false;
@@ -6693,7 +6694,7 @@
         '為防止一單多籌，請先完成或確認現有心願單（收到贊助後請於聊天室撳「確認已收妥圓夢」），確認後即可自動恢復發單。': 'To prevent duplicate fundraising, please complete or confirm your current wish first.',
         '前往對話確認': 'Confirm in Chat',
         '查看我的心願': 'View My Wishes',
-        '生活急難保障額度（反洗黑錢限額）': 'Urgent Aid Quota (AML Limit)',
+        '生活急難保障額度': 'Urgent Aid Quota (AML Limit)',
         '本月剩餘：HK$6,000': 'Remaining This Month: HK$6,000',
         '善行項目': 'Deed Category',
         '義工服務': 'Volunteering',
