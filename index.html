@@ -6773,6 +6773,8 @@
       }
     }
 
+     let _autoTrBlocked429Until = 0;
+
     async function translatePhraseAuto(rawText, lang) {
       if (!rawText || lang === 'zh-HK') return rawText;
       const dict = AUTO_UI_TRANSLATIONS[lang] || {};
@@ -6783,7 +6785,9 @@
       if (_autoTrCache.has(key)) {
         return rawText.replace(trimmed, _autoTrCache.get(key));
       }
-      if (_autoTrPending.has(key)) return rawText;
+      if (Date.now() < _autoTrBlocked429Until || _autoTrPending.has(key)) {
+        return rawText;
+      }
       _autoTrPending.add(key);
 
       try {
@@ -6791,6 +6795,10 @@
         const tl = lang === 'en' ? 'en' : 'zh-CN';
         const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sl}&tl=${tl}&dt=t&q=${encodeURIComponent(trimmed)}`;
         const resp = await fetch(url);
+        if (resp.status === 429) {
+          _autoTrBlocked429Until = Date.now() + 60000;
+          return rawText;
+        }
         if (resp.ok) {
           const data = await resp.json();
           const out = (data && Array.isArray(data[0])) ? data[0].map(x => x[0]).join('') : '';
@@ -6799,8 +6807,9 @@
             return rawText.replace(trimmed, out.trim());
           }
         }
-      } catch (e) {}
-      finally {
+      } catch (e) {
+        _autoTrBlocked429Until = Date.now() + 30000;
+      } finally {
         _autoTrPending.delete(key);
       }
       return rawText;
