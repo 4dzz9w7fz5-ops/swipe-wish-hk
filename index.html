@@ -829,20 +829,22 @@
       box-shadow: 0 8px 22px -6px rgba(15, 23, 42, 0.22) !important;
     }
     
-    /* 跟反全 App 毛玻璃＋主題自適應高光邊緣＋貼盡左右 MON 邊（可選圓邊） */
+    /* 頂部框架：貼盡左右 MON 邊＋圓邊＋跟反全 App 毛玻璃與主題邊緣風格 */
     #appShell > header {
       width: 100% !important;
       max-width: 100% !important;
+      margin: 0 !important;
       left: 0 !important;
       right: 0 !important;
-      border-radius: 0 !important;
+      border-radius: 0 0 22px 22px !important;
       background-color: var(--bg-card) !important;
       backdrop-filter: var(--apple-blur) !important;
       -webkit-backdrop-filter: var(--apple-blur) !important;
-      border-bottom: 1px solid var(--apple-rim) !important;
-      box-shadow: var(--apple-inset), 0 8px 24px -10px rgba(0, 0, 0, 0.35) !important;
+      border: 1px solid var(--apple-rim) !important;
+      border-top: none !important;
+      box-shadow: var(--apple-inset), 0 10px 26px -10px rgba(0, 0, 0, 0.38) !important;
     }
-    
+
   </style>
 </head>
 <body>
@@ -975,7 +977,7 @@
 
   <div id="appShell">
 
-        <header class="shrink-0 z-30 px-3.5 pt-header-safe pb-2.5 flex items-center justify-between border-b" style="background-color: var(--bg-main); border-color: var(--border-color);">
+    <header class="shrink-0 z-30 px-3.5 pt-header-safe pb-2.5 flex items-center justify-between">
       <div class="flex items-center gap-2 min-w-0">
         <img src="./logo.png" alt="SwipeWish" class="w-8 h-8 rounded-full object-cover shadow border border-amber-500/40 shrink-0" />
         <div class="min-w-0">
