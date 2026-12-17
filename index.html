@@ -592,6 +592,121 @@
     .nav-btn {
       white-space: nowrap;
     }
+    
+    /* 半透底按鍵、圓邊選項框、隱藏數字上下箭嘴、全 App 剔格仔統一風格 */
+    button,
+    .sw-modern-btn {
+      background-color: rgba(26, 33, 52, 0.56) !important;
+      backdrop-filter: blur(10px) saturate(135%);
+      -webkit-backdrop-filter: blur(10px) saturate(135%);
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      border-radius: 0.9rem !important;
+      color: var(--text-main);
+    }
+
+    button.theme-accent-bg,
+    .sw-modern-btn.theme-accent-bg {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.78), rgba(243, 229, 171, 0.72)) !important;
+      color: var(--accent-text) !important;
+      border-color: rgba(243, 229, 171, 0.35) !important;
+    }
+
+    button:hover,
+    .sw-modern-btn:hover {
+      background-color: rgba(38, 48, 74, 0.68) !important;
+      border-color: rgba(255, 255, 255, 0.24) !important;
+    }
+
+    button.theme-accent-bg:hover,
+    .sw-modern-btn.theme-accent-bg:hover {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.88), rgba(243, 229, 171, 0.82)) !important;
+    }
+
+    /* 選項框框跟返按鍵風格（圓邊＋半透底） */
+    select,
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    input[type="url"],
+    textarea {
+      background-color: rgba(26, 33, 52, 0.54) !important;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      border-radius: 0.9rem !important;
+      color: var(--text-main) !important;
+    }
+
+    select:focus,
+    input:focus,
+    textarea:focus {
+      border-color: rgba(212, 175, 55, 0.45) !important;
+      outline: none !important;
+    }
+
+    /* 刪走所有數字輸入框旁邊上下調價／調數箭嘴 */
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none !important;
+      appearance: none !important;
+      margin: 0 !important;
+      display: none !important;
+    }
+
+    input[type="number"] {
+      -moz-appearance: textfield !important;
+      appearance: textfield !important;
+    }
+
+    /* 全 App 所有剔格仔跟返按鍵風格 */
+    input[type="checkbox"],
+    .sw-modern-check {
+      appearance: none !important;
+      -webkit-appearance: none !important;
+      width: 1.2rem !important;
+      height: 1.2rem !important;
+      min-width: 1.2rem !important;
+      border-radius: 0.48rem !important;
+      border: 1px solid rgba(255, 255, 255, 0.22) !important;
+      background: rgba(26, 33, 52, 0.55) !important;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: inline-grid !important;
+      place-content: center !important;
+      cursor: pointer;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+                  background 0.2s ease,
+                  border-color 0.2s ease !important;
+    }
+
+    input[type="checkbox"]::before,
+    .sw-modern-check::before {
+      content: "" !important;
+      width: 0.62rem !important;
+      height: 0.62rem !important;
+      clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+      transform: scale(0);
+      transform-origin: center;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      background: var(--accent-text);
+    }
+
+    input[type="checkbox"]:checked,
+    .sw-modern-check:checked {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.85), rgba(243, 229, 171, 0.8)) !important;
+      border-color: rgba(243, 229, 171, 0.45) !important;
+    }
+
+    input[type="checkbox"]:checked::before,
+    .sw-modern-check:checked::before {
+      transform: scale(1);
+    }
+
+    input[type="checkbox"]:active,
+    .sw-modern-check:active {
+      transform: scale(0.92);
+    }
 
   </style>
 </head>
