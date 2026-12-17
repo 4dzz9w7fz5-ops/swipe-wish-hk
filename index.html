@@ -730,6 +730,59 @@
     .sw-modern-check:active {
       transform: scale(0.92);
     }
+    
+    /* iOS / Apple 風格毛玻璃高光邊緣（自動適應深色及瑞士雪山白金淺色主題） */
+    :root {
+      --apple-rim: rgba(255, 255, 255, 0.22);
+      --apple-inset: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+      --apple-blur: blur(22px) saturate(180%);
+    }
+
+    :root[data-theme="alpine-platinum"] {
+      --apple-rim: rgba(15, 23, 42, 0.14);
+      --apple-inset: inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 -1px 0 rgba(15, 23, 42, 0.06);
+      --apple-blur: blur(22px) saturate(175%);
+    }
+
+    .glass-card,
+    .glass-elevated,
+    .floating-nav-pill {
+      backdrop-filter: var(--apple-blur) !important;
+      -webkit-backdrop-filter: var(--apple-blur) !important;
+      border: 1px solid var(--apple-rim) !important;
+      box-shadow: var(--apple-inset), 0 12px 30px -10px rgba(0, 0, 0, 0.32) !important;
+    }
+
+    button:not(.nav-btn),
+    .sw-modern-btn {
+      backdrop-filter: var(--apple-blur) !important;
+      -webkit-backdrop-filter: var(--apple-blur) !important;
+      border: 1px solid var(--apple-rim) !important;
+      box-shadow: var(--apple-inset), 0 6px 18px -8px rgba(0, 0, 0, 0.28) !important;
+    }
+
+    button:not(.nav-btn).theme-accent-bg,
+    .sw-modern-btn.theme-accent-bg {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 8px 22px -8px rgba(0, 0, 0, 0.35) !important;
+    }
+
+    select,
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    input[type="url"],
+    textarea {
+      backdrop-filter: var(--apple-blur) !important;
+      -webkit-backdrop-filter: var(--apple-blur) !important;
+      border: 1px solid var(--apple-rim) !important;
+      box-shadow: var(--apple-inset) !important;
+    }
+
+    .floating-nav-pill {
+      border-radius: 9999px !important;
+      padding: 6px 8px !important;
+    }
 
   </style>
 </head>
