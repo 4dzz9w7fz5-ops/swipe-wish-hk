@@ -496,6 +496,102 @@
     .sw-modern-btn:hover {
       border-color: rgba(255, 255, 255, 0.20);
     }
+    
+    /* Threads 風格：有邊界元件嘅「緣浮效果」＋ 撳落去輕微郁動 ＋ 圖標清晰對齊 */
+    @keyframes threadsEdgeFloat {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-2px);
+      }
+    }
+
+    @keyframes threadsPressWiggle {
+      0% {
+        transform: scale(1) translateY(0);
+      }
+      45% {
+        transform: scale(0.955) translateY(1.5px) rotate(-0.35deg);
+      }
+      100% {
+        transform: scale(0.975) translateY(0.5px) rotate(0deg);
+      }
+    }
+
+    .glass-card,
+    .glass-elevated,
+    .floating-nav-pill,
+    .swipe-card {
+      will-change: transform, box-shadow;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.22s ease !important;
+    }
+
+    .glass-card:hover,
+    .glass-elevated:hover,
+    .floating-nav-pill:hover {
+      transform: translateY(-1.5px);
+      border-color: rgba(255, 255, 255, 0.18) !important;
+      box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.55) !important;
+    }
+
+    button,
+    .sw-modern-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.2s ease,
+                  border-color 0.2s ease,
+                  filter 0.2s ease !important;
+    }
+
+    button:hover,
+    .sw-modern-btn:hover {
+      transform: translateY(-1px);
+      border-color: rgba(255, 255, 255, 0.24) !important;
+      box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.48);
+    }
+
+    button:active,
+    .sw-modern-btn:active {
+      animation: threadsPressWiggle 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      box-shadow: 0 3px 10px -4px rgba(0, 0, 0, 0.55);
+    }
+
+    /* 提升圖標／圖案清晰度與對齊，避免太細粒睇唔明 */
+    i.fa-solid,
+    i.fa-regular,
+    i.fa-brands {
+      font-size: 1.08em;
+      line-height: 1;
+      vertical-align: -0.08em;
+      flex-shrink: 0;
+    }
+
+    #beastArtLayer {
+      width: 210px !important;
+      height: 210px !important;
+      opacity: 0.14 !important;
+    }
+
+    /* 防止部分元素喺細螢幕被裁切或唔對位 */
+    #mainScrollArea {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-bottom: 5.5rem !important;
+    }
+
+    header button,
+    .nav-btn {
+      white-space: nowrap;
+    }
 
   </style>
 </head>
