@@ -807,6 +807,27 @@
     :root[data-theme="alpine-platinum"] button.crest-pill i {
       color: #92400e !important;
     }
+    
+    /* 修正切換主題時頂部提示膠囊 #toast 露邊／起角問題 */
+    #toast {
+      top: calc(env(safe-area-inset-top, 0px) + 56px) !important;
+      border-radius: 9999px !important;
+      padding: 0.48rem 1rem !important;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2)) !important;
+      color: var(--accent-text) !important;
+      border: 1px solid rgba(255, 255, 255, 0.32) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 10px 24px -8px rgba(0, 0, 0, 0.45) !important;
+      backdrop-filter: blur(18px) saturate(165%) !important;
+      -webkit-backdrop-filter: blur(18px) saturate(165%) !important;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    :root[data-theme="alpine-platinum"] #toast {
+      border-color: rgba(15, 23, 42, 0.14) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 10px 24px -8px rgba(15, 23, 42, 0.22) !important;
+    }
 
   </style>
 </head>
