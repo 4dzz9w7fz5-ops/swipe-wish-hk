@@ -783,6 +783,30 @@
       border-radius: 9999px !important;
       padding: 6px 8px !important;
     }
+    
+    /* 修正「上傳教學與遮罩範例」等 crest-pill 按鍵喺深淺主題下嘅文字對比與反光 */
+    button.crest-pill,
+    .crest-pill button {
+      background: linear-gradient(135deg, rgba(20, 22, 30, 0.92), rgba(52, 40, 18, 0.92)) !important;
+      color: #fde68a !important;
+      border-color: rgba(251, 191, 36, 0.45) !important;
+    }
+
+    button.crest-pill span,
+    button.crest-pill i {
+      color: #fde68a !important;
+    }
+
+    :root[data-theme="alpine-platinum"] button.crest-pill {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(254, 243, 199, 0.88)) !important;
+      color: #92400e !important;
+      border-color: rgba(180, 83, 9, 0.35) !important;
+    }
+
+    :root[data-theme="alpine-platinum"] button.crest-pill span,
+    :root[data-theme="alpine-platinum"] button.crest-pill i {
+      color: #92400e !important;
+    }
 
   </style>
 </head>
