@@ -593,36 +593,59 @@
       white-space: nowrap;
     }
     
-    /* 半透底按鍵、圓邊選項框、隱藏數字上下箭嘴、全 App 剔格仔統一風格 */
-    button,
+        /* 主題自適應半透底按鍵、圓邊選項框、隱藏數字箭嘴、全 App 剔格仔統一風格 */
+    :root {
+      --ctrl-bg: rgba(26, 33, 52, 0.54);
+      --ctrl-bg-hover: rgba(38, 48, 74, 0.66);
+      --ctrl-border: rgba(255, 255, 255, 0.15);
+      --ctrl-border-hover: rgba(255, 255, 255, 0.26);
+    }
+
+    :root[data-theme="alpine-platinum"] {
+      --ctrl-bg: rgba(255, 255, 255, 0.68);
+      --ctrl-bg-hover: rgba(255, 255, 255, 0.84);
+      --ctrl-border: rgba(15, 23, 42, 0.14);
+      --ctrl-border-hover: rgba(180, 83, 9, 0.36);
+    }
+
+    button:not(.nav-btn),
     .sw-modern-btn {
-      background-color: rgba(26, 33, 52, 0.56) !important;
+      background-color: var(--ctrl-bg) !important;
       backdrop-filter: blur(10px) saturate(135%);
       -webkit-backdrop-filter: blur(10px) saturate(135%);
-      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      border: 1px solid var(--ctrl-border) !important;
       border-radius: 0.9rem !important;
       color: var(--text-main);
     }
 
-    button.theme-accent-bg,
+    button:not(.nav-btn).theme-accent-bg,
     .sw-modern-btn.theme-accent-bg {
-      background: linear-gradient(135deg, rgba(212, 175, 55, 0.78), rgba(243, 229, 171, 0.72)) !important;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2)) !important;
       color: var(--accent-text) !important;
-      border-color: rgba(243, 229, 171, 0.35) !important;
+      border-color: var(--accent) !important;
     }
 
-    button:hover,
+    button:not(.nav-btn):hover,
     .sw-modern-btn:hover {
-      background-color: rgba(38, 48, 74, 0.68) !important;
-      border-color: rgba(255, 255, 255, 0.24) !important;
+      background-color: var(--ctrl-bg-hover) !important;
+      border-color: var(--ctrl-border-hover) !important;
     }
 
-    button.theme-accent-bg:hover,
+    button:not(.nav-btn).theme-accent-bg:hover,
     .sw-modern-btn.theme-accent-bg:hover {
-      background: linear-gradient(135deg, rgba(212, 175, 55, 0.88), rgba(243, 229, 171, 0.82)) !important;
+      filter: brightness(1.05);
     }
 
-    /* 選項框框跟返按鍵風格（圓邊＋半透底） */
+    /* 底部主導航維持直排圖標＋文字，唔被通用 button 樣式拉橫 */
+    .nav-btn {
+      flex-direction: column !important;
+      gap: 0.12rem !important;
+      background-color: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+
+    /* 選項框框跟返按鍵風格（圓邊＋半透底＋跟主題變色） */
     select,
     input[type="text"],
     input[type="email"],
@@ -630,10 +653,10 @@
     input[type="number"],
     input[type="url"],
     textarea {
-      background-color: rgba(26, 33, 52, 0.54) !important;
+      background-color: var(--ctrl-bg) !important;
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      border: 1px solid var(--ctrl-border) !important;
       border-radius: 0.9rem !important;
       color: var(--text-main) !important;
     }
@@ -641,7 +664,7 @@
     select:focus,
     input:focus,
     textarea:focus {
-      border-color: rgba(212, 175, 55, 0.45) !important;
+      border-color: var(--accent) !important;
       outline: none !important;
     }
 
@@ -668,8 +691,8 @@
       height: 1.2rem !important;
       min-width: 1.2rem !important;
       border-radius: 0.48rem !important;
-      border: 1px solid rgba(255, 255, 255, 0.22) !important;
-      background: rgba(26, 33, 52, 0.55) !important;
+      border: 1px solid var(--ctrl-border-hover) !important;
+      background: var(--ctrl-bg) !important;
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       display: inline-grid !important;
@@ -694,8 +717,8 @@
 
     input[type="checkbox"]:checked,
     .sw-modern-check:checked {
-      background: linear-gradient(135deg, rgba(212, 175, 55, 0.85), rgba(243, 229, 171, 0.8)) !important;
-      border-color: rgba(243, 229, 171, 0.45) !important;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2)) !important;
+      border-color: var(--accent) !important;
     }
 
     input[type="checkbox"]:checked::before,
@@ -2813,6 +2836,10 @@
     }
 
     function applyThemeVisuals(theme) {
+            if (theme && theme.id) {
+        document.documentElement.setAttribute('data-theme', theme.id);
+      }
+
       const root = document.documentElement.style;
       root.setProperty('--bg-main', theme.bg);
       root.setProperty('--bg-card', theme.card);
