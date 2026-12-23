@@ -2798,8 +2798,71 @@
       applyFullLanguage();
     }
 
-    const translationCache = {};
-    async function translateTextLive(text) {
+    const TRANSLATE_STORAGE_KEY = 'sw_tr_cache_v1';
+let _persistentTrCache = null;
+
+function getPersistentTrCache() {
+  if (_persistentTrCache) return _persistentTrCache;
+  try {
+    _persistentTrCache = JSON.parse(localStorage.getItem(TRANSLATE_STORAGE_KEY) || '{}') || {};
+  } catch (e) {
+    _persistentTrCache = {};
+  }
+  return _persistentTrCache;
+}
+
+function savePersistentTrCache() {
+  try {
+    const cacheObj = getPersistentTrCache();
+    const keys = Object.keys(cacheObj);
+    if (keys.length > 300) {
+      keys.slice(0, keys.length - 300).forEach((k) => delete cacheObj[k]);
+    }
+    localStorage.setItem(TRANSLATE_STORAGE_KEY, JSON.stringify(cacheObj));
+  } catch (e) {}
+}
+
+async function callBackendTranslate(text, sourceLang, targetLang) {
+  const cleanText = String(text || '').trim();
+  if (!cleanText) return '';
+  const cacheObj = getPersistentTrCache();
+  const cacheKey = `${sourceLang}->${targetLang}::${cleanText}`;
+  if (cacheObj[cacheKey]) return cacheObj[cacheKey];
+
+  const res = await fetch('/api/translate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text: cleanText, source: sourceLang, target: targetLang })
+  });
+  if (!res.ok) {
+    const err = new Error(`HTTP ${res.status}`);
+    err.status = res.status;
+    throw err;
+  }
+  const data = await res.json();
+  const out = String(data?.translatedText || '').trim();
+  if (out && out !== cleanText) {
+    cacheObj[cacheKey] = out;
+    savePersistentTrCache();
+    return out;
+  }
+  return cleanText;
+}
+
+async function translateTextLive(text) {
+  const hasChinese = /[\u4e00-\u9fa5]/.test(text);
+  const sourceLang = hasChinese ? 'zh-TW' : 'en';
+  const targetLang = hasChinese ? 'en' : 'zh-TW';
+  try {
+    return await callBackendTranslate(text, sourceLang, targetLang);
+  } catch (e) {
+    if (typeof showToast === 'function') {
+      showToast('翻譯暫時未能連線，請稍後再試');
+    }
+    return text;
+  }
+}
+
       const hasChinese = /[\u4e00-\u9fa5]/.test(text);
       const sourceLang = hasChinese ? 'zh-CN' : 'en';
       const targetLang = hasChinese ? 'en' : 'zh-TW';
@@ -6747,44 +6810,35 @@
      let _autoTrBlocked429Until = 0;
 
     async function translatePhraseAuto(rawText, lang) {
-      if (!rawText || lang === 'zh-HK') return rawText;
-      const dict = AUTO_UI_TRANSLATIONS[lang] || {};
-      const trimmed = rawText.trim();
-      if (dict[trimmed]) return rawText.replace(trimmed, dict[trimmed]);
+  if (!rawText || lang === 'zh-HK') return rawText;
+  const dict = AUTO_UI_TRANSLATIONS[lang] || {};
+  const trimmed = rawText.trim();
+  if (dict[trimmed]) return rawText.replace(trimmed, dict[trimmed]);
 
-      const key = `${lang}::${trimmed}`;
-      if (_autoTrCache.has(key)) {
-        return rawText.replace(trimmed, _autoTrCache.get(key));
-      }
-      if (Date.now() < _autoTrBlocked429Until || _autoTrPending.has(key)) {
-        return rawText;
-      }
-      _autoTrPending.add(key);
+  const targetLang = lang === 'en' ? 'en' : 'zh-CN';
+  const key = `dom::${targetLang}::${trimmed}`;
+  if (_autoTrCache.has(key)) {
+    return rawText.replace(trimmed, _autoTrCache.get(key));
+  }
+  if (Date.now() < _autoTrBlocked429Until || _autoTrPending.has(key)) {
+    return rawText;
+  }
+  _autoTrPending.add(key);
 
-      try {
-        const sl = 'zh-TW';
-        const tl = lang === 'en' ? 'en' : 'zh-CN';
-        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sl}&tl=${tl}&dt=t&q=${encodeURIComponent(trimmed)}`;
-        const resp = await fetch(url);
-        if (resp.status === 429) {
-          _autoTrBlocked429Until = Date.now() + 60000;
-          return rawText;
-        }
-        if (resp.ok) {
-          const data = await resp.json();
-          const out = (data && Array.isArray(data[0])) ? data[0].map(x => x[0]).join('') : '';
-          if (out && out.trim()) {
-            _autoTrCache.set(key, out.trim());
-            return rawText.replace(trimmed, out.trim());
-          }
-        }
-      } catch (e) {
-        _autoTrBlocked429Until = Date.now() + 30000;
-      } finally {
-        _autoTrPending.delete(key);
-      }
-      return rawText;
+  try {
+    const out = await callBackendTranslate(trimmed, 'zh-TW', targetLang);
+    if (out && out.trim()) {
+      _autoTrCache.set(key, out.trim());
+      return rawText.replace(trimmed, out.trim());
     }
+  } catch (e) {
+    _autoTrBlocked429Until = Date.now() + (e?.status === 429 ? 60000 : 30000);
+  } finally {
+    _autoTrPending.delete(key);
+  }
+  return rawText;
+}
+
 
     function autoTranslateDomNodes(rootNode) {
       if (!rootNode || currentLang === 'zh-HK') return;
