@@ -2863,25 +2863,6 @@ async function translateTextLive(text) {
   }
 }
 
-      const hasChinese = /[\u4e00-\u9fa5]/.test(text);
-      const sourceLang = hasChinese ? 'zh-CN' : 'en';
-      const targetLang = hasChinese ? 'en' : 'zh-TW';
-      const cacheKey = `${sourceLang}->${targetLang}::${text}`;
-      if (translationCache[cacheKey]) return translationCache[cacheKey];
-      try {
-        const gUrl = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sourceLang}&tl=${targetLang}&dt=t&q=${encodeURIComponent(text)}`;
-        const res = await fetch(gUrl);
-        if (res.ok) {
-          const data = await res.json();
-          const out = data[0].map(item => item[0]).join('');
-          if (out && out.trim() !== text.trim()) {
-            translationCache[cacheKey] = out;
-            return out;
-          }
-        }
-      } catch (e) {}
-      return text;
-    }
 
     function getBeastSvg(type, color) {
       const common = `viewBox="0 0 200 200" fill="none" stroke="${color}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"`;
@@ -6773,7 +6754,7 @@ async function translateTextLive(text) {
         '單筆上限': '单笔上限',
         '額度於每月 1 號 00:00 自動重置': '额度于每月 1 号 00:00 自动重置',
         '距離下月 1 號重置倒數：': '距离下月 1 号重置倒数：',
-        '本月剩餘：': '本月剩余：'
+        '本月剩餘：': '本月剩余：',
         '做好事換心願': '做好事换心愿',
         '生活急難（每月上限 HK$6,000）': '生活急难（每月上限 HK$6,000）',
         '大專學費': '高校学费',
