@@ -7684,12 +7684,31 @@
       }
     }
 
+            const AFFILIATE_RULES = {
+      'amazon.com': (u) => { u.searchParams.set('tag', 'swipewish-20'); },
+      'www.amazon.com': (u) => { u.searchParams.set('tag', 'swipewish-20'); }
+    };
+
     function convertToAffiliateUrl(rawUrl) {
       const trimmed = String(rawUrl || '').trim();
       if (!trimmed) return '';
       try {
         const u = new URL(trimmed.startsWith('http') ? trimmed : `https://${trimmed}`);
         if (!['http:', 'https:'].includes(u.protocol)) return '';
+
+        const host = u.hostname.replace(/^www\./i, '').toLowerCase();
+        const blockedShorteners = ['bit.ly', 'tinyurl.com', 't.co', 'goo.gl', 'reurl.cc', 'shorturl.at', 'rb.gy'];
+        if (blockedShorteners.some(d => host === d || host.endsWith('.' + d))) {
+          return '';
+        }
+
+        const matchedDomain = Object.keys(AFFILIATE_RULES).find(
+          (domain) => host === domain || host.endsWith('.' + domain)
+        );
+        if (matchedDomain) {
+          AFFILIATE_RULES[matchedDomain](u);
+        }
+
         u.searchParams.set('utm_source', 'swipewish_hk');
         u.searchParams.set('utm_medium', 'direct_sponsor');
         return u.toString();
@@ -7697,6 +7716,7 @@
         return '';
       }
     }
+
 
     async function handleLiveDeedCameraCapture(e) {
       const file = e.target && e.target.files && e.target.files[0];
