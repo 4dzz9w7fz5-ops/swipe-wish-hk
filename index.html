@@ -4482,7 +4482,7 @@
     }
 
     function recordDeletedEmergencyAmount(item, date = new Date()) {
-      if (!item || !isWishCardOwner(item) || item.categoryKey !== 'cat_emergency') return;
+      if (!item || !isWishCardOwner(item) || !['cat_emergency', 'cat_secondhand', 'mode_deed', 'mode_sponsor'].includes(item.categoryKey)) return;
       const amt = Number(item.amount) || 0;
       if (amt <= 0) return;
       const monthKey = item.monthKey || (item.createdAt ? getCurrentMonthKey(new Date(item.createdAt)) : getCurrentMonthKey(date));
@@ -4520,7 +4520,7 @@
         .filter(item =>
           item &&
           isWishCardOwner(item) &&
-          item.categoryKey === 'cat_emergency' &&
+          ['cat_emergency', 'cat_secondhand', 'mode_deed', 'mode_sponsor'].includes(item.categoryKey) &&
           !recordedIds.has(item.id) &&
           (item.monthKey === currentMonth || (item.createdAt && String(item.createdAt).startsWith(currentMonth)))
         )
@@ -4540,7 +4540,7 @@
         const resetLabel = getNextResetDateLabel(date);
         return {
           ok: false,
-          message: `「生活急難」每月上限 HK$6,000（唔限次數，每月 1 號重置），本月剩餘額度為 HK$${remaining.toLocaleString()}（重置時間：${resetLabel}）`
+          message: `每月額度上限 HK$6,000（每月 1 號重置），本月剩餘額度為 HK$${remaining.toLocaleString()}（重置時間：${resetLabel}）`
         };
       }
       return {
@@ -4553,7 +4553,7 @@
     function updateEmergencyBannerUI() {
       const banner = document.getElementById('emergencyLimitBanner');
       const catEl = document.getElementById('wishCategory');
-      if (!banner || !catEl || catEl.value !== 'cat_emergency') return;
+      if (!banner || !catEl || !['cat_emergency', 'cat_secondhand', 'mode_deed', 'mode_sponsor'].includes(catEl.value)) return;
 
       const used = getMonthlyEmergencyUsedAmount(wishCards);
       const remaining = Math.max(0, MONTHLY_EMERGENCY_LIMIT_HKD - used);
@@ -4613,10 +4613,10 @@
       if (deedFields) deedFields.classList.toggle('hidden', catVal !== 'mode_deed');
       if (sponsorFields) sponsorFields.classList.toggle('hidden', catVal !== 'mode_sponsor');
 
-      if (catVal === 'cat_emergency') {
+            if (['cat_emergency', 'cat_secondhand', 'mode_deed', 'mode_sponsor'].includes(catVal)) {
         amtInput.setAttribute('max', String(MONTHLY_EMERGENCY_LIMIT_HKD));
         amtInput.placeholder = '1500';
-        amtLabel.textContent = '目標金額 (生活急難每月上限 HK$6,000)';
+        amtLabel.textContent = '目標金額 (每月上限 HK$6,000)';
         banner.classList.remove('hidden');
         updateEmergencyBannerUI();
       } else if (catVal === 'cat_pets') {
@@ -5077,8 +5077,7 @@
         return;
       }
 
-
-      if (categoryKey === 'cat_emergency') {
+        if (['cat_emergency', 'cat_secondhand', 'mode_deed', 'mode_sponsor'].includes(categoryKey)) {
         const check = validateEmergencyPost(amount, wishCards);
         if (!check.ok) {
           showToast(check.message);
