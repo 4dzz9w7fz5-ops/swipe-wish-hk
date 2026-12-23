@@ -1110,23 +1110,8 @@
               <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-bold">滿 5 人認可優先曝光</span>
             </div>
             <p class="text-[11px] theme-muted leading-relaxed">
-              先揀選「善行項目」與「善行地區」，再按下方相機掣即時影相（系統自動印上時間＋地區水印），最後填寫心願故事即可發佈。
             </p>
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block text-[11px] font-semibold mb-1">善行項目</label>
-                <select id="deedCategorySelect" class="w-full px-2.5 py-2 rounded-xl glass-card text-xs focus:outline-none">
-                  <option value="volunteer">義工服務</option>
-                  <option value="elderly">探訪長者</option>
-                  <option value="cleanup">社區清潔／環保</option>
-                  <option value="blood_charity">捐血／公益行動</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold mb-1">善行地區</label>
-                <input id="deedDistrictInput" type="text" maxlength="24" placeholder="例如：大埔 / 旺角" class="w-full px-2.5 py-2 rounded-xl glass-card text-xs focus:outline-none" />
-              </div>
-            </div>
+            <div>
             <label class="sw-modern-btn w-full py-2.5 px-3 bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-xs flex items-center justify-center gap-2 cursor-pointer">
               <i class="fa-solid fa-camera-retro"></i>
               <span>即時相機拍照並自動加時間＋地區水印</span>
@@ -1742,7 +1727,7 @@
             <li data-i18n="guide_s1_2"><strong>才藝進修：</strong>音樂學院／考試局（如 ABRSM）報名收據或樂器維修單。</li>
             <li data-i18n="guide_s1_3"><strong>生活急難：</strong>公立／私家醫院覆診紙、緊急維修報價單或相關證明（每月上限 HK$6,000，1 號重置）。</li>
             <li data-i18n="guide_s1_4"><strong>毛孩圓夢：</strong>註冊獸醫診所醫療帳單或救助物資證明（上限 HK$25,000）。</li>
-            <li data-i18n="guide_s1_5"><strong>做好事換心願：</strong>先揀選善行項目與地區，再用即時相機影相（自動加時間＋地區水印）。</li>
+            <li data-i18n="guide_s1_5"><strong>做好事換心願：</strong>先填寫善行地區，再用即時相機影相（自動加時間＋地區水印）。</li>
           </ul>
         </div>
 
@@ -2537,7 +2522,7 @@
         guide_s1_2: '才藝進修：音樂學院／考試局（如 ABRSM）報名收據或樂器維修單。',
         guide_s1_3: '生活急難：公立／私家醫院覆診紙、緊急維修報價單或相關證明（每月上限 HK$6,000，1 號重置）。',
         guide_s1_4: '毛孩圓夢：註冊獸醫診所醫療帳單或救助物資證明（上限 HK$25,000）。',
-        guide_s1_5: '做好事換心願：先揀選善行項目與地區，再用即時相機影相（自動加時間＋地區水印）。',
+        guide_s1_5: '做好事換心願：先填寫善行地區，再用即時相機影相（自動加時間＋地區水印）。',
         guide_s2_title: '2. 上載前務必遮蓋 3 樣個人私隱（可用「打格」工具）',
         guide_s2_desc: '請先用內置「打格」畫筆或相簿畫筆塗黑：① 香港身份證號碼、② 個人銀行戶口號碼、③ 詳細住址。只需清晰保留「機構名稱、項目及金額」即可。',
         guide_s3_title: '3. 讓伯樂最放心的「官方 FPS 直付法」',
@@ -5132,7 +5117,6 @@
                 const builtMeta = currentPostMode === 'deed'
           ? {
               mode: 'deed',
-              deedCategory: document.getElementById('deedCategorySelect')?.value || 'volunteer',
               district: (document.getElementById('deedDistrictInput')?.value || meetup || 'HK').trim(),
               endorsements: 0,
               endorsedByMe: false
@@ -6683,11 +6667,6 @@
         '查看我的心願': 'View My Wishes',
         '生活急難保障額度': 'Urgent Aid Quota (AML Limit)',
         '本月剩餘：HK$6,000': 'Remaining This Month: HK$6,000',
-        '善行項目': 'Deed Category',
-        '義工服務': 'Volunteering',
-        '探訪長者': 'Elderly Care',
-        '社區清潔／環保': 'Community Cleanup / Eco',
-        '捐血／公益行動': 'Blood Donation / Charity',
         '善行地區': 'Deed District',
         '即時相機拍照並自動加時間＋地區水印': 'Live Camera with Time & District Watermark',
         '贊助方式': 'Sponsor Type',
@@ -7640,8 +7619,6 @@
       }
 
       const district = (document.getElementById('deedDistrictInput')?.value || userState.defaultMeetup || '香港').trim();
-      const deedCatSelect = document.getElementById('deedCategorySelect');
-      const deedCatLabel = deedCatSelect ? deedCatSelect.options[deedCatSelect.selectedIndex].text : '善行紀錄';
       const nowStr = new Date().toLocaleString('zh-HK', { hour12: false });
 
       const dataUrl = await new Promise((resolve) => {
@@ -7676,7 +7653,7 @@
 
           ctx.fillStyle = '#fbbf24';
           ctx.font = `bold ${Math.max(14, Math.round(w * 0.026))}px sans-serif`;
-          ctx.fillText(`${deedCatLabel} · ${district}`, pad + 12, h - boxH - pad + Math.round(boxH * 0.42));
+          ctx.fillText(`善行紀錄 · ${district}`, pad + 12, h - boxH - pad + Math.round(boxH * 0.42));
 
           ctx.fillStyle = '#f8fafc';
           ctx.font = `${Math.max(12, Math.round(w * 0.022))}px monospace`;
@@ -7696,7 +7673,7 @@
     function verifyGoodDeed(wishId) {
       const card = wishCards.find(c => c.id === wishId);
       if (!card) return;
-      if (!card.deedMeta) card.deedMeta = { mode: 'deed', deedCategory: 'volunteer', district: card.meetup || 'HK', endorsements: 0, endorsedByMe: false };
+      if (!card.deedMeta) card.deedMeta = { mode: 'deed', district: card.meetup || 'HK', endorsements: 0, endorsedByMe: false };
       if (card.deedMeta.endorsedByMe) {
         showToast('你已認可此善行紀錄');
         return;
