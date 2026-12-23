@@ -6756,13 +6756,24 @@ async function translateTextLive(text) {
         '目標金額 (HK$)': 'Target Amount (HK$)',
         '交收 / 直付方式': 'Meetup / Direct Pay',
         '幫助中心（常見問題）': 'Help Center (FAQ)',
-        '關閉': 'Close'
+        '關閉': 'Close',
+        '唔限發佈次數': 'Unlimited posts',
+        '每月累計上限': 'Monthly cap',
+        '單筆上限': 'Max per post',
+        '額度於每月 1 號 00:00 自動重置': 'Resets on the 1st at 00:00',
+        '本月剩餘：': 'Remaining: ',
       },
       'zh-CN': {
         '發佈模式': '发布模式',
         '一般心願': '一般心愿',
         '大專與才藝': '高校与才艺',
         '毛孩圓夢': '毛孩圆梦',
+        '唔限發佈次數': '不限发布次数',
+        '每月累計上限': '每月累计上限',
+        '單筆上限': '单笔上限',
+        '額度於每月 1 號 00:00 自動重置': '额度于每月 1 号 00:00 自动重置',
+        '距離下月 1 號重置倒數：': '距离下月 1 号重置倒数：',
+        '本月剩餘：': '本月剩余：'
         '做好事換心願': '做好事换心愿',
         '生活急難（每月上限 HK$6,000）': '生活急难（每月上限 HK$6,000）',
         '大專學費': '高校学费',
@@ -6840,7 +6851,7 @@ async function translateTextLive(text) {
 }
 
 
-    function autoTranslateDomNodes(rootNode) {
+        function autoTranslateDomNodes(rootNode) {
       if (!rootNode || currentLang === 'zh-HK') return;
       const walker = document.createTreeWalker(rootNode, NodeFilter.SHOW_TEXT, {
         acceptNode(node) {
@@ -6848,6 +6859,9 @@ async function translateTextLive(text) {
           if (!parent) return NodeFilter.FILTER_REJECT;
           const tag = parent.tagName;
           if (['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA', 'CODE', 'PRE'].includes(tag)) {
+            return NodeFilter.FILTER_REJECT;
+          }
+          if (parent.closest('#emergencyLimitBanner, #emergencyQuotaText, #emergencyCountdownText')) {
             return NodeFilter.FILTER_REJECT;
           }
           const txt = node.nodeValue || '';
@@ -6864,18 +6878,13 @@ async function translateTextLive(text) {
 
       textNodes.forEach(async (tn) => {
         const orig = tn.nodeValue;
-        const trimmed = orig.trim();
-        const dict = AUTO_UI_TRANSLATIONS[currentLang] || {};
-        if (dict[trimmed]) {
-          tn.nodeValue = orig.replace(trimmed, dict[trimmed]);
-          return;
-        }
         const translated = await translatePhraseAuto(orig, currentLang);
         if (translated && translated !== orig && tn.isConnected) {
           tn.nodeValue = translated;
         }
       });
     }
+
 
     let _domAutoTrObserver = null;
     function initAutomaticDomTranslationObserver() {
