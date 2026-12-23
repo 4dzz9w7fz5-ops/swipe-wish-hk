@@ -11,7 +11,6 @@
   <link id="appleTouchIcon" rel="apple-touch-icon" sizes="512x512" href="./logo.png" />
 <link rel="manifest" href="./manifest.json" />
 <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -3209,7 +3208,7 @@
         return;
       }
 
-      if (newCategory === 'cat_emergency') {
+      if (['cat_emergency', 'cat_secondhand', 'mode_deed', 'mode_sponsor'].includes(newCategory)) {
         const otherPosts = wishCards.filter(x => x.id !== w.id);
         const check = validateEmergencyPost(newAmount, otherPosts);
         if (!check.ok) {
