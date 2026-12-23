@@ -1096,11 +1096,11 @@
           <div id="wishSubChoicePills" class="flex flex-wrap gap-1.5"></div>
 
           <div id="emergencyLimitBanner" class="hidden p-3 rounded-xl border text-xs space-y-1" style="background-color: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.45); color: var(--text-main);">
-            <div class="flex items-center justify-between font-bold">
-              <span class="theme-accent-text"><i class="fa-solid fa-clock-rotate-left mr-1"></i>生活急難保障額度</span>
-              <span id="emergencyQuotaText" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[11px]">本月剩餘：HK$6,000</span>
+            <div class="flex items-center justify-between font-bold gap-2">
+              <span id="emergencyBannerTitle" class="theme-accent-text"><i class="fa-solid fa-clock-rotate-left mr-1"></i>生活急難保障額度</span>
+              <span id="emergencyQuotaText" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[11px] shrink-0 whitespace-nowrap">本月剩餘：HK$6,000</span>
             </div>
-            <p class="text-[11px] theme-muted">「生活急難」<strong class="theme-accent-text">唔限發佈次數</strong>，每月累計上限 <strong class="theme-accent-text">HK$6,000</strong>（單筆上限 HK$20,000），額度於每月 1 號 00:00 自動重置。</p>
+            <p id="emergencyBannerDesc" class="text-[11px] theme-muted">「生活急難」<strong class="theme-accent-text">唔限發佈次數</strong>，每月累計上限 <strong class="theme-accent-text">HK$6,000</strong>（單筆上限 HK$20,000），額度於每月 1 號 00:00 自動重置。</p>
             <div id="emergencyCountdownText" class="text-[11px] font-mono font-bold text-amber-400">距離下月 1 號重置倒數：計算中...</div>
           </div>
 
@@ -2848,19 +2848,20 @@ async function callBackendTranslate(text, sourceLang, targetLang) {
   return cleanText;
 }
 
-async function translateTextLive(text) {
+async function translateTextLive(text, silent = false) {
   const hasChinese = /[\u4e00-\u9fa5]/.test(text);
   const sourceLang = hasChinese ? 'zh-TW' : 'en';
   const targetLang = hasChinese ? 'en' : 'zh-TW';
   try {
     return await callBackendTranslate(text, sourceLang, targetLang);
   } catch (e) {
-    if (typeof showToast === 'function') {
+    if (!silent && typeof showToast === 'function') {
       showToast('翻譯暫時未能連線，請稍後再試');
     }
     return text;
   }
 }
+
 
 
     function getBeastSvg(type, color) {
@@ -4587,34 +4588,63 @@ async function translateTextLive(text) {
       };
     }
 
-    function updateEmergencyBannerUI() {
+        function updateEmergencyBannerUI() {
       const banner = document.getElementById('emergencyLimitBanner');
       const catEl = document.getElementById('wishCategory');
       if (!banner || !catEl || !['cat_emergency', 'cat_secondhand', 'mode_deed'].includes(catEl.value)) return;
+
+      const isEn = currentLang === 'en';
+      const isCn = currentLang === 'zh-CN';
+
+      const titleEl = document.getElementById('emergencyBannerTitle');
+      if (titleEl) {
+        const label = isEn ? 'Urgent Aid Quota' : isCn ? '生活急难保障额度' : '生活急難保障額度';
+        titleEl.innerHTML = `<i class="fa-solid fa-clock-rotate-left mr-1"></i>${label}`;
+      }
+
+      const descEl = document.getElementById('emergencyBannerDesc');
+      if (descEl) {
+        descEl.innerHTML = isEn
+          ? 'Urgent Aid: <strong class="theme-accent-text">Unlimited posts</strong>, monthly cap <strong class="theme-accent-text">HK$6,000</strong> (max HK$20,000 per post), resets on the 1st at 00:00.'
+          : isCn
+            ? '「生活急难」<strong class="theme-accent-text">不限发布次数</strong>，每月累计上限 <strong class="theme-accent-text">HK$6,000</strong>（单笔上限 HK$20,000），额度于每月 1 号 00:00 自动重置。'
+            : '「生活急難」<strong class="theme-accent-text">唔限發佈次數</strong>，每月累計上限 <strong class="theme-accent-text">HK$6,000</strong>（單筆上限 HK$20,000），額度於每月 1 號 00:00 自動重置。';
+      }
 
       const used = getMonthlyEmergencyUsedAmount(wishCards);
       const remaining = Math.max(0, MONTHLY_EMERGENCY_LIMIT_HKD - used);
       const quotaEl = document.getElementById('emergencyQuotaText');
       if (quotaEl) {
-        quotaEl.textContent = `本月剩餘：HK$${remaining.toLocaleString()}`;
+        quotaEl.textContent = isEn
+          ? `Remaining: HK$${remaining.toLocaleString()}`
+          : isCn
+            ? `本月剩余：HK$${remaining.toLocaleString()}`
+            : `本月剩餘：HK$${remaining.toLocaleString()}`;
         quotaEl.className = remaining > 0
-          ? 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[11px]'
-          : 'px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 text-[11px]';
+          ? 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[11px] shrink-0 whitespace-nowrap'
+          : 'px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 text-[11px] shrink-0 whitespace-nowrap';
       }
 
       const now = new Date();
       const nextFirst = new Date(now.getFullYear(), now.getMonth() + 1, 1, 0, 0, 0);
       const diffMs = Math.max(0, nextFirst - now);
       const d = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-      const h = Math.floor((diffMs / (1000 * 60 * 60)) % 24);
-      const m = Math.floor((diffMs / (1000 * 60)) % 60);
-      const s = Math.floor((diffMs / 1000) % 60);
+      const h = String(Math.floor((diffMs / (1000 * 60 * 60)) % 24)).padStart(2, '0');
+      const m = String(Math.floor((diffMs / (1000 * 60)) % 60)).padStart(2, '0');
+      const s = String(Math.floor((diffMs / 1000) % 60)).padStart(2, '0');
+      const nextMonth = String(nextFirst.getMonth() + 1).padStart(2, '0');
+      const nextYear = nextFirst.getFullYear();
 
       const cdEl = document.getElementById('emergencyCountdownText');
       if (cdEl) {
-        cdEl.textContent = `距離下月 1 號（${getNextResetDateLabel(now)}）重置倒數：${d}日 ${String(h).padStart(2, '0')}時 ${String(m).padStart(2, '0')}分 ${String(s).padStart(2, '0')}秒`;
+        cdEl.textContent = isEn
+          ? `Reset countdown (${nextYear}-${nextMonth}-01 00:00): ${d}d ${h}h ${m}m ${s}s`
+          : isCn
+            ? `距离下月 1 号（${nextYear}年${nextFirst.getMonth() + 1}月1日 00:00）重置倒数：${d}日 ${h}时 ${m}分 ${s}秒`
+            : `距離下月 1 號（${getNextResetDateLabel(now)}）重置倒數：${d}日 ${h}時 ${m}分 ${s}秒`;
       }
     }
+
 
     setInterval(updateEmergencyBannerUI, 1000);
 
@@ -6856,14 +6886,22 @@ async function translateTextLive(text) {
         textNodes.push(cur);
       }
 
-      textNodes.forEach(async (tn) => {
-        const orig = tn.nodeValue;
-        const translated = await translatePhraseAuto(orig, currentLang);
-        if (translated && translated !== orig && tn.isConnected) {
-          tn.nodeValue = translated;
-        }
-      });
-    }
+          const queue = textNodes.slice(0, 24);
+    const runBatch = async () => {
+      for (let i = 0; i < queue.length; i += 3) {
+        const chunk = queue.slice(i, i + 3);
+        await Promise.all(chunk.map(async (tn) => {
+          if (!tn.isConnected) return;
+          const orig = tn.nodeValue;
+          const translated = await translatePhraseAuto(orig, currentLang);
+          if (translated && translated !== orig && tn.isConnected) {
+            tn.nodeValue = translated;
+          }
+        }));
+      }
+    };
+    runBatch();
+
 
 
     let _domAutoTrObserver = null;
