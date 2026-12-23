@@ -1,5 +1,5 @@
 const cache = new Map();
-const TTL_MS = 1000 * 60 * 60 * 24; // 24 小時快取
+const TTL_MS = 1000 * 60 * 60 * 24; // 24 小時記憶體快取
 
 function normalizeTarget(target) {
   const t = String(target || '').toLowerCase();
@@ -12,14 +12,55 @@ function normalizeSource(source, text) {
   const s = String(source || '').toLowerCase();
   if (s === 'en' || s.startsWith('en')) return 'en';
   if (s === 'zh-cn' || s === 'zh-hans') return 'zh-CN';
-  if (s === 'zh-hk' || s === 'zh-tw' || s === 'zh-hant') return 'zh-TW';
+  if (s === 'zh-hk' || s.startsWith('zh-tw') || s.startsWith('zh-hant')) return 'zh-TW';
   return /[\u4e00-\u9fff]/.test(text) ? 'zh-TW' : 'en';
+}
+
+function toMyMemoryLang(code) {
+  if (code === 'en') return 'en-GB';
+  if (code === 'zh-CN') return 'zh-CN';
+  return 'zh-TW';
+}
+
+async function tryGoogleTranslate(text, sl, tl) {
+  const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t&q=${encodeURIComponent(text)}`;
+  const upstream = await fetch(url, { signal: AbortSignal.timeout(7000) });
+  if (!upstream.ok) {
+    const err = new Error(`Google ${upstream.status}`);
+    err.status = upstream.status;
+    throw err;
+  }
+  const data = await upstream.json();
+  const translatedText = Array.isArray(data?.[0])
+    ? data[0].map((item) => item?.[0] || '').join('').trim()
+    : '';
+  if (!translatedText) throw new Error('Empty Google response');
+  return translatedText;
+}
+
+async function tryMyMemoryTranslate(text, sl, tl) {
+  const pair = `${toMyMemoryLang(sl)}|${toMyMemoryLang(tl)}`;
+  const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(pair)}`;
+  const upstream = await fetch(url, { signal: AbortSignal.timeout(8000) });
+  if (!upstream.ok) {
+    const err = new Error(`MyMemory ${upstream.status}`);
+    err.status = upstream.status;
+    throw err;
+  }
+  const data = await upstream.json();
+  const translatedText = String(data?.responseData?.translatedText || '').trim();
+  if (!translatedText || /MYMEMORY WARNING/i.test(translatedText)) {
+    throw new Error('Invalid MyMemory response');
+  }
+  return translatedText;
 }
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=604800');
+
   if (req.method === 'OPTIONS') return res.status(204).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method Not Allowed' });
 
@@ -31,28 +72,27 @@ export default async function handler(req, res) {
 
     const sl = normalizeSource(body.source, text);
     const tl = normalizeTarget(body.target);
-    if (sl === tl) return res.status(200).json({ translatedText: text, cached: true });
+    if (sl === tl) return res.status(200).json({ translatedText: text, cached: true, provider: 'noop' });
 
     const key = `${sl}->${tl}::${text}`;
     const cached = cache.get(key);
     if (cached && cached.expiresAt > Date.now()) {
-      return res.status(200).json({ translatedText: cached.value, cached: true });
+      return res.status(200).json({ translatedText: cached.value, cached: true, provider: cached.provider });
     }
 
-    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t&q=${encodeURIComponent(text)}`;
-    const upstream = await fetch(url, { signal: AbortSignal.timeout(8000) });
-    if (!upstream.ok) {
-      return res.status(upstream.status).json({ error: `Upstream ${upstream.status}` });
+    let translatedText = '';
+    let provider = 'google';
+
+    try {
+      translatedText = await tryGoogleTranslate(text, sl, tl);
+    } catch (googleErr) {
+      provider = 'mymemory';
+      translatedText = await tryMyMemoryTranslate(text, sl, tl);
     }
 
-    const data = await upstream.json();
-    const translatedText = Array.isArray(data?.[0])
-      ? data[0].map((item) => item?.[0] || '').join('').trim()
-      : text;
-
-    cache.set(key, { value: translatedText || text, expiresAt: Date.now() + TTL_MS });
-    return res.status(200).json({ translatedText: translatedText || text, cached: false });
+    cache.set(key, { value: translatedText, provider, expiresAt: Date.now() + TTL_MS });
+    return res.status(200).json({ translatedText, cached: false, provider });
   } catch (err) {
-    return res.status(502).json({ error: 'Translate proxy failed' });
+    return res.status(502).json({ error: 'All translation providers failed' });
   }
 }
