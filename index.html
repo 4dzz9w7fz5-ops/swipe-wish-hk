@@ -2874,6 +2874,21 @@
     ];
 
     const USER_STATE_KEY = 'sw_user_state_v12';
+    const THEME_MANUAL_KEY = 'sw_theme_manual_v1';
+    const FIRST_VISIT_THEME_KEY = 'sw_first_visit_theme_done_v1';
+
+    function resolveInitialThemeId() {
+    const manualTheme = localStorage.getItem(THEME_MANUAL_KEY);
+    if (manualTheme === 'obsidian-gold' || manualTheme === 'alpine-platinum') {
+    return manualTheme;
+    }
+    if (localStorage.getItem(FIRST_VISIT_THEME_KEY) === '1') {
+    return 'alpine-platinum';
+    }
+     localStorage.setItem(FIRST_VISIT_THEME_KEY, '1');
+    return 'alpine-platinum';
+    }
+    
     let userState = JSON.parse(localStorage.getItem(USER_STATE_KEY)) || {
       name: 'SwipeWish 新用戶',
       avatarUrl: '',
@@ -3000,6 +3015,8 @@
       previewingThemeId = null;
       document.getElementById('themePreviewBar').classList.add('hidden');
       userState.activeTheme = theme.id;
+      localStorage.setItem(THEME_MANUAL_KEY, theme.id);
+      localStorage.setItem(FIRST_VISIT_THEME_KEY, '1');
       saveUserState();
       applyThemeVisuals(theme);
       renderThemeGrid();
@@ -7519,7 +7536,18 @@
       study: '大專與才藝：涵蓋大專學費及才藝進修，建議附官方單據核實，單筆上限 HK$20,000。',
       pets: '毛孩圓夢：獨立毛孩救助與醫療帳單直付模式，單筆上限 HK$25,000。'
     };
-    const initialThemeObj = THEMES.find(t => t.id === userState.activeTheme) || THEMES[0];
+    const manualThemeId = localStorage.getItem(THEME_MANUAL_KEY);
+    const savedActiveTheme = userState && userState.activeTheme;
+    const resolvedThemeId =
+      (manualThemeId === 'obsidian-gold' || manualThemeId === 'alpine-platinum')
+       ? manualThemeId
+       : (localStorage.getItem(FIRST_VISIT_THEME_KEY) === '1' &&
+         (savedActiveTheme === 'obsidian-gold' || savedActiveTheme === 'alpine-platinum'))
+        ? savedActiveTheme
+        : resolveInitialThemeId();
+    userState.activeTheme = resolvedThemeId;
+    const initialThemeObj = THEMES.find(t => t.id === resolvedThemeId) || THEMES[1] || THEMES[0];
+
     applyThemeVisuals(initialThemeObj);
     applyFullLanguage();
     loadLeaderboardFromCloud();
