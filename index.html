@@ -1072,7 +1072,7 @@
 
 
             <p id="postModeGuideText" class="text-[11px] theme-muted leading-relaxed">
-              一般心願：可選一般心願、做好事換心願、生活急難或贊助模式（生活急難每月上限 HK$6,000、每月 1 號重置，單筆上限 HK$20,000）。
+              一般心願：可選一般心願、做好事換心願、生活急難（生活急難每月上限 HK$6,000、每月 1 號重置，單筆上限 HK$20,000）。
             </p>
           </div>
 
@@ -1133,36 +1133,6 @@
               <input id="deedLiveCameraInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleLiveDeedCameraCapture(event)" />
             </label>
           </div>
-
-          <div id="sponsorModeFields" class="hidden p-3 rounded-2xl glass-elevated space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-amber-300"><i class="fa-solid fa-gift mr-1"></i>贊助模式 · 填寫指引</span>
-              <span class="text-[10px] theme-muted">零資金託管 · 單筆上限 HK$20,000</span>
-            </div>
-            <p class="text-[11px] theme-muted leading-relaxed">
-              揀選贊助方式（標準單品、多價位階梯或拆細禮品卡眾籌），並貼上官方商店直購網址；平台不代收款項，由贊助人直接按指引支援。
-            </p>
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block text-[11px] font-semibold mb-1">贊助方式</label>
-                <select id="sponsorSubTypeSelect" onchange="toggleSponsorTierInput(this.value)" class="w-full px-2.5 py-2 rounded-xl glass-card text-xs focus:outline-none">
-                  <option value="standard">標準單品</option>
-                  <option value="tiers">多價位階梯</option>
-                  <option value="split_card">拆細禮品卡眾籌</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold mb-1">官方商店直購網址</label>
-                <input id="sponsorShopUrlInput" type="url" placeholder="https://..." class="w-full px-2.5 py-2 rounded-xl glass-card text-xs focus:outline-none" />
-              </div>
-            </div>
-            <div id="sponsorTiersWrap" class="hidden">
-              <label class="block text-[11px] font-semibold mb-1">價位階梯（以逗號分隔，HK$）</label>
-              <input id="sponsorTiersInput" type="text" placeholder="例如：100, 300, 500" class="w-full px-2.5 py-2 rounded-xl glass-card text-xs focus:outline-none" />
-            </div>
-          </div>
-
-
 
           <div id="secondhandFieldsRow" class="hidden grid grid-cols-2 gap-3">
             <div>
@@ -1773,7 +1743,6 @@
             <li data-i18n="guide_s1_3"><strong>生活急難：</strong>公立／私家醫院覆診紙、緊急維修報價單或相關證明（每月上限 HK$6,000，1 號重置）。</li>
             <li data-i18n="guide_s1_4"><strong>毛孩圓夢：</strong>註冊獸醫診所醫療帳單或救助物資證明（上限 HK$25,000）。</li>
             <li data-i18n="guide_s1_5"><strong>做好事換心願：</strong>先揀選善行項目與地區，再用即時相機影相（自動加時間＋地區水印）。</li>
-            <li data-i18n="guide_s1_6"><strong>贊助模式／一般心願：</strong>可附官方商店直購連結、價位階梯、物品成色相片或相關單據（最多 5 張）。</li>
           </ul>
         </div>
 
@@ -2569,7 +2538,6 @@
         guide_s1_3: '生活急難：公立／私家醫院覆診紙、緊急維修報價單或相關證明（每月上限 HK$6,000，1 號重置）。',
         guide_s1_4: '毛孩圓夢：註冊獸醫診所醫療帳單或救助物資證明（上限 HK$25,000）。',
         guide_s1_5: '做好事換心願：先揀選善行項目與地區，再用即時相機影相（自動加時間＋地區水印）。',
-        guide_s1_6: '贊助模式／一般心願：可附官方商店直購連結、價位階梯、物品成色相片或相關單據（最多 5 張）。',
         guide_s2_title: '2. 上載前務必遮蓋 3 樣個人私隱（可用「打格」工具）',
         guide_s2_desc: '請先用內置「打格」畫筆或相簿畫筆塗黑：① 香港身份證號碼、② 個人銀行戶口號碼、③ 詳細住址。只需清晰保留「機構名稱、項目及金額」即可。',
         guide_s3_title: '3. 讓伯樂最放心的「官方 FPS 直付法」',
@@ -3246,7 +3214,7 @@
         return;
       }
 
-      if (['cat_emergency', 'cat_secondhand', 'mode_deed', 'mode_sponsor'].includes(newCategory)) {
+      if (['cat_emergency', 'cat_secondhand', 'mode_deed'].includes(newCategory)) {
         const otherPosts = wishCards.filter(x => x.id !== w.id);
         const check = validateEmergencyPost(newAmount, otherPosts);
         if (!check.ok) {
@@ -4135,7 +4103,6 @@
         </div>
                 <h4 class="font-bold text-sm">${card.title}</h4>
         <p class="theme-muted leading-relaxed">${card.story}</p>
-        ${renderCardFundingStrip(card)}
         ${card.deedMeta ? `
           <div class="p-2.5 rounded-xl glass-elevated flex items-center justify-between gap-2">
             <div class="text-[10px]">
@@ -4519,7 +4486,7 @@
     }
 
     function recordDeletedEmergencyAmount(item, date = new Date()) {
-      if (!item || !isWishCardOwner(item) || !['cat_emergency', 'cat_secondhand', 'mode_deed', 'mode_sponsor'].includes(item.categoryKey)) return;
+      if (!item || !isWishCardOwner(item) || !['cat_emergency', 'cat_secondhand', 'mode_deed'].includes(item.categoryKey)) return;
       const amt = Number(item.amount) || 0;
       if (amt <= 0) return;
       const monthKey = item.monthKey || (item.createdAt ? getCurrentMonthKey(new Date(item.createdAt)) : getCurrentMonthKey(date));
@@ -4557,7 +4524,7 @@
         .filter(item =>
           item &&
           isWishCardOwner(item) &&
-          ['cat_emergency', 'cat_secondhand', 'mode_deed', 'mode_sponsor'].includes(item.categoryKey) &&
+          ['cat_emergency', 'cat_secondhand', 'mode_deed'].includes(item.categoryKey) &&
           !recordedIds.has(item.id) &&
           (item.monthKey === currentMonth || (item.createdAt && String(item.createdAt).startsWith(currentMonth)))
         )
@@ -4590,7 +4557,7 @@
     function updateEmergencyBannerUI() {
       const banner = document.getElementById('emergencyLimitBanner');
       const catEl = document.getElementById('wishCategory');
-      if (!banner || !catEl || !['cat_emergency', 'cat_secondhand', 'mode_deed', 'mode_sponsor'].includes(catEl.value)) return;
+      if (!banner || !catEl || !['cat_emergency', 'cat_secondhand', 'mode_deed'].includes(catEl.value)) return;
 
       const used = getMonthlyEmergencyUsedAmount(wishCards);
       const remaining = Math.max(0, MONTHLY_EMERGENCY_LIMIT_HKD - used);
@@ -4641,16 +4608,13 @@
       const amtLabel = document.getElementById('wishAmountLabel');
       const banner = document.getElementById('emergencyLimitBanner');
       const deedFields = document.getElementById('deedModeFields');
-      const sponsorFields = document.getElementById('sponsorModeFields');
 
       if (condSelect) {
         condSelect.value = catVal === 'cat_secondhand' ? 'cond_95new' : 'cond_service';
       }
 
       if (deedFields) deedFields.classList.toggle('hidden', catVal !== 'mode_deed');
-      if (sponsorFields) sponsorFields.classList.toggle('hidden', catVal !== 'mode_sponsor');
-
-            if (['cat_emergency', 'cat_secondhand', 'mode_deed', 'mode_sponsor'].includes(catVal)) {
+            if (['cat_emergency', 'cat_secondhand', 'mode_deed'].includes(catVal)) {
         amtInput.setAttribute('max', String(MONTHLY_EMERGENCY_LIMIT_HKD));
         amtInput.placeholder = '1500';
         amtLabel.textContent = '目標金額 (每月上限 HK$6,000)';
@@ -5029,7 +4993,6 @@
         title: row.title || '',
         story: decoded.story,
         deedMeta: metaObj && metaObj.mode === 'deed' ? metaObj : null,
-        sponsorMeta: metaObj && metaObj.mode === 'sponsor' ? metaObj : null,
         image: imgs[0] || fallbackImg,
         images: imgs,
         qas: (localExisting && localExisting.qas) ? localExisting.qas : []
@@ -5114,7 +5077,7 @@
         return;
       }
 
-        if (['cat_emergency', 'cat_secondhand', 'mode_deed', 'mode_sponsor'].includes(categoryKey)) {
+        if (['cat_emergency', 'cat_secondhand', 'mode_deed'].includes(categoryKey)) {
         const check = validateEmergencyPost(amount, wishCards);
         if (!check.ok) {
           showToast(check.message);
@@ -5174,18 +5137,7 @@
               endorsements: 0,
               endorsedByMe: false
             }
-          : currentPostMode === 'sponsor'
-            ? {
-                mode: 'sponsor',
-                subType: document.getElementById('sponsorSubTypeSelect')?.value || 'standard',
-                shopUrl: convertToAffiliateUrl(document.getElementById('sponsorShopUrlInput')?.value || ''),
-                tiers: (document.getElementById('sponsorTiersInput')?.value || '')
-                  .split(',')
-                  .map(v => parseInt(v.trim(), 10))
-                  .filter(n => Number.isFinite(n) && n > 0),
-                fundedAmount: 0
-              }
-            : null;
+        :null
         const encodedStory = encodeStoryWithMeta(story, builtMeta);
 
         const newWish = {
@@ -5198,7 +5150,6 @@
           title,
           story: encodedStory,
           deedMeta: currentPostMode === 'deed' ? builtMeta : null,
-          sponsorMeta: currentPostMode === 'sponsor' ? builtMeta : null,
           image: photosList[0],
           images: photosList,
           qas: []
@@ -6709,11 +6660,10 @@
         '毛孩圓夢': 'Pet Wishes',
         '做好事換心願': 'Good Deeds',
         '生活急難（每月上限 HK$6,000）': 'Urgent Aid (HK$6,000/mo cap)',
-        '贊助模式': 'Sponsor Mode',
         '大專學費': 'College Tuition',
         '才藝進修': 'Arts & Skills',
         '目標 / 轉讓金額 (HK$ · 單筆上限 HK$20,000)': 'Target / Transfer Amount (HK$ · Max HK$20,000)',
-        '一般心願：可選一般心願、做好事換心願、生活急難或贊助模式（生活急難每月上限 HK$6,000、每月 1 號重置，單筆上限 HK$20,000）。': 'General Wish: Choose General Wish, Good Deeds, Urgent Aid (HK$6,000/mo cap, resets 1st), or Sponsor Mode (max HK$20,000 per post).',
+        '一般心願：可選一般心願、做好事換心願、生活急難（生活急難每月上限 HK$6,000、每月 1 號重置，單筆上限 HK$20,000）。': 'General Wish: Choose General Wish, Good Deeds, Urgent Aid (HK$6,000/mo cap, resets 1st),  (max HK$20,000 per post).',
         '學海明燈': 'Scholar Beacon',
         '藝術伯樂': 'Arts Patron',
         '雪中送炭': 'Urgent Relief',
@@ -6768,7 +6718,6 @@
         '毛孩圓夢': '毛孩圆梦',
         '做好事換心願': '做好事换心愿',
         '生活急難（每月上限 HK$6,000）': '生活急难（每月上限 HK$6,000）',
-        '贊助模式': '赞助模式',
         '大專學費': '高校学费',
         '才藝進修': '才艺进修',
         '目標 / 轉讓金額 (HK$ · 單筆上限 HK$20,000)': '目标 / 转让金额 (HK$ · 单笔上限 HK$20,000)',
@@ -6802,9 +6751,9 @@
       const guideEl = document.getElementById('postModeGuideText');
       if (guideEl) {
         if (currentLang === 'en') {
-          guideEl.textContent = 'General Wish: Choose General Wish, Good Deeds, Urgent Aid (HK$6,000/mo cap, resets 1st), or Sponsor Mode (max HK$20,000 per post).';
+          guideEl.textContent = 'General Wish: Choose General Wish, Good Deeds, Urgent Aid (HK$6,000/mo cap, resets 1st) (max HK$20,000 per post).';
         } else if (currentLang === 'zh-CN') {
-          guideEl.textContent = '一般心愿：可选一般心愿、做好事换心愿、生活急难或赞助模式（生活急难每月上限 HK$6,000、每月 1 号重置，单笔上限 HK$20,000）。';
+          guideEl.textContent = '一般心愿：可选一般心愿、做好事换心愿、生活急难（生活急难每月上限 HK$6,000、每月 1 号重置，单笔上限 HK$20,000）。';
         } else {
           guideEl.textContent = POST_MODE_GUIDES[currentPostMode] || POST_MODE_GUIDES.wish;
         }
@@ -7521,7 +7470,6 @@
         { value: 'cat_secondhand', label: '一般心願' },
         { value: 'mode_deed', label: '做好事換心願' },
         { value: 'cat_emergency', label: '生活急難（每月上限 HK$6,000）' },
-        { value: 'mode_sponsor', label: '贊助模式' }
       ],
       study: [
         { value: 'cat_tuition', label: '大專學費' },
@@ -7532,7 +7480,7 @@
       ]
     };
     const POST_MODE_GUIDES = {
-      wish: '一般心願：可選一般心願、做好事換心願、生活急難或贊助模式（生活急難每月上限 HK$6,000、每月 1 號重置，單筆上限 HK$20,000）。',
+      wish: '一般心願：可選一般心願、做好事換心願、生活急難（生活急難每月上限 HK$6,000、每月 1 號重置，單筆上限 HK$20,000）。',
       study: '大專與才藝：涵蓋大專學費及才藝進修，建議附官方單據核實，單筆上限 HK$20,000。',
       pets: '毛孩圓夢：獨立毛孩救助與醫療帳單直付模式，單筆上限 HK$25,000。'
     };
@@ -7661,10 +7609,6 @@
 
 
 
-    function toggleSponsorTierInput(subType) {
-      document.getElementById('sponsorTiersWrap')?.classList.toggle('hidden', subType !== 'tiers');
-    }
-
     function encodeStoryWithMeta(storyText, metaObj) {
       const cleanStory = String(storyText || '').trim();
       if (!metaObj || Object.keys(metaObj).length === 0) return cleanStory;
@@ -7681,39 +7625,6 @@
         return { story, meta };
       } catch (e) {
         return { story: raw, meta: null };
-      }
-    }
-
-            const AFFILIATE_RULES = {
-      'amazon.com': (u) => { u.searchParams.set('tag', 'swipewish-20'); },
-      'www.amazon.com': (u) => { u.searchParams.set('tag', 'swipewish-20'); }
-    };
-
-    function convertToAffiliateUrl(rawUrl) {
-      const trimmed = String(rawUrl || '').trim();
-      if (!trimmed) return '';
-      try {
-        const u = new URL(trimmed.startsWith('http') ? trimmed : `https://${trimmed}`);
-        if (!['http:', 'https:'].includes(u.protocol)) return '';
-
-        const host = u.hostname.replace(/^www\./i, '').toLowerCase();
-        const blockedShorteners = ['bit.ly', 'tinyurl.com', 't.co', 'goo.gl', 'reurl.cc', 'shorturl.at', 'rb.gy'];
-        if (blockedShorteners.some(d => host === d || host.endsWith('.' + d))) {
-          return '';
-        }
-
-        const matchedDomain = Object.keys(AFFILIATE_RULES).find(
-          (domain) => host === domain || host.endsWith('.' + domain)
-        );
-        if (matchedDomain) {
-          AFFILIATE_RULES[matchedDomain](u);
-        }
-
-        u.searchParams.set('utm_source', 'swipewish_hk');
-        u.searchParams.set('utm_medium', 'direct_sponsor');
-        return u.toString();
-      } catch (e) {
-        return '';
       }
     }
 
@@ -7803,34 +7714,6 @@
         openSpecificCardDetail(wishId);
       }
       showToast(card.deedMeta.endorsements >= 5 ? '已滿 5 人認可，列入優先曝光！' : `已認可善行（${card.deedMeta.endorsements}/5）`);
-    }
-
-    function renderCardFundingStrip(card) {
-      if (!card || !card.sponsorMeta) return '';
-      const goal = Math.max(1, Number(card.amount) || 1);
-      const funded = Math.max(0, Number(card.sponsorMeta.fundedAmount) || 0);
-      const pct = Math.min(100, Math.round((funded / goal) * 100));
-      const directUrl = convertToAffiliateUrl(card.sponsorMeta.shopUrl || '');
-      const tiersHtml = Array.isArray(card.sponsorMeta.tiers) && card.sponsorMeta.tiers.length > 0
-        ? `<div class="flex flex-wrap gap-1 pt-1">${card.sponsorMeta.tiers.map(tAmt => `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[9px] font-bold">HK$${tAmt}</span>`).join('')}</div>`
-        : '';
-      const linkHtml = directUrl
-        ? `<a href="${directUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 text-[10px] font-bold theme-accent-text underline">官方商店直購 <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i></a>`
-        : '';
-
-      return `
-        <div class="p-2.5 rounded-xl glass-elevated space-y-1.5">
-          <div class="flex items-center justify-between text-[10px] font-bold">
-            <span class="theme-accent-text">贊助進度（${pct}%）</span>
-            <span>HK$${funded.toLocaleString()} / HK$${goal.toLocaleString()}</span>
-          </div>
-          <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
-            <div class="h-full rounded-full theme-accent-bg" style="width:${pct}%;"></div>
-          </div>
-          ${tiersHtml}
-          ${linkHtml}
-        </div>
-      `;
     }
 
     function ensureLandingTermsAgreed() {
