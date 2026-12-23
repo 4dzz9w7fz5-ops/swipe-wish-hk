@@ -2287,13 +2287,33 @@
       }
     }
 
-        function showAuthLandingPage() {
-      guestBrowseAllowed = false;
-      const page = document.getElementById('authLandingPage');
-      if (page) {
-        page.classList.remove('hidden');
-        page.style.display = '';
+            function clearOAuthErrorFromUrl() {
+      try {
+        const u = new URL(window.location.href);
+        if (u.searchParams.has('error') || u.searchParams.has('error_code') || u.searchParams.has('error_description')) {
+          ['error', 'error_code', 'error_description', 'state'].forEach(k => u.searchParams.delete(k));
+          window.history.replaceState({}, document.title, u.pathname + (u.search || '') + (u.hash || ''));
+        }
+      } catch (e) {}
+    }
+
+    function setAuthShellVisibility(showLanding) {
+      const landing = document.getElementById('authLandingPage');
+      const shell = document.getElementById('appShell');
+      if (landing) {
+        landing.classList.toggle('hidden', !showLanding);
+        landing.style.display = showLanding ? '' : 'none';
       }
+      if (shell) {
+        shell.style.visibility = showLanding ? 'hidden' : 'visible';
+        shell.style.pointerEvents = showLanding ? 'none' : 'auto';
+      }
+    }
+
+    function showAuthLandingPage() {
+      clearOAuthErrorFromUrl();
+      guestBrowseAllowed = false;
+      setAuthShellVisibility(true);
       const langEl = document.getElementById('landingLangLabel');
       const mainLangEl = document.getElementById('langLabel');
       if (langEl && mainLangEl) langEl.textContent = mainLangEl.textContent;
@@ -2302,13 +2322,8 @@
     }
 
     function hideAuthLandingPage() {
-      const page = document.getElementById('authLandingPage');
-      if (page) {
-        page.classList.add('hidden');
-        page.style.display = 'none';
-      }
+      setAuthShellVisibility(false);
     }
-
 
     function enterGuestBrowseMode() {
       guestBrowseAllowed = true;
@@ -6590,7 +6605,8 @@
       return true;
     }
 
-    if (supabaseClient) {
+      clearOAuthErrorFromUrl();
+      if (supabaseClient) {
       supabaseClient.auth.onAuthStateChange((event, session) => {
         if (session && session.user) applySessionToUserState(session);
         else if (event === 'SIGNED_OUT') {
